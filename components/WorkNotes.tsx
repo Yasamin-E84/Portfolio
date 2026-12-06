@@ -1,5 +1,23 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { pick, type Locale } from "@/lib/content";
+import { pick, publicPath, type Locale } from "@/lib/content";
+import { trackPortfolioEvent } from "@/lib/analytics-client";
+import { Video } from "./Media";
+import { ProjectModal, type GalleryItem } from "./ProjectModal";
+
+const rwbyEdits = [
+  ["this-life-is-mine", "This Life Is Mine", "Weiss character study", "روایت شخصیت وایس"],
+  ["the-triumph", "The Triumph", "Ensemble action montage", "مونتاژ اکشن گروهی"],
+  ["time-to-say-goodbye", "Time to Say Goodbye", "Lyric timing and typography", "هماهنگی متن ترانه و تایپوگرافی"],
+  ["lets-just-live", "Let’s Just Live", "Character and story montage", "مونتاژ شخصیت و داستان"],
+  ["die", "Die", "Action and movement", "اکشن و حرکت"],
+  ["divide", "Divide", "Combat montage", "مونتاژ نبرد"],
+  ["tragedies", "Tragedies", "Dramatic story montage", "مونتاژ روایی دراماتیک"],
+  ["red-like-roses-ii", "Red Like Roses II", "Character montage", "مونتاژ شخصیت‌ها"],
+  ["this-will-be-the-day", "This Will Be the Day", "Volume 1 retrospective", "مروری بر فصل اول"],
+] as const;
 
 export function PortfolioStudy({
   locale,
@@ -98,6 +116,18 @@ export function PortfolioStudy({
   );
 }
 export function EditingWork({ locale }: { locale: Locale }) {
+  const [activeEdit, setActiveEdit] = useState<number | null>(null);
+  const gallery: GalleryItem[] = rwbyEdits.map(([id, title, en, fa]) => ({
+    kind: "video",
+    src: publicPath(`/media/video/rwby/${id}.mp4`),
+    poster: publicPath(`/media/video/rwby/${id}.webp`),
+    title,
+    note: pick(locale, en, fa),
+  }));
+  function openEdit(index: number) {
+    setActiveEdit(index);
+    trackPortfolioEvent("video_view", `rwby-${rwbyEdits[index][0]}`, locale);
+  }
   return (
     <section className="section-shell editing-work">
       <header className="section-heading">
@@ -149,16 +179,29 @@ export function EditingWork({ locale }: { locale: Locale }) {
           </a>
         </article>
       </div>
-      <article className="directory-note">
-        <h3>{pick(locale, "RWBY · Fan editing studies", "RWBY · تمرین‌های تدوین هواداری")}</h3>
-        <p>{pick(locale, "Three independent studies in character storytelling, action montage, and lyric timing. My contribution is the edit, using footage and music from the series.", "سه تمرین مستقل در روایت شخصیت، مونتاژ اکشن و هماهنگی متن ترانه با تصویر. نقش من تدوین با استفاده از تصویر و موسیقی مجموعه بوده است.")}</p>
-        <ul>
-          <li><strong>This Life Is Mine</strong> — {pick(locale, "A character study centered on Weiss.", "مطالعه‌ای با محوریت شخصیت وایس.")}</li>
-          <li><strong>The Triumph</strong> — {pick(locale, "An ensemble montage built around contrasts in movement and color.", "مونتاژی گروهی بر پایه تضاد حرکت و رنگ.")}</li>
-          <li><strong>Time to Say Goodbye</strong> — {pick(locale, "A lyric edit combining expressive typography and action.", "تدوینی همراه با متن ترانه، تایپوگرافی و اکشن.")}</li>
-        </ul>
-        <a className="text-link" href="mailto:yasaminsoraghi@gmail.com">{pick(locale, "Ask about editing work or private samples", "پرسش درباره همکاری تدوین یا نمونه‌های خصوصی")} ↗</a>
-      </article>
+      <section className="directory-note rwby-studies" aria-labelledby="rwby-title">
+        <h3 id="rwby-title">{pick(locale, "RWBY · Fan editing studies", "RWBY · تمرین‌های تدوین هواداری")}</h3>
+        <p>{pick(locale, "Independent fan edits by Yasamin Soraghi, using footage and music from RWBY. Choose a preview to play it and browse the collection.", "تدوین‌های مستقل هواداری از یاسمین سراقی با استفاده از تصویر و موسیقی مجموعهٔ RWBY. برای پخش و مرور مجموعه، یک پیش‌نمایش را انتخاب کنید.")}</p>
+        <div className="motion-grid">
+          {gallery.map((edit, index) => <Video
+            key={rwbyEdits[index][0]}
+            file={`rwby-${rwbyEdits[index][0]}`}
+            poster={edit.poster}
+            title={edit.title}
+            note={edit.note ?? ""}
+            locale={locale}
+            onOpen={() => openEdit(index)}
+          />)}
+        </div>
+        <a className="text-link" href="mailto:yasaminsoraghi@gmail.com">{pick(locale, "Ask about freelance editing", "پرسش درباره همکاری تدوین")} ↗</a>
+        {activeEdit !== null && <ProjectModal
+          items={gallery}
+          activeIndex={activeEdit}
+          setActiveIndex={openEdit}
+          onClose={() => setActiveEdit(null)}
+          locale={locale}
+        />}
+      </section>
     </section>
   );
 }

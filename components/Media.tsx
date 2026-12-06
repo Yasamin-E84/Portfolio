@@ -27,7 +27,7 @@ export function Video({
           type="button"
           className="video-poster-trigger"
           onClick={onOpen}
-          aria-label={`${c.imageOpen}: ${title}`}
+          aria-label={`${c.play}: ${title}`}
         >
           <img src={poster || publicPath(`/media/video/${file}.webp`)} alt="" loading="lazy" />
           <span className="video-poster-play" aria-hidden="true">▶</span>

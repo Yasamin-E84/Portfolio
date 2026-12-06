@@ -3928,8 +3928,11 @@ body:before {
   background: #111;
   cursor: pointer;
 }
-.video-poster-trigger img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: .9; }
-.portrait-video .video-poster-trigger img { aspect-ratio: 9 / 16; max-height: 480px; object-fit: contain; }
+.video-poster-trigger { aspect-ratio: 16 / 9; }
+.video-poster-trigger img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.portrait-video .video-poster-trigger img { object-fit: contain; }
+.rwby-studies { margin-block-start: clamp(2rem, 5vw, 4rem); }
+.rwby-studies .motion-grid { margin-block: 2rem; }
 .video-poster-play { position: absolute; inset: 50% auto auto 50%; display:grid; place-items:center; width:72px; height:58px; border:2px solid currentColor; border-radius:48% 52% 46% 54%; background:#191910c7; transform:translate(-50%,-50%) rotate(-3deg); font-size:25px; }
 .video-poster-trigger small { position:absolute; inset-inline-end:10px; bottom:9px; font:16px "Patrick Hand", Caveat, cursive; }
 .video-sheet:nth-child(3n + 1) { transform: translateY(5px) rotate(-.55deg); }
