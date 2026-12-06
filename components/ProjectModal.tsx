@@ -1,9 +1,12 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { pick, publicPath, type Locale } from "@/lib/content";
@@ -50,10 +53,75 @@ export function PaperVideoPlayer({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastClickAt = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const [pipAvailable, setPipAvailable] = useState(false);
+  const [inPip, setInPip] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  const clearIdleTimer = useCallback(() => {
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    idleTimer.current = null;
+  }, []);
+
+  const scheduleControlsHide = useCallback(() => {
+    clearIdleTimer();
+    if (!playing) return;
+    idleTimer.current = setTimeout(() => {
+      const controls = shellRef.current?.querySelector(".paper-player-controls");
+      if (controls?.contains(document.activeElement)) return;
+      setControlsVisible(false);
+    }, 1500);
+  }, [clearIdleTimer, playing]);
+
+  const revealControls = useCallback(() => {
+    setControlsVisible(true);
+    scheduleControlsHide();
+  }, [scheduleControlsHide]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    setPipAvailable(
+      Boolean(document.pictureInPictureEnabled && video.requestPictureInPicture),
+    );
+    const updatePip = () =>
+      setInPip(document.pictureInPictureElement === video);
+    const updateFullscreen = () =>
+      setFullscreen(document.fullscreenElement === shellRef.current);
+    video.addEventListener("enterpictureinpicture", updatePip);
+    video.addEventListener("leavepictureinpicture", updatePip);
+    document.addEventListener("fullscreenchange", updateFullscreen);
+    return () => {
+      video.removeEventListener("enterpictureinpicture", updatePip);
+      video.removeEventListener("leavepictureinpicture", updatePip);
+      document.removeEventListener("fullscreenchange", updateFullscreen);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (playing) {
+      scheduleControlsHide();
+    } else {
+      clearIdleTimer();
+    }
+    return clearIdleTimer;
+  }, [clearIdleTimer, playing, scheduleControlsHide]);
+
+  useEffect(
+    () => () => {
+      clearIdleTimer();
+      if (clickTimer.current) clearTimeout(clickTimer.current);
+    },
+    [clearIdleTimer],
+  );
 
   async function togglePlayback() {
     const video = videoRef.current;
@@ -72,20 +140,110 @@ export function PaperVideoPlayer({
   function seek(value: number) {
     const video = videoRef.current;
     if (!video) return;
-    video.currentTime = value;
-    setCurrent(value);
+    video.currentTime = Math.max(0, Math.min(value, video.duration || value));
+    setCurrent(video.currentTime);
+    revealControls();
+  }
+
+  function skip(seconds: number) {
+    const video = videoRef.current;
+    if (!video) return;
+    seek(video.currentTime + seconds);
+  }
+
+  function setPlayerVolume(value: number) {
+    const video = videoRef.current;
+    if (!video) return;
+    video.volume = value;
+    video.muted = value === 0;
+    setVolume(value);
+    setMuted(video.muted);
   }
 
   function toggleMute() {
     const video = videoRef.current;
     if (!video) return;
-    video.muted = !video.muted;
+    if (video.muted || video.volume === 0) {
+      video.muted = false;
+      video.volume = volume || 0.5;
+    } else {
+      video.muted = true;
+    }
     setMuted(video.muted);
+    setVolume(video.volume);
   }
 
-  async function enterFullscreen() {
-    const shell = shellRef.current;
-    if (shell?.requestFullscreen) await shell.requestFullscreen();
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (shellRef.current?.requestFullscreen)
+        await shellRef.current.requestFullscreen();
+    } catch {
+      // Fullscreen may be blocked by the browser or device settings.
+    }
+  }
+
+  async function toggleMiniPlayer() {
+    const video = videoRef.current;
+    if (!video || !pipAvailable) return;
+    try {
+      if (document.pictureInPictureElement === video)
+        await document.exitPictureInPicture();
+      else await video.requestPictureInPicture();
+    } catch {
+      // Picture-in-picture is controlled by browser support and permissions.
+    }
+  }
+
+  function handleVideoClick(event: ReactMouseEvent<HTMLVideoElement>) {
+    const now = Date.now();
+    if (now - lastClickAt.current < 280) {
+      if (clickTimer.current) clearTimeout(clickTimer.current);
+      clickTimer.current = null;
+      lastClickAt.current = 0;
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const position = (event.clientX - bounds.left) / bounds.width;
+      if (position < 0.3) skip(-10);
+      else if (position > 0.7) skip(10);
+      else void toggleFullscreen();
+      revealControls();
+      return;
+    }
+    lastClickAt.current = now;
+    if (clickTimer.current) clearTimeout(clickTimer.current);
+    clickTimer.current = setTimeout(() => {
+      clickTimer.current = null;
+      void togglePlayback();
+    }, 280);
+  }
+
+  function handlePlayerKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement;
+    if (target.closest("button, input, a")) return;
+    const key = event.key.toLowerCase();
+    if (key === " " || key === "k") void togglePlayback();
+    else if (key === "arrowleft" || key === "j")
+      skip(key === "j" ? -10 : -5);
+    else if (key === "arrowright" || key === "l")
+      skip(key === "l" ? 10 : 5);
+    else if (key === "arrowup") handleVolumeChange(Math.min(1, volume + 0.05));
+    else if (key === "arrowdown") handleVolumeChange(Math.max(0, volume - 0.05));
+    else if (key === "f") void toggleFullscreen();
+    else if (key === "m") toggleMute();
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+    revealControls();
+  }
+
+  function handleVolumeChange(value: number) {
+    setPlayerVolume(value);
+    revealControls();
+  }
+
+  function handleVideoVolumeChange(video: HTMLVideoElement) {
+    setMuted(video.muted);
+    setVolume(video.volume);
   }
 
   return (
@@ -93,6 +251,24 @@ export function PaperVideoPlayer({
       ref={shellRef}
       className={`paper-player ${portrait ? "is-portrait" : ""}`}
       data-playing={playing ? "true" : "false"}
+      data-controls-visible={controlsVisible ? "true" : "false"}
+      onPointerMove={revealControls}
+      onPointerDown={revealControls}
+      onFocusCapture={(event) => {
+        setControlsVisible(true);
+        if ((event.target as HTMLElement).closest(".paper-player-controls"))
+          clearIdleTimer();
+        else scheduleControlsHide();
+      }}
+      onBlurCapture={(event) => {
+        if (
+          !(event.relatedTarget as HTMLElement | null)?.closest?.(
+            ".paper-player-controls",
+          )
+        )
+          scheduleControlsHide();
+      }}
+      onKeyDown={handlePlayerKeyDown}
     >
       <div className="player-title-strip" aria-hidden="true">
         <span>REC / {title}</span>
@@ -105,10 +281,20 @@ export function PaperVideoPlayer({
         src={src}
         poster={poster}
         aria-label={title}
-        onClick={togglePlayback}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
+        tabIndex={0}
+        onClick={handleVideoClick}
+        onPlay={() => {
+          setControlsVisible(true);
+          setPlaying(true);
+        }}
+        onPause={() => {
+          setPlaying(false);
+          setControlsVisible(true);
+        }}
+        onEnded={() => {
+          setPlaying(false);
+          setControlsVisible(true);
+        }}
         onTimeUpdate={(event) => {
           setCurrent(event.currentTarget.currentTime);
           if (Number.isFinite(event.currentTarget.duration)) {
@@ -125,7 +311,11 @@ export function PaperVideoPlayer({
         onLoadedMetadata={(event) => {
           setDuration(event.currentTarget.duration);
           setMuted(event.currentTarget.muted);
+          setVolume(event.currentTarget.volume);
         }}
+        onVolumeChange={(event) =>
+          handleVideoVolumeChange(event.currentTarget)
+        }
       />
       {!playing && (
         <button
@@ -150,6 +340,14 @@ export function PaperVideoPlayer({
         >
           {playing ? "Ⅱ" : "▶"}
         </button>
+        <button
+          type="button"
+          onClick={() => skip(-10)}
+          aria-label={pick(locale, "Back 10 seconds", "۱۰ ثانیه عقب")}
+          title={pick(locale, "Back 10 seconds (J)", "۱۰ ثانیه عقب (J)")}
+        >
+          ↶10
+        </button>
         <span className="player-time" dir="ltr">
           {timecode(current)} / {timecode(duration)}
         </span>
@@ -169,6 +367,14 @@ export function PaperVideoPlayer({
         />
         <button
           type="button"
+          onClick={() => skip(10)}
+          aria-label={pick(locale, "Forward 10 seconds", "۱۰ ثانیه جلو")}
+          title={pick(locale, "Forward 10 seconds (L)", "۱۰ ثانیه جلو (L)")}
+        >
+          10↷
+        </button>
+        <button
+          type="button"
           onClick={toggleMute}
           aria-label={pick(
             locale,
@@ -178,12 +384,42 @@ export function PaperVideoPlayer({
         >
           {muted ? "×♪" : "♪"}
         </button>
+        <input
+          className="player-volume"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          value={muted ? 0 : volume}
+          onChange={(event) => handleVolumeChange(Number(event.target.value))}
+          aria-label={pick(locale, "Volume", "بلندی صدا")}
+          style={{ "--progress": `${(muted ? 0 : volume) * 100}%` } as React.CSSProperties}
+        />
+        {pipAvailable && (
+          <button
+            type="button"
+            className="player-miniplayer"
+            onClick={toggleMiniPlayer}
+            aria-label={pick(
+              locale,
+              inPip ? "Exit mini player" : "Mini player",
+              inPip ? "خروج از پخش کوچک" : "پخش‌کننده کوچک",
+            )}
+            title={pick(locale, "Mini player", "پخش‌کننده کوچک")}
+          >
+            ▱
+          </button>
+        )}
         <button
           type="button"
-          onClick={enterFullscreen}
-          aria-label={pick(locale, "Fullscreen", "تمام‌صفحه")}
+          onClick={toggleFullscreen}
+          aria-label={pick(
+            locale,
+            fullscreen ? "Exit fullscreen" : "Fullscreen",
+            fullscreen ? "خروج از تمام‌صفحه" : "تمام‌صفحه",
+          )}
         >
-          ⛶
+          {fullscreen ? "⤢" : "⛶"}
         </button>
       </div>
     </div>
@@ -247,6 +483,15 @@ export function ProjectModal({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if (
+        target.closest(
+          "button, input, textarea, select, a, [contenteditable='true'], .paper-player",
+        )
+      ) {
+        if (event.key === "Escape") onClose();
+        return;
+      }
       if (event.key === "ArrowLeft") move(locale === "fa" ? 1 : -1);
       if (event.key === "ArrowRight") move(locale === "fa" ? -1 : 1);
       if (event.key === "Escape") onClose();
@@ -256,7 +501,12 @@ export function ProjectModal({
   });
 
   function startDrag(event: ReactPointerEvent<HTMLDivElement>) {
-    if ((event.target as HTMLElement).closest("button, input, a")) return;
+    if (
+      (event.target as HTMLElement).closest(
+        "button, input, a, .paper-player, .site-preview-shell",
+      )
+    )
+      return;
     dragStart.current = event.clientX;
     event.currentTarget.setPointerCapture(event.pointerId);
   }
