@@ -38,13 +38,13 @@ export default async function Privacy({
         </Link>
         <h1>{c.privacy}</h1>
         <p className="legal-date">
-          {pick(locale, "Updated 2 October 2026", "به‌روزرسانی: ۱۰ مهر ۱۴۰۵")}
+          {pick(locale, "Updated 6 December 2026", "به‌روزرسانی: ۱۵ آذر ۱۴۰۵")}
         </p>
         <p>
           {pick(
             locale,
-            "This is the personal portfolio of Yasamin Soraghi, based in Tehran, Iran. For privacy questions or a request to remove a message, email foryxolabels@gmail.com.",
-            "این وب‌سایت پورتفولیوی شخصی یاسمین سراقی در تهران، ایران است. برای پرسش درباره حریم خصوصی یا درخواست حذف پیام، به foryxolabels@gmail.com ایمیل بزنید.",
+            "This is the personal portfolio of Yasamin Soraghi, based in Tehran, Iran. For privacy questions or a request to remove a message, email yasaminsoraghi@gmail.com.",
+            "این وب‌سایت پورتفولیوی شخصی یاسمین سراقی در تهران، ایران است. برای پرسش درباره حریم خصوصی یا درخواست حذف پیام، به yasaminsoraghi@gmail.com ایمیل بزنید.",
           )}
         </p>
         <h2>
@@ -57,15 +57,15 @@ export default async function Privacy({
         <p>
           {pick(
             locale,
-            "The contact form collects your name, email address, message and selected language to let me read and respond to your enquiry. Messages are stored in a private database, not displayed publicly. A successful form response confirms storage; it does not claim that an email was delivered. Please do not send sensitive personal, medical or financial information.",
-            "فرم تماس نام، ایمیل، متن پیام و زبان انتخابی شما را برای مطالعه و پاسخ به درخواستتان دریافت می‌کند. پیام‌ها در پایگاه داده خصوصی ذخیره می‌شوند و نمایش عمومی ندارند. پاسخ موفق فرم به معنی ذخیره پیام است، نه تأیید تحویل ایمیل. لطفاً اطلاعات حساس شخصی، پزشکی یا مالی ارسال نکنید.",
+            "The contact form collects your name, email address, message and selected language so Yasamin can read and respond to your enquiry. Messages are stored in a private database and are not displayed publicly. If email notifications are enabled, a copy is sent to Yasamin’s Gmail through Google Apps Script; Google then processes that copy, which may remain in the inbox after the database copy is deleted. If email delivery is unavailable or not configured, the private database copy remains available in the admin inbox. Please do not send sensitive personal, medical or financial information.",
+            "فرم تماس نام، ایمیل، متن پیام و زبان انتخابی شما را برای مطالعه و پاسخ یاسمین دریافت می‌کند. پیام‌ها در پایگاه داده خصوصی ذخیره می‌شوند و نمایش عمومی ندارند. اگر اعلان‌های ایمیلی فعال باشند، نسخه‌ای از پیام از طریق Google Apps Script به جیمیل یاسمین فرستاده می‌شود؛ گوگل این نسخه را پردازش می‌کند و ممکن است پس از حذف نسخه پایگاه داده، در صندوق ایمیل باقی بماند. اگر ارسال ایمیل در دسترس یا پیکربندی نشده باشد، نسخه خصوصی پیام در صندوق ورودی پنل مدیریت می‌ماند. لطفاً اطلاعات حساس شخصی، پزشکی یا مالی ارسال نکنید.",
           )}
         </p>
         <p>
           {pick(
             locale,
-            "Messages older than 90 days are removed when the next message is saved. If the site receives no new messages, older records may remain until that cleanup or a requested deletion. Any correspondence you send directly by email is handled separately in that email service.",
-            "پیام‌های قدیمی‌تر از ۹۰ روز هنگام ذخیره پیام بعدی حذف می‌شوند. اگر پیام جدیدی نرسد، رکوردهای قدیمی ممکن است تا اجرای پاک‌سازی یا درخواست حذف باقی بمانند. مکاتباتی که مستقیم با ایمیل می‌فرستید، جداگانه در سرویس ایمیل مدیریت می‌شوند.",
+            "Messages older than 90 days are removed from the private database when the next message is saved. If email notifications are enabled, Gmail keeps its copies under Google’s retention and deletion settings. If the site receives no new messages, older database records may remain until cleanup or a requested deletion.",
+            "پیام‌های قدیمی‌تر از ۹۰ روز هنگام ذخیره پیام بعدی از پایگاه داده خصوصی حذف می‌شوند. اگر اعلان ایمیلی فعال باشد، نسخه‌های جیمیل تابع تنظیمات نگهداری و حذف گوگل هستند. اگر پیام جدیدی نرسد، رکوردهای قدیمی پایگاه داده ممکن است تا زمان پاک‌سازی یا درخواست حذف باقی بمانند.",
           )}
         </p>
         <h2>

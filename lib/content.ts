@@ -167,7 +167,7 @@ export const copy = {
     send: "Send message",
     sending: "Sending…",
     formNote:
-      "Your message is saved privately for Yasamin. Prefer email? Use the address alongside the form.",
+      "Your message is saved privately for Yasamin to review. Prefer direct contact? Email below.",
     privacy: "Privacy",
     terms: "Terms",
     cookieSettings: "Cookie preferences",
@@ -176,7 +176,7 @@ export const copy = {
     back: "Back to my universe",
     thankTitle: "A new connection.",
     thankText:
-      "Your message was saved successfully. Thank you for taking the time to write. You can also reach me directly by email.",
+      "Your message was saved successfully, and Yasamin was notified by email. Thank you for taking the time to write.",
     lostTitle: "A little outside the orbit.",
     lostText:
       "This page seems to have drifted away. Let’s find something worth exploring.",
@@ -250,7 +250,7 @@ export const copy = {
     send: "ارسال پیام",
     sending: "در حال ارسال…",
     formNote:
-      "پیام شما به‌صورت خصوصی برای یاسمین ذخیره می‌شود. برای ارتباط مستقیم می‌توانید از ایمیل کنار فرم استفاده کنید.",
+      "پیام شما برای بررسی یاسمین به‌صورت خصوصی ذخیره می‌شود. برای ارتباط مستقیم، به ایمیل‌های زیر پیام بدهید.",
     privacy: "حریم خصوصی",
     terms: "شرایط استفاده",
     cookieSettings: "تنظیمات کوکی",
@@ -259,7 +259,7 @@ export const copy = {
     back: "بازگشت به جهان من",
     thankTitle: "آغاز یک ارتباط.",
     thankText:
-      "پیام شما با موفقیت ذخیره شد. ممنون که وقت گذاشتید و نوشتید. از طریق ایمیل هم می‌توانید مستقیم با من در ارتباط باشید.",
+      "پیام شما با موفقیت ذخیره شد و یاسمین از طریق ایمیل باخبر شد. ممنون که وقت گذاشتید و نوشتید.",
     lostTitle: "کمی خارج از مدار.",
     lostText:
       "انگار این صفحه از مدارش خارج شده است. بیایید مسیر تازه‌ای پیدا کنیم.",

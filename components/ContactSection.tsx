@@ -18,12 +18,34 @@ export function ContactSection({ locale }: { locale: Locale }) {
       </header>
       <div className="contact-layout">
         <div className="contact-details">
-          <a className="contact-email" href="mailto:foryxolabels@gmail.com" onClick={()=>trackPortfolioEvent("contact_click","email",locale)}>
-            foryxolabels@gmail.com <span aria-hidden="true">↗</span>
-          </a>
-          <button className="contact-copy" type="button" onClick={()=>copyContact("foryxolabels@gmail.com","email")}>
-            {copied==="email"?(locale==="fa"?"کپی شد":"Copied"):(locale==="fa"?"کپی ایمیل":"Copy email")}
-          </button>
+          {[
+            { address: "yasaminsoraghi@gmail.com", id: "yasamin-email" },
+            { address: "foryxolabels@gmail.com", id: "foryxo-email" },
+          ].map(({ address, id }) => (
+            <div className="contact-address" key={id}>
+              <a
+                className="contact-email"
+                href={`mailto:${address}`}
+                dir="ltr"
+                onClick={() => trackPortfolioEvent("contact_click", id, locale)}
+              >
+                {address} <span aria-hidden="true">↗</span>
+              </a>
+              <button
+                className="contact-copy"
+                type="button"
+                onClick={() => copyContact(address, id)}
+              >
+                {copied === id
+                  ? locale === "fa"
+                    ? "کپی شد"
+                    : "Copied"
+                  : locale === "fa"
+                    ? "کپی ایمیل"
+                    : "Copy email"}
+              </button>
+            </div>
+          ))}
           <p>{c.location}</p>
           <div className="contact-social">
             <a href="https://t.me/Foryxo" target="_blank" rel="noreferrer" onClick={()=>trackPortfolioEvent("contact_click","telegram",locale)}>

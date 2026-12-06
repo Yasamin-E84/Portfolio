@@ -142,7 +142,62 @@ export async function getDatabaseServices() {
       return null;
     const configuredSalt: unknown = Reflect.get(env, "CONTACT_RATE_SALT");
     const salt = typeof configuredSalt === "string" ? configuredSalt : "";
-    return { store: createStore(db as SqlDatabase), salt };
+    const configuredNotifyUrl: unknown = Reflect.get(
+      env,
+      "CONTACT_EMAIL_WEBHOOK_URL",
+    );
+    const configuredNotifySecret: unknown = Reflect.get(
+      env,
+      "CONTACT_EMAIL_WEBHOOK_SECRET",
+    );
+    let notifyUrl: URL | null = null;
+    if (typeof configuredNotifyUrl === "string") {
+      try {
+        const candidate = new URL(configuredNotifyUrl);
+        if (
+          candidate.protocol === "https:" &&
+          candidate.hostname === "script.google.com" &&
+          /^\/macros\/s\/[^/]+\/exec\/?$/.test(candidate.pathname)
+        )
+          notifyUrl = candidate;
+      } catch {
+        /* A missing or malformed optional email relay does not affect message storage. */
+      }
+    }
+    const notifySecret =
+      typeof configuredNotifySecret === "string" ? configuredNotifySecret : "";
+    const notifyEndpoint = notifyUrl?.toString();
+    const notifyContact =
+      notifyEndpoint && notifySecret.length >= 32
+        ? async (id: string, input: ContactInput) => {
+            const response = await fetch(notifyEndpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                secret: notifySecret,
+                id,
+                name: input.name,
+                email: input.email,
+                message: input.message,
+                locale: input.locale,
+              }),
+              signal: AbortSignal.timeout(8_000),
+            });
+            if (!response.ok) throw new Error("Email relay request failed");
+            const result: unknown = await response.json().catch(() => null);
+            if (
+              !result ||
+              typeof result !== "object" ||
+              Reflect.get(result, "ok") !== true
+            )
+              throw new Error("Email relay did not confirm delivery");
+          }
+        : undefined;
+    return {
+      store: createStore(db as SqlDatabase),
+      salt,
+      ...(notifyContact ? { notifyContact } : {}),
+    };
   } catch {
     return null;
   }

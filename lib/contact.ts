@@ -18,7 +18,7 @@ const copy = {
     tooLarge: "Your message is too large. Please shorten it.",
     limited: "You have sent several messages. Please try again in 15 minutes.",
     unavailable:
-      "The form is temporarily unavailable. Please email foryxolabels@gmail.com.",
+      "The form is temporarily unavailable. Please email yasaminsoraghi@gmail.com.",
     saved: "Your message was saved privately for Yasamin to review. Thank you!",
   },
   fa: {
@@ -33,7 +33,7 @@ const copy = {
     tooLarge: "حجم پیام بیش از حد مجاز است. لطفاً آن را کوتاه‌تر کنید.",
     limited: "چند پیام ارسال کرده‌اید. لطفاً ۱۵ دقیقه دیگر دوباره تلاش کنید.",
     unavailable:
-      "فرم موقتاً در دسترس نیست. لطفاً به foryxolabels@gmail.com ایمیل بزنید.",
+      "فرم موقتاً در دسترس نیست. لطفاً به yasaminsoraghi@gmail.com ایمیل بزنید.",
     saved: "پیام شما برای بررسی یاسمین به‌صورت خصوصی ذخیره شد. سپاسگزارم!",
   },
 } as const;
@@ -169,6 +169,7 @@ export interface ContactStore {
 export interface ContactServices {
   store: ContactStore;
   salt: string;
+  notifyContact?: (id: string, input: ContactInput) => Promise<void>;
 }
 
 export async function handleContact(
@@ -232,6 +233,11 @@ export async function handleContact(
     }
     const id = crypto.randomUUID();
     await services.store.saveContact(id, result.data, now);
+    try {
+      await services.notifyContact?.(id, result.data);
+    } catch {
+      // The private database save is authoritative; email outages must not lose enquiries.
+    }
     return jsonResponse(
       { success: true, status: "saved", id, message: copy[locale].saved },
       201,

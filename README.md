@@ -68,6 +68,10 @@ npx wrangler dev --port 8787
 
 Production requires `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `CONTACT_RATE_SALT` and `AUTOMATION_WEBHOOK_SECRET` as Worker secrets. Apply migrations before deploying. Never commit these values.
 
+### Contact email notifications
+
+Contact messages are saved to D1 first. The Worker can then send a private email notification through the Google Apps Script relay in `scripts/google-contact-relay/Code.gs`; a mail delivery problem never removes a saved message. Deploy the script as a web app that runs as Yasamin and is accessible to anyone with the link (the endpoint verifies a 32+ character shared secret). Set the script property `PORTFOLIO_WEBHOOK_SECRET`, then store the same secret and the `/exec` URL as the Worker secrets `CONTACT_EMAIL_WEBHOOK_SECRET` and `CONTACT_EMAIL_WEBHOOK_URL`. The relay sends to Yasamin’s Gmail and sets the visitor’s address as `Reply-To`. Keep the script URL and secret private. Google’s Apps Script email quota applies.
+
 ## Content operations
 
 - [Editorial guide: articles and Signature Updates](docs/EDITORIAL_GUIDE.md)

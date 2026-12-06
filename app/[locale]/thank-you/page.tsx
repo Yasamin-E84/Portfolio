@@ -40,8 +40,8 @@ export default async function Thanks({
           <Link className="button button-dark" href={`/${locale}`}>
             {c.back} ↗
           </Link>
-          <a className="text-link" href="mailto:foryxolabels@gmail.com">
-            Email ↗
+          <a className="text-link" href="mailto:yasaminsoraghi@gmail.com">
+            {locale === "fa" ? "ایمیل به یاسمین" : "Email Yasamin"} ↗
           </a>
         </div>
       </main>

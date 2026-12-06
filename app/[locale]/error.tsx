@@ -12,7 +12,7 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
         Try again / تلاش دوباره
       </button>
       <p>
-        <a href="mailto:foryxolabels@gmail.com">foryxolabels@gmail.com</a>
+        <a href="mailto:yasaminsoraghi@gmail.com">yasaminsoraghi@gmail.com</a>
       </p>
     </main>
   );

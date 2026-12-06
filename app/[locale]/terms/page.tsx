@@ -50,7 +50,7 @@ export default async function Terms({
           ],
           [
             "Contact",
-            "For questions about the site or a concern about an included work, contact foryxolabels@gmail.com. Public professional location: Tehran, Iran.",
+            "For questions about the site or a concern about an included work, contact yasaminsoraghi@gmail.com. Public professional location: Tehran, Iran.",
           ],
         ]
       : [
@@ -72,7 +72,7 @@ export default async function Terms({
           ],
           [
             "تماس",
-            "برای پرسش درباره سایت یا اثری که نمایش داده شده، به foryxolabels@gmail.com ایمیل بزنید. موقعیت حرفه‌ای عمومی: تهران، ایران.",
+            "برای پرسش درباره سایت یا اثری که نمایش داده شده، به yasaminsoraghi@gmail.com ایمیل بزنید. موقعیت حرفه‌ای عمومی: تهران، ایران.",
           ],
         ];
   return (
