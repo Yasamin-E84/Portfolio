@@ -35,7 +35,13 @@ export default async function WorksPage({
   return (
     <>
       <Header locale={locale} />
-      <Suspense fallback={<main id="main" className="works-page" />}>
+      <Suspense fallback={
+        <main id="main" className="works-page">
+          <header className="page-heading section-shell">
+            <h1>{pick(locale, "All works", "همه نمونه‌کارها")}</h1>
+          </header>
+        </main>
+      }>
         <WorksContent locale={locale} />
       </Suspense>
       <Footer locale={locale} />

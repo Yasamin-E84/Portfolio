@@ -36,7 +36,7 @@ export function NotebookStudy() {
             <path
               key={i}
               opacity={i % 3 === 0 ? 0.65 : 0.32}
-              d={`M${115 + Math.cos(a) * 72} ${104 + Math.sin(a) * 72}l${Math.cos(a) * (i % 3 === 0 ? 7 : 3)} ${Math.sin(a) * (i % 3 === 0 ? 7 : 3)}`}
+              d={`M${(115 + Math.cos(a) * 72).toFixed(3)} ${(104 + Math.sin(a) * 72).toFixed(3)}l${(Math.cos(a) * (i % 3 === 0 ? 7 : 3)).toFixed(3)} ${(Math.sin(a) * (i % 3 === 0 ? 7 : 3)).toFixed(3)}`}
             />
           );
         })}

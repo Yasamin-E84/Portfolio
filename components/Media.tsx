@@ -61,6 +61,7 @@ export function Artwork({
   wide = false,
   onOpen,
   src,
+  mockup = false,
 }: {
   file: string;
   title: string;
@@ -69,13 +70,14 @@ export function Artwork({
   wide?: boolean;
   onOpen: () => void;
   src?: string;
+  mockup?: boolean;
 }) {
   const c = copy[locale];
   return (
     <figure className={`art-sheet ${wide ? "art-wide" : ""}`}>
       <button
         type="button"
-        className="art-preview"
+        className={`art-preview${mockup ? " art-preview-mockup" : ""}`}
         onClick={onOpen}
         aria-label={`${c.imageOpen}: ${title}`}
       >
@@ -83,8 +85,8 @@ export function Artwork({
           src={src || publicPath(`/media/${file}.webp`)}
           alt={title}
           loading="lazy"
-          width="700"
-          height="700"
+          width={mockup ? 1200 : 700}
+          height={mockup ? 900 : 700}
         />
         <span aria-hidden="true">↗</span>
       </button>

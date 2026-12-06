@@ -93,6 +93,9 @@ export const defaultPortfolioConfig: PortfolioConfig = {
     ["illustrator-banner-mockup","Scalp Yasamin · standing banner","اسکالپ یاسمین · بنر ایستاده","Illustrator · print design","ایلاستریتور · طراحی چاپی","Illustrator"],
     ["illustrator-flyer-mockup","Scalp Yasamin · two-sided flyer","اسکالپ یاسمین · فلایر دورو","Illustrator · print design","ایلاستریتور · طراحی چاپی","Illustrator"],
     ["logo-glam-touch","Glam Touch","Glam Touch","Illustrator · logo and sign mockup","ایلاستریتور · لوگو و ماکاپ تابلو","Branding"],
+    ["scalp-yasamin-logo","Scalp Yasamin · logo","اسکالپ یاسمین · لوگو","Illustrator · brand identity","ایلاستریتور · هویت بصری","Branding"],
+    ["photoshop-rwby-type","RWBY · character typography","روبی · تایپوگرافی شخصیت‌ها","Photoshop · typography and layering","فتوشاپ · تایپوگرافی و لایه‌بندی","Photoshop"],
+    ["vector-panda","Panda character","شخصیت پاندا","Illustrator · vector character","ایلاستریتور · شخصیت وکتور","Illustrator"],
   ].map(([id,en,fa,nEn,nFa,category]) => ({ id, imageUrl:media(`${id}.webp`), title:b(en,fa), note:b(nEn,nFa), category, visible:true })),
   motion: [
     ["social-network","Social Network","Social Network","After Effects · 8 sec · motion study","افتر افکتس · ۸ ثانیه · تمرین موشن",false],
@@ -119,4 +122,16 @@ export function resolvePortfolioUrl(value: string, basePath = "") {
   if (!value || /^(https?:|data:|blob:)/.test(value)) return value;
   const normalized = value.startsWith("/") ? value : `/${value}`;
   return `${basePath}${normalized}`;
+}
+
+export const artworkCollectionVersion = "2";
+
+export function addMissingArtworkEditions(content: PortfolioConfig): PortfolioConfig {
+  const newIds = new Set([
+    "illustrator-banner-mockup", "illustrator-flyer-mockup", "scalp-yasamin-logo",
+    "photoshop-rwby-type", "vector-panda",
+  ]);
+  const existing = new Set(content.artworks.map(({ id }) => id));
+  const additions = defaultPortfolioConfig.artworks.filter(({ id }) => newIds.has(id) && !existing.has(id));
+  return { ...content, artworks: [...content.artworks, ...additions] };
 }

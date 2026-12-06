@@ -3821,6 +3821,91 @@ body:before {
   perspective: 1500px;
   transform-style: preserve-3d;
 }
+.project-modal-visual {
+  min-width: 0;
+}
+.art-sheet .art-preview-mockup img {
+  display: block;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.art-preview-mockup > span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #fff7e8;
+  background: #171810c9;
+}
+.project-modal-artwork .project-modal-stage {
+  min-height: 0;
+  padding: 5px;
+}
+.project-modal-artwork .project-modal-stage > img {
+  height: min(56dvh, 580px);
+}
+.mockup-nav {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-block-start: 10px;
+}
+.mockup-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.mockup-options button {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: transparent;
+  font-size: .85rem;
+}
+.mockup-options button:last-child {
+  padding-inline: 12px;
+}
+.mockup-options button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mockup-options img {
+  width: clamp(46px, 10vw, 72px);
+  height: auto;
+}
+.mockup-caption,
+.artwork-jump {
+  font-size: .85rem;
+}
+.artwork-jump {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 330px);
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-block-start: 12px;
+}
+.artwork-jump select {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--sheet);
+}
+.project-modal-artwork .project-modal-nav {
+  direction: inherit;
+}
+.project-modal-artwork .project-modal-nav button {
+  padding-inline: 4px;
+}
 .project-modal-stage-wrap[data-turn="next-out"] .project-modal-stage {
   animation: folio-next-out .22s ease-in both;
   transform-origin: left center;
@@ -4140,6 +4225,15 @@ body:before {
   }
   .project-modal-nav button span {
     display: none;
+  }
+  .project-modal-artwork .project-modal-stage > img {
+    height: min(42dvh, 470px);
+  }
+  .project-modal-artwork .project-modal-copy {
+    gap: 6px;
+  }
+  .project-modal-artwork .project-modal-nav button span {
+    display: inline;
   }
   .drag-note {
     font-size: 13px;

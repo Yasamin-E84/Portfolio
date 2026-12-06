@@ -1,5 +1,5 @@
 import { requireAdmin, readJson, recordAudit, sameOrigin } from "@/lib/admin-api";
-import { defaultPortfolioConfig, isPortfolioConfig } from "@/lib/portfolio-config";
+import { addMissingArtworkEditions, artworkCollectionVersion, defaultPortfolioConfig, isPortfolioConfig } from "@/lib/portfolio-config";
 export async function GET(request: Request) {
   const auth=await requireAdmin(request); if(auth.response)return auth.response;
   type Row={id:string;data:string;updated_at:number;version:number};type ListStatement={all<T=Row>():Promise<{results:T[]}>};
@@ -10,6 +10,10 @@ export async function GET(request: Request) {
   const fields=rows.results.filter(row=>row.id.startsWith("field:"));for(const section of ["projects","artworks","motion"] as const)if(fields.some(row=>row.id===`field:${section}:_managed`))content[section]=[];
   const projectParts=new Map<string,Record<string,unknown>>();for(const row of fields){const [,section,key]=row.id.split(":");if(key==="_managed")continue;try{const parsed=JSON.parse(row.data);if(section==="profile"||section==="about"||section==="settings")(content[section] as unknown as Record<string,unknown>)[key]=parsed;else if(section==="projects"&&key.includes("__")){const group=key.split("__")[0];projectParts.set(group,{...(projectParts.get(group)||{}),...parsed});}else if(section==="projects"||section==="artworks"||section==="motion")content[section].push(parsed);}catch{}}
   content.projects.push(...Array.from(projectParts.entries()).sort(([a],[b])=>a.localeCompare(b)).map(([,item])=>item as (typeof content.projects)[number]));
+  const marker = fields.find((row) => row.id === "field:artworks:_managed");
+  if (marker?.data !== JSON.stringify(artworkCollectionVersion)) {
+    content = addMissingArtworkEditions(content);
+  }
   return Response.json({content,updatedAt:Math.max(0,...rows.results.map(row=>row.updated_at)),version:Math.max(0,...rows.results.map(row=>row.version))},{headers:{"Cache-Control":"no-store"}});
 }
 export async function PUT(request: Request) {
@@ -31,4 +35,4 @@ export async function PUT(request: Request) {
     return Response.json({error:"Publishing is temporarily unavailable"},{status:503});
   }
 }
-export async function DELETE(request:Request){if(!sameOrigin(request))return Response.json({error:"Invalid request"},{status:403});const auth=await requireAdmin(request);if(auth.response)return auth.response;const section=new URL(request.url).searchParams.get("section");if(!["profile","about","projects","artworks","motion","settings"].includes(section||""))return Response.json({error:"Invalid section"},{status:400});await auth.db.prepare("DELETE FROM portfolio_content WHERE id LIKE ?").bind(`field:${section}:%`).run();if(["projects","artworks","motion"].includes(section||""))await auth.db.prepare("INSERT INTO portfolio_content (id,data,updated_at,version) VALUES (?,?,?,1)").bind(`field:${section}:_managed`,"true",Math.floor(Date.now()/1000)).run();return Response.json({ok:true});}
+export async function DELETE(request:Request){if(!sameOrigin(request))return Response.json({error:"Invalid request"},{status:403});const auth=await requireAdmin(request);if(auth.response)return auth.response;const section=new URL(request.url).searchParams.get("section");if(!["profile","about","projects","artworks","motion","settings"].includes(section||""))return Response.json({error:"Invalid section"},{status:400});await auth.db.prepare("DELETE FROM portfolio_content WHERE id LIKE ?").bind(`field:${section}:%`).run();if(["projects","artworks","motion"].includes(section||""))await auth.db.prepare("INSERT INTO portfolio_content (id,data,updated_at,version) VALUES (?,?,?,1)").bind(`field:${section}:_managed`,JSON.stringify(section==="artworks"?artworkCollectionVersion:true),Math.floor(Date.now()/1000)).run();return Response.json({ok:true});}

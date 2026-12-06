@@ -17,6 +17,7 @@ export type GalleryLink = {
 };
 
 export type GalleryItem = {
+  id?: string;
   title: string;
   note: string;
   description?: string;
@@ -27,6 +28,7 @@ export type GalleryItem = {
   portrait?: boolean;
   tags?: string[];
   links?: GalleryLink[];
+  mockups?: { original: string; views: { src: string; label: string }[] };
 };
 
 function timecode(value: number) {
@@ -445,23 +447,25 @@ export function ProjectModal({
   const [dragX, setDragX] = useState(0);
   const [turn, setTurn] = useState<"next-out" | "next-in" | "prev-out" | "prev-in" | "">("");
   const item = items[activeIndex];
+  const itemKey = item.id ?? item.src;
+  const [selection, setSelection] = useState({ itemKey: "", index: 0 });
+  const views = item.mockups?.views;
+  const mockupIndex = selection.itemKey === itemKey ? selection.index : 0;
+  const chosenView = views?.[mockupIndex];
+  const artworkSrc = chosenView?.src ?? item.mockups?.original ?? item.src;
+  const artworkAlt = chosenView ? `${item.title} — ${chosenView.label}` : item.title;
+  const rtl = locale === "fa";
+  const hasMockupCollection = items.some((entry) => entry.mockups);
 
-  const move = (direction: number) => {
-    if (turn) return;
-    setDragX(0);
-    const way = direction > 0 ? "next" : "prev";
-    setTurn(`${way}-out`);
-    turnTimer.current = setTimeout(() => {
-      setActiveIndex((activeIndex + direction + items.length) % items.length);
-      setTurn(`${way}-in`);
-      turnTimer.current = setTimeout(() => setTurn(""), 260);
-    }, 210);
-  };
-
-  const moveTo = (index: number) => {
+  const moveTo = (index: number, direction = Math.sign(index - activeIndex)) => {
     if (turn || index === activeIndex) return;
     setDragX(0);
-    const way = index > activeIndex ? "next" : "prev";
+    setSelection({ itemKey: "", index: 0 });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setActiveIndex(index);
+      return;
+    }
+    const way = (rtl ? -direction : direction) > 0 ? "next" : "prev";
     setTurn(`${way}-out`);
     turnTimer.current = setTimeout(() => {
       setActiveIndex(index);
@@ -469,6 +473,12 @@ export function ProjectModal({
       turnTimer.current = setTimeout(() => setTurn(""), 260);
     }, 210);
   };
+
+  const move = (direction: number) => {
+    moveTo((activeIndex + direction + items.length) % items.length, direction);
+  };
+
+  const selectMockup = (index: number) => setSelection({ itemKey, index });
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -516,16 +526,20 @@ export function ProjectModal({
     setDragX(event.clientX - dragStart.current);
   }
 
-  function finishDrag() {
-    if (Math.abs(dragX) > 70) move(dragX < 0 ? 1 : -1);
-    else setDragX(0);
+  function finishDrag(event: ReactPointerEvent<HTMLDivElement>) {
+    if (dragStart.current === null) return;
+    const delta = event.clientX - dragStart.current;
+    setDragX(0);
+    if (event.type !== "pointercancel" && Math.abs(delta) > 70) {
+      move((delta < 0 ? 1 : -1) * (rtl ? -1 : 1));
+    }
     dragStart.current = null;
   }
 
   return (
     <dialog
       ref={dialogRef}
-      className="project-modal"
+      className={`project-modal${hasMockupCollection ? " project-modal-artwork" : ""}`}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -551,6 +565,7 @@ export function ProjectModal({
           </button>
         </header>
 
+        <div className="project-modal-visual">
         <div className="project-modal-stage-wrap" data-turn={turn}>
         <div
           className="project-modal-stage"
@@ -586,12 +601,37 @@ export function ProjectModal({
               />
             </div>
           ) : (
-            <img src={item.src} alt={item.title} draggable={false} />
+            <img src={artworkSrc} alt={artworkAlt} draggable={false} />
           )}
-          <span className="drag-note" aria-hidden="true">
+          {!hasMockupCollection && <span className="drag-note" aria-hidden="true">
             ↔ {pick(locale, "drag to leaf through", "برای ورق‌زدن بکشید")}
-          </span>
+          </span>}
         </div>
+        </div>
+        {views && (
+          <nav className="mockup-nav" aria-label={pick(locale, "Views of this artwork", "نماهای این اثر")}>
+            <div className="mockup-options">
+              {views.map((view, index) => (
+                <button
+                  key={view.src}
+                  type="button"
+                  aria-pressed={mockupIndex === index}
+                  aria-label={view.label}
+                  title={view.label}
+                  onClick={() => selectMockup(index)}
+                >
+                  <img src={view.src} alt="" width="96" height="72" loading="lazy" />
+                </button>
+              ))}
+              <button type="button" aria-pressed={mockupIndex === views.length} onClick={() => selectMockup(views.length)}>
+                {pick(locale, "Original", "اثر اصلی")}
+              </button>
+            </div>
+            <p className="mockup-caption" aria-live="polite">
+              {chosenView?.label ?? pick(locale, "Original artwork", "اثر اصلی")}
+            </p>
+          </nav>
+        )}
         </div>
 
         <div className="project-modal-copy">
@@ -624,6 +664,7 @@ export function ProjectModal({
           </div>
           <nav
             className="project-modal-nav"
+            dir={rtl && hasMockupCollection ? "rtl" : "ltr"}
             aria-label={pick(
               locale,
               "Project navigation",
@@ -635,19 +676,28 @@ export function ProjectModal({
               onClick={() => move(-1)}
               aria-label={pick(locale, "Previous project", "پروژه قبلی")}
             >
-              ← <span>{pick(locale, "previous", "قبلی")}</span>
+              {rtl && hasMockupCollection ? "→" : "←"} <span>{hasMockupCollection ? pick(locale, "Previous project", "پروژه قبلی") : pick(locale, "previous", "قبلی")}</span>
             </button>
             <button
               type="button"
               onClick={() => move(1)}
               aria-label={pick(locale, "Next project", "پروژه بعدی")}
             >
-              <span>{pick(locale, "next", "بعدی")}</span> →
+              <span>{hasMockupCollection ? pick(locale, "Next project", "پروژه بعدی") : pick(locale, "next", "بعدی")}</span> {rtl && hasMockupCollection ? "←" : "→"}
             </button>
           </nav>
         </div>
 
-        <div
+        {hasMockupCollection ? (
+          <label className="artwork-jump">
+            <span>{pick(locale, "Jump to a project", "انتخاب پروژه")}</span>
+            <select value={activeIndex} onChange={(event) => moveTo(Number(event.currentTarget.value))} disabled={!!turn}>
+              {items.map((entry, index) => (
+                <option key={entry.id ?? entry.src} value={index}>{entry.title}</option>
+              ))}
+            </select>
+          </label>
+        ) : <div
           className="project-pagination"
           aria-label={pick(locale, "Choose a project", "انتخاب پروژه")}
         >
@@ -661,7 +711,7 @@ export function ProjectModal({
               aria-current={index === activeIndex ? "true" : undefined}
             />
           ))}
-        </div>
+        </div>}
       </div>
     </dialog>
   );

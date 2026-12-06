@@ -6,7 +6,22 @@ export function PublicationOverview() {
   const [data,setData]=useState<Overview|null>(null);
   const [audit,setAudit]=useState<{checked:number;healthy:number;broken:{url:string;status:number}[]}|null>(null);
   const [auditing,setAuditing]=useState(false);
-  useEffect(()=>{fetch("/api/admin/publication-overview",{cache:"no-store"}).then(r=>r.json()).then(setData).catch(()=>setData(null))},[]);
+  const [unavailable, setUnavailable] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/admin/publication-overview", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Metrics unavailable");
+        const overview: Overview = await response.json();
+        if (!overview.counts) throw new Error("Metrics unavailable");
+        setData(overview);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setUnavailable(true);
+      });
+    return () => controller.abort();
+  }, []);
+  if(unavailable)return <p className="admin-empty">Publication metrics are unavailable. Refresh to try again.</p>;
   if(!data)return <p className="admin-empty">Loading publication metrics…</p>;
   async function checkLinks(){setAuditing(true);try{const response=await fetch("/api/admin/link-audit",{cache:"no-store"});setAudit(await response.json())}finally{setAuditing(false)}}
   const indexReady=data.counts.published>0&&data.counts.missingMetadata===0;

@@ -11,6 +11,7 @@ import { ThemeSwitch } from "./Header";
 import { usePortfolioContent } from "./PortfolioContent";
 import { resolvePortfolioUrl } from "@/lib/portfolio-config";
 import { trackPortfolioEvent } from "@/lib/analytics-client";
+import { artworkMockups } from "@/lib/artwork-mockups";
 
 function projectPreviewSource(project: { imageUrl: string; desktopImageUrl?: string; mobileImageUrl?: string }, mode: "desktop" | "mobile") {
   return mode === "mobile"
@@ -196,20 +197,25 @@ export function VisualWork({ locale }: { locale: Locale }) {
   const c = copy[locale];
   const managed = usePortfolioContent();
   const works = managed.artworks.filter((item) => item.visible);
-  const [activeArtwork, setActiveArtwork] = useState<number | null>(null);
+  const [activeArtwork, setActiveArtwork] = useState<string | null>(null);
+  const activeIndex = works.findIndex(({ id }) => id === activeArtwork);
   const gallery: GalleryItem[] = works.map((item) => ({
-    kind: "image", src: resolvePortfolioUrl(item.imageUrl, process.env.NEXT_PUBLIC_BASE_PATH || ""),
+    kind: "image",
+    id: item.id,
+    src: resolvePortfolioUrl(item.imageUrl, process.env.NEXT_PUBLIC_BASE_PATH || ""),
+    mockups: artworkMockups(item, locale),
     title: item.title[locale], note: item.note[locale], tags: [item.category],
   }));
   const card = (item: (typeof works)[number], index: number, wide = false) => <Artwork
-    key={item.id} file={item.id} src={resolvePortfolioUrl(item.imageUrl, process.env.NEXT_PUBLIC_BASE_PATH || "")}
+    key={item.id} file={item.id} src={gallery[index].mockups?.views[0].src || gallery[index].src}
     title={item.title[locale]} note={item.note[locale]} locale={locale} wide={wide}
-    onOpen={() => {setActiveArtwork(index);trackPortfolioEvent("artwork_view",item.id,locale)}} />;
+    mockup={!!gallery[index].mockups}
+    onOpen={() => {setActiveArtwork(item.id);trackPortfolioEvent("artwork_view",item.id,locale)}} />;
   return <section className="visual-section section-shell" id="visual">
     <header className="section-heading"><p className="eyebrow">{c.visualEyebrow}</p><h2>{c.visualTitle}</h2><p>{c.visualIntro}</p></header>
     {works.length > 0 && <div className="art-layout">{card(works[0],0,true)}<div className="art-side"><div className="art-annotation"><span>✳</span><p className="hand-note">{pick(locale,"Different tools.\nThe same curiosity.","ابزارهای متفاوت؛\nهمان کنجکاوی.")}</p></div>{works.slice(1,3).map((item,index)=>card(item,index+1))}</div></div>}
     <div className="art-strip art-strip-more">{works.slice(3).map((item,index)=>card(item,index+3))}</div>
-    {activeArtwork !== null && <ProjectModal items={gallery} activeIndex={activeArtwork} setActiveIndex={(index)=>{setActiveArtwork(index);trackPortfolioEvent("artwork_view",works[index]?.id||"unknown",locale)}} onClose={()=>setActiveArtwork(null)} locale={locale}/>}
+    {activeIndex >= 0 && <ProjectModal items={gallery} activeIndex={activeIndex} setActiveIndex={(index)=>{const target=works[index];if(target){setActiveArtwork(target.id);trackPortfolioEvent("artwork_view",target.id,locale)}}} onClose={()=>setActiveArtwork(null)} locale={locale}/>}
   </section>;
 }
 export function MotionWork({ locale }: { locale: Locale }) {
