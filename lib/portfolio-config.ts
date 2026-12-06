@@ -90,6 +90,8 @@ export const defaultPortfolioConfig: PortfolioConfig = {
     ["illustrator-blend","World Graphics Day","روز جهانی گرافیک","Illustrator · Persian poster","ایلاستریتور · پوستر فارسی","Illustrator"],
     ["illustrator-knife","Ink and edge","جوهر و لبه","Illustrator · emblem study","ایلاستریتور · تمرین نشان","Illustrator"],
     ["illustrator-rocket","Launch study","تمرین پرتاب","Illustrator · ink illustration","ایلاستریتور · تصویرسازی جوهری","Illustrator"],
+    ["illustrator-banner-mockup","Scalp Yasamin · standing banner","اسکالپ یاسمین · بنر ایستاده","Illustrator · print design","ایلاستریتور · طراحی چاپی","Illustrator"],
+    ["illustrator-flyer-mockup","Scalp Yasamin · two-sided flyer","اسکالپ یاسمین · فلایر دورو","Illustrator · print design","ایلاستریتور · طراحی چاپی","Illustrator"],
     ["logo-glam-touch","Glam Touch","Glam Touch","Illustrator · logo and sign mockup","ایلاستریتور · لوگو و ماکاپ تابلو","Branding"],
   ].map(([id,en,fa,nEn,nFa,category]) => ({ id, imageUrl:media(`${id}.webp`), title:b(en,fa), note:b(nEn,nFa), category, visible:true })),
   motion: [

@@ -149,6 +149,16 @@ export function EditingWork({ locale }: { locale: Locale }) {
           </a>
         </article>
       </div>
+      <article className="directory-note">
+        <h3>{pick(locale, "RWBY · Fan editing studies", "RWBY · تمرین‌های تدوین هواداری")}</h3>
+        <p>{pick(locale, "Three independent studies in character storytelling, action montage, and lyric timing. My contribution is the edit, using footage and music from the series.", "سه تمرین مستقل در روایت شخصیت، مونتاژ اکشن و هماهنگی متن ترانه با تصویر. نقش من تدوین با استفاده از تصویر و موسیقی مجموعه بوده است.")}</p>
+        <ul>
+          <li><strong>This Life Is Mine</strong> — {pick(locale, "A character study centered on Weiss.", "مطالعه‌ای با محوریت شخصیت وایس.")}</li>
+          <li><strong>The Triumph</strong> — {pick(locale, "An ensemble montage built around contrasts in movement and color.", "مونتاژی گروهی بر پایه تضاد حرکت و رنگ.")}</li>
+          <li><strong>Time to Say Goodbye</strong> — {pick(locale, "A lyric edit combining expressive typography and action.", "تدوینی همراه با متن ترانه، تایپوگرافی و اکشن.")}</li>
+        </ul>
+        <a className="text-link" href="mailto:yasaminsoraghi@gmail.com">{pick(locale, "Ask about editing work or private samples", "پرسش درباره همکاری تدوین یا نمونه‌های خصوصی")} ↗</a>
+      </article>
     </section>
   );
 }
