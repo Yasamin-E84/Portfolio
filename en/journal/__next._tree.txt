@@ -1,2 +1,2 @@
-:HL["/Portfolio/_next/static/chunks/343_tduiqna8p.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"locale","param":{"type":"d","key":"en","siblings":["admin","feed.xml","login"]},"prefetchHints":4192,"slots":{"children":{"name":"journal","param":null,"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}}}},"staleTime":300,"buildId":"xu9A0jV5eUJt64LUqzUgu"}
+:HL["/Portfolio/_next/static/chunks/3wmj0qs11kdxz.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"locale","param":{"type":"d","key":"en","siblings":["admin","feed.xml","login"]},"prefetchHints":4192,"slots":{"children":{"name":"journal","param":null,"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}}}},"staleTime":300,"buildId":"P2ZxLKcez2_LUZFjfT-1T"}
