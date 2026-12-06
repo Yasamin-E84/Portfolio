@@ -1,5 +1,5 @@
 import { getBoundDatabase } from "@/lib/db";
-import { addMissingArtworkEditions, artworkCollectionVersion, defaultPortfolioConfig, isPortfolioConfig } from "@/lib/portfolio-config";
+import { addMissingArtworkEditions, artworkCollectionVersion, defaultPortfolioConfig, isPortfolioConfig, withPlainArtwork } from "@/lib/portfolio-config";
 
 function cors(request: Request): Record<string, string> {
   const origin = request.headers.get("origin") || "";
@@ -27,5 +27,5 @@ export async function GET(request: Request) {
       value = addMissingArtworkEditions(value);
     }
   }
-  return Response.json(value,{headers:{...cors(request),"Cache-Control":"public, max-age=30, stale-while-revalidate=120","X-Content-Type-Options":"nosniff","X-Portfolio-Print-Collection":artworkCollectionVersion}});
+  return Response.json(withPlainArtwork(value),{headers:{...cors(request),"Cache-Control":"public, max-age=30, stale-while-revalidate=120","X-Content-Type-Options":"nosniff","X-Portfolio-Print-Collection":artworkCollectionVersion}});
 }

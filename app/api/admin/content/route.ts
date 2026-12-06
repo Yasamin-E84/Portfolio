@@ -1,5 +1,5 @@
 import { requireAdmin, readJson, recordAudit, sameOrigin } from "@/lib/admin-api";
-import { addMissingArtworkEditions, artworkCollectionVersion, defaultPortfolioConfig, isPortfolioConfig } from "@/lib/portfolio-config";
+import { addMissingArtworkEditions, artworkCollectionVersion, defaultPortfolioConfig, isPortfolioConfig, withPlainArtwork } from "@/lib/portfolio-config";
 export async function GET(request: Request) {
   const auth=await requireAdmin(request); if(auth.response)return auth.response;
   type Row={id:string;data:string;updated_at:number;version:number};type ListStatement={all<T=Row>():Promise<{results:T[]}>};
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   if (marker?.data !== JSON.stringify(artworkCollectionVersion)) {
     content = addMissingArtworkEditions(content);
   }
-  return Response.json({content,updatedAt:Math.max(0,...rows.results.map(row=>row.updated_at)),version:Math.max(0,...rows.results.map(row=>row.version))},{headers:{"Cache-Control":"no-store"}});
+  return Response.json({content:withPlainArtwork(content),updatedAt:Math.max(0,...rows.results.map(row=>row.updated_at)),version:Math.max(0,...rows.results.map(row=>row.version))},{headers:{"Cache-Control":"no-store"}});
 }
 export async function PUT(request: Request) {
   if(!sameOrigin(request))return Response.json({error:"Invalid request"},{status:403});

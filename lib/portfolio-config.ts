@@ -51,6 +51,29 @@ export function isPortfolioConfig(value: unknown): value is PortfolioConfig {
 }
 const b = (en: string, fa: string) => ({ en, fa });
 const media = (path: string) => `/media/${path}`;
+const plainArtworkFiles = new Map([
+  ["illustrator-banner-mockup", "scalp-banner-art"],
+  ["illustrator-flyer-mockup", "scalp-flyer-art"],
+  ["logo-glam-touch", "glam-touch-art"],
+]);
+
+export function plainArtworkSource(artwork: PortfolioConfig["artworks"][number]) {
+  const original = plainArtworkFiles.get(artwork.id);
+  if (original && artwork.imageUrl === media(`${artwork.id}.webp`)) {
+    return media(`${original}.webp`);
+  }
+  return artwork.imageUrl;
+}
+
+export function withPlainArtwork(content: PortfolioConfig): PortfolioConfig {
+  return {
+    ...content,
+    artworks: content.artworks.map((artwork) => ({
+      ...artwork,
+      imageUrl: plainArtworkSource(artwork),
+    })),
+  };
+}
 
 export const defaultPortfolioConfig: PortfolioConfig = {
   profile: {
@@ -92,11 +115,11 @@ export const defaultPortfolioConfig: PortfolioConfig = {
     ["illustrator-rocket","Launch study","تمرین پرتاب","Illustrator · ink illustration","ایلاستریتور · تصویرسازی جوهری","Illustrator"],
     ["illustrator-banner-mockup","Scalp Yasamin · standing banner","اسکالپ یاسمین · بنر ایستاده","Illustrator · print design","ایلاستریتور · طراحی چاپی","Illustrator"],
     ["illustrator-flyer-mockup","Scalp Yasamin · two-sided flyer","اسکالپ یاسمین · فلایر دورو","Illustrator · print design","ایلاستریتور · طراحی چاپی","Illustrator"],
-    ["logo-glam-touch","Glam Touch","Glam Touch","Illustrator · logo and sign mockup","ایلاستریتور · لوگو و ماکاپ تابلو","Branding"],
+    ["logo-glam-touch","Glam Touch","Glam Touch","Illustrator · logo design","ایلاستریتور · طراحی لوگو","Branding"],
     ["scalp-yasamin-logo","Scalp Yasamin · logo","اسکالپ یاسمین · لوگو","Illustrator · brand identity","ایلاستریتور · هویت بصری","Branding"],
     ["photoshop-rwby-type","RWBY · character typography","روبی · تایپوگرافی شخصیت‌ها","Photoshop · typography and layering","فتوشاپ · تایپوگرافی و لایه‌بندی","Photoshop"],
     ["vector-panda","Panda character","شخصیت پاندا","Illustrator · vector character","ایلاستریتور · شخصیت وکتور","Illustrator"],
-  ].map(([id,en,fa,nEn,nFa,category]) => ({ id, imageUrl:media(`${id}.webp`), title:b(en,fa), note:b(nEn,nFa), category, visible:true })),
+  ].map(([id,en,fa,nEn,nFa,category]) => ({ id, imageUrl:media(`${plainArtworkFiles.get(id) ?? id}.webp`), title:b(en,fa), note:b(nEn,nFa), category, visible:true })),
   motion: [
     ["social-network","Social Network","Social Network","After Effects · 8 sec · motion study","افتر افکتس · ۸ ثانیه · تمرین موشن",false],
     ["digikala","Digikala","Digikala","After Effects · promotional motion","افتر افکتس · موشن تبلیغاتی",false],

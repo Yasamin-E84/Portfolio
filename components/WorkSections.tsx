@@ -9,9 +9,8 @@ import {
 } from "./ProjectModal";
 import { ThemeSwitch } from "./Header";
 import { usePortfolioContent } from "./PortfolioContent";
-import { resolvePortfolioUrl } from "@/lib/portfolio-config";
+import { plainArtworkSource, resolvePortfolioUrl } from "@/lib/portfolio-config";
 import { trackPortfolioEvent } from "@/lib/analytics-client";
-import { artworkMockups } from "@/lib/artwork-mockups";
 
 function projectPreviewSource(project: { imageUrl: string; desktopImageUrl?: string; mobileImageUrl?: string }, mode: "desktop" | "mobile") {
   return mode === "mobile"
@@ -201,15 +200,12 @@ export function VisualWork({ locale }: { locale: Locale }) {
   const activeIndex = works.findIndex(({ id }) => id === activeArtwork);
   const gallery: GalleryItem[] = works.map((item) => ({
     kind: "image",
-    id: item.id,
-    src: resolvePortfolioUrl(item.imageUrl, process.env.NEXT_PUBLIC_BASE_PATH || ""),
-    mockups: artworkMockups(item, locale),
+    src: resolvePortfolioUrl(plainArtworkSource(item), process.env.NEXT_PUBLIC_BASE_PATH || ""),
     title: item.title[locale], note: item.note[locale], tags: [item.category],
   }));
   const card = (item: (typeof works)[number], index: number, wide = false) => <Artwork
-    key={item.id} file={item.id} src={gallery[index].mockups?.views[0].src || gallery[index].src}
+    key={item.id} file={item.id} src={gallery[index].src}
     title={item.title[locale]} note={item.note[locale]} locale={locale} wide={wide}
-    mockup={!!gallery[index].mockups}
     onOpen={() => {setActiveArtwork(item.id);trackPortfolioEvent("artwork_view",item.id,locale)}} />;
   return <section className="visual-section section-shell" id="visual">
     <header className="section-heading"><p className="eyebrow">{c.visualEyebrow}</p><h2>{c.visualTitle}</h2><p>{c.visualIntro}</p></header>
