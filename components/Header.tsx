@@ -125,7 +125,7 @@ export function Header({
           ))}
         </nav>
         <div className="header-tools">
-          {managed.settings.openToWork && <a className="open-to-work" href={`/${locale}#contact`}><i />{locale === "fa" ? "آماده همکاری" : "Open to work"}</a>}
+          {managed.settings.openToWork && <Link className="open-to-work" href={`/${locale}#contact`}><i />{locale === "fa" ? "آماده همکاری" : "Open to work"}</Link>}
           <a
             className="locale-switch"
             href={publicPath(
