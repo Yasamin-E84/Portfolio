@@ -12,8 +12,19 @@ export function PortfolioContentProvider({ children, locale }: { children: React
     const endpoint = process.env.NEXT_PUBLIC_CONTENT_API || "/api/content";
     const controller = new AbortController();
     fetch(endpoint, { signal: controller.signal, mode: "cors" })
-      .then((response) => response.ok ? response.json() : Promise.reject())
-      .then((value) => { const parsed = portfolioConfigSchema.safeParse(value); if (parsed.success) setContent(parsed.data); })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const parsed = portfolioConfigSchema.safeParse(await response.json());
+        if (!parsed.success) return;
+        const published = parsed.data;
+        if (process.env.NEXT_PUBLIC_STATIC_SITE === "1" && !response.headers.has("X-Portfolio-Print-Collection")) {
+          const localPrints = defaultPortfolioConfig.artworks.filter(({ id }) =>
+            (id === "illustrator-banner-mockup" || id === "illustrator-flyer-mockup") &&
+            !published.artworks.some((artwork) => artwork.id === id));
+          published.artworks.push(...localPrints);
+        }
+        setContent(published);
+      })
       .catch(() => {});
     return () => controller.abort();
   }, []);
