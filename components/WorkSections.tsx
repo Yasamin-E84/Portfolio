@@ -211,7 +211,7 @@ export function VisualWork({ locale }: { locale: Locale }) {
     <header className="section-heading"><p className="eyebrow">{c.visualEyebrow}</p><h2>{c.visualTitle}</h2><p>{c.visualIntro}</p></header>
     {works.length > 0 && <div className="art-layout">{card(works[0],0,true)}<div className="art-side"><div className="art-annotation"><span>✳</span><p className="hand-note">{pick(locale,"Different tools.\nThe same curiosity.","ابزارهای متفاوت؛\nهمان کنجکاوی.")}</p></div>{works.slice(1,3).map((item,index)=>card(item,index+1))}</div></div>}
     <div className="art-strip art-strip-more">{works.slice(3).map((item,index)=>card(item,index+3))}</div>
-    {activeIndex >= 0 && <ProjectModal items={gallery} activeIndex={activeIndex} setActiveIndex={(index)=>{const target=works[index];if(target){setActiveArtwork(target.id);trackPortfolioEvent("artwork_view",target.id,locale)}}} onClose={()=>setActiveArtwork(null)} locale={locale}/>}
+    {activeIndex >= 0 && <ProjectModal items={gallery} activeIndex={activeIndex} setActiveIndex={(index)=>{const target=works[index];if(target){setActiveArtwork(target.id);trackPortfolioEvent("artwork_view",target.id,locale)}}} onClose={()=>setActiveArtwork(null)} locale={locale} showPhotoArrows/>}
   </section>;
 }
 export function MotionWork({ locale }: { locale: Locale }) {

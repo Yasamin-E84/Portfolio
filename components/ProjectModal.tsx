@@ -432,12 +432,14 @@ export function ProjectModal({
   setActiveIndex,
   onClose,
   locale,
+  showPhotoArrows = false,
 }: {
   items: GalleryItem[];
   activeIndex: number;
   setActiveIndex: (index: number) => void;
   onClose: () => void;
   locale: Locale;
+  showPhotoArrows?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dragStart = useRef<number | null>(null);
@@ -592,6 +594,27 @@ export function ProjectModal({
             ↔ {pick(locale, "drag to leaf through", "برای ورق‌زدن بکشید")}
           </span>
         </div>
+        {showPhotoArrows && item.kind === "image" && items.length > 1 && (
+          <nav
+            className="project-photo-nav"
+            aria-label={pick(locale, "Photo navigation", "جابه‌جایی بین تصاویر")}
+          >
+            <button
+              type="button"
+              onClick={() => move(-1)}
+              aria-label={pick(locale, "Previous photo", "تصویر قبلی")}
+            >
+              <span aria-hidden="true">{locale === "fa" ? "→" : "←"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => move(1)}
+              aria-label={pick(locale, "Next photo", "تصویر بعدی")}
+            >
+              <span aria-hidden="true">{locale === "fa" ? "←" : "→"}</span>
+            </button>
+          </nav>
+        )}
         </div>
 
         <div className="project-modal-copy">

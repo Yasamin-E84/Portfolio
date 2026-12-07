@@ -3817,9 +3817,43 @@ body:before {
   background: transparent;
 }
 .project-modal-stage-wrap {
+  position: relative;
   min-width: 0;
   perspective: 1500px;
   transform-style: preserve-3d;
+}
+.project-photo-nav {
+  position: absolute;
+  z-index: 2;
+  inset-inline: clamp(8px, 2%, 18px);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.project-photo-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #f1e6cbcc;
+  border-radius: 49% 51% 46% 54% / 53% 47% 52% 48%;
+  background: #171713e8;
+  color: #fff5df;
+  font: 24px / 1 system-ui, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.project-photo-nav button:hover,
+.project-photo-nav button:focus-visible {
+  background: #f1e6cb;
+  color: #171713;
+}
+.project-photo-nav button:focus-visible {
+  outline: 2px solid #fff5df;
+  outline-offset: 3px;
 }
 .project-modal-stage-wrap[data-turn="next-out"] .project-modal-stage {
   animation: folio-next-out .22s ease-in both;
