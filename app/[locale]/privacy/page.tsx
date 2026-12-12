@@ -38,7 +38,7 @@ export default async function Privacy({
         </Link>
         <h1>{c.privacy}</h1>
         <p className="legal-date">
-          {pick(locale, "Updated 6 December 2026", "به‌روزرسانی: ۱۵ آذر ۱۴۰۵")}
+          {pick(locale, "Updated 13 December 2026", "به‌روزرسانی: ۲۲ آذر ۱۴۰۵")}
         </p>
         <p>
           {pick(
@@ -68,6 +68,8 @@ export default async function Privacy({
             "پیام‌های قدیمی‌تر از ۹۰ روز هنگام ذخیره پیام بعدی از پایگاه داده خصوصی حذف می‌شوند. اگر اعلان ایمیلی فعال باشد، نسخه‌های جیمیل تابع تنظیمات نگهداری و حذف گوگل هستند. اگر پیام جدیدی نرسد، رکوردهای قدیمی پایگاه داده ممکن است تا زمان پاک‌سازی یا درخواست حذف باقی بمانند.",
           )}
         </p>
+        <h2>{pick(locale,"Project requests and payments","درخواست پروژه و پرداخت")}</h2>
+        <p>{pick(locale,"Your name, email, brief, referral, quote and progress are stored privately for project follow-up. Save your private code securely. Anyone with it can view the status and payment instructions. Order alerts go to my private inbox. Only I can review uploaded receipts. Mask unrelated banking information before uploading. Receipt images are removed when I accept or reject them. I keep the order record for follow-up until you request removal. Yekpay handles international payments on its own site.","نام، ایمیل، شرح درخواست، معرفی، قیمت و پیشرفت برای پیگیری به صورت خصوصی ذخیره می‌شوند. کد خصوصی را امن نگه دارید. هر کس آن را داشته باشد می‌تواند وضعیت و راهنمای پرداخت را ببیند. اعلان سفارش به صندوق خصوصی من می‌رود. فقط من رسید را می‌بینم. اطلاعات بانکی غیرضروری را بپوشانید. تصویر رسید پس از تأیید یا رد پاک می‌شود. سوابق سفارش تا درخواست حذف برای پیگیری نگهداری می‌شود. پرداخت خارجی در سایت یک‌پی انجام می‌شود.")}</p>
         <h2>
           {pick(
             locale,
@@ -106,8 +108,8 @@ export default async function Privacy({
         <p>
           {pick(
             locale,
-            "The site runs on Cloudflare infrastructure. Hosting providers process requests and may keep operational or security logs under their own policies. Fonts, artwork and videos are served from this site. Following GitHub, Instagram, Telegram, WhatsApp or project-demo links takes you to services with their own privacy practices.",
-            "سایت روی زیرساخت Cloudflare میزبانی می‌شود. میزبان‌ها درخواست‌ها را پردازش می‌کنند و ممکن است طبق سیاست خود گزارش‌های عملیاتی یا امنیتی نگه دارند. فونت، تصاویر و ویدئوها از خود سایت ارائه می‌شوند. با ورود به GitHub، اینستاگرام، تلگرام، واتس‌اپ یا دموی پروژه‌ها، سیاست حریم خصوصی همان سرویس‌ها اعمال می‌شود.",
+            "The site uses Cloudflare and GitHub Pages. Hosting providers process requests and may keep operational or security logs under their own policies. Some videos load from GitHub Pages. Following GitHub, Instagram, Telegram, WhatsApp or project-demo links takes you to services with their own privacy practices.",
+            "سایت از Cloudflare و GitHub Pages استفاده می‌کند. میزبان‌ها درخواست‌ها را پردازش می‌کنند و ممکن است طبق سیاست خود گزارش‌های عملیاتی یا امنیتی نگه دارند. بعضی از ویدئوها از GitHub Pages بارگیری می‌شوند. با ورود به GitHub، اینستاگرام، تلگرام، واتس‌اپ یا دموی پروژه‌ها، سیاست حریم خصوصی همان سرویس‌ها اعمال می‌شود.",
           )}
         </p>
         <h2>{pick(locale, "Your choices", "انتخاب‌های شما")}</h2>

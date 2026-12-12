@@ -15,7 +15,7 @@ export function AdminLogin() {
     if(response?.ok){router.push("/admin");return;}
     const data=await response?.json().catch(()=>null); setError(data?.error||"Unable to sign in"); setBusy(false);
   }
-  return <main className="admin-auth-shell">
+  return <main dir="ltr" lang="en" className="admin-auth-shell">
     <section className="admin-auth-card">
       <span className="admin-kicker">PRIVATE NOTEBOOK / Yasamin only</span>
       <h1>Open the control room</h1>

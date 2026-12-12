@@ -1,13 +1,11 @@
 # Yasamin Soraghi
 
-> Independent frontend developer, visual creator and technology writer in Tehran.
+Yasamin is a frontend developer and visual creator in Tehran. She builds bilingual React and Next.js websites and offers illustration, motion graphics and video editing. Projects include Dr. Soraghi’s clinic website, Dastresi, ReactKala and Foryxo Menu.
 
-Yasamin Soraghi builds bilingual React and Next.js products. Her core skills are React, Next.js, TypeScript and Tailwind CSS. Her projects include Dastresi, ReactKala and Foryxo Menu. She writes about frontend engineering, AI tools for developers, web development and technology.
-
-Canonical profile: https://yasamin-soraghi.yasaminsoraghi84.chatgpt.site/en/about
-Work: https://yasamin-soraghi.yasaminsoraghi84.chatgpt.site/en/works
-Technology field notes: https://yasamin-soraghi.yasaminsoraghi84.chatgpt.site/en/journal
-RSS: https://yasamin-soraghi.yasaminsoraghi84.chatgpt.site/feed.xml
-Sitemap: https://yasamin-soraghi.yasaminsoraghi84.chatgpt.site/sitemap.xml
-
-Content principles: answer-first, bilingual, source-linked, human-reviewed. Automated research is saved as a draft and cannot publish itself.
+- [Profile](https://yasamin-soraghi.pages.dev/en/about/)
+- [Work](https://yasamin-soraghi.pages.dev/en/works/)
+- [Project estimates in USD](https://yasamin-soraghi.pages.dev/en/pricing/)
+- [Project estimates in IRR](https://yasamin-soraghi.pages.dev/fa/pricing/)
+- [Client guides](https://yasamin-soraghi.pages.dev/en/journal/)
+- [RSS](https://yasamin-soraghi.pages.dev/feed.xml)
+- [Sitemap](https://yasamin-soraghi.pages.dev/sitemap.xml)

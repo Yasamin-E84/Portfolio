@@ -268,6 +268,7 @@ export const analyticsSchema = z
     path: z.enum([
       "/en",
       "/fa",
+      "/en/pricing","/fa/pricing","/en/journal","/fa/journal",
       "/en/privacy",
       "/fa/privacy",
       "/en/works",

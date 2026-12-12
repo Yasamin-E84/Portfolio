@@ -82,11 +82,11 @@ export const defaultPortfolioConfig: PortfolioConfig = {
     eyebrow: b("A DEVELOPER’S MIND. AN ARTIST’S NOTEBOOK.", "ذهن یک توسعه‌دهنده؛ دفتر یک هنرمند"),
     headline: b("Built with logic.", "ساخته‌شده با منطق."),
     headlineAccent: b("Made with feeling.", "شکل‌گرفته با احساس."),
-    intro: b("I build thoughtful React interfaces and visual stories, with growing full-stack experience.", "من رابط‌های فکرشده React و روایت‌های بصری می‌سازم و تجربه فول‌استک خودم را گسترش می‌دهم."),
-    availability: b("Open to frontend internships, junior roles and selected freelance work.", "آماده همکاری در کارآموزی و موقعیت‌های جونیور فرانت‌اند و پروژه‌های منتخب فریلنسری."),
+    intro: b("I build bilingual websites, storefronts and booking tools. I also design illustrations and edit short videos.", "سایت دوزبانه، فروشگاه و سامانه نوبت‌دهی می‌سازم. تصویرسازی و تدوین ویدئوهای کوتاه هم انجام می‌دهم."),
+    availability: b("Available for freelance projects and frontend roles.", "آماده همکاری در پروژه‌های فریلنسری و موقعیت‌های فرانت‌اند."),
     location: b("Tehran, Iran · Remote friendly", "تهران، ایران · آماده همکاری ریموت"),
-    email: "yasaminsoraghi84@gmail.com",
-    resumeUrl: media("../cv/yasamin-soraghi.pdf"),
+    email: "yasaminsoraghi@gmail.com",
+    resumeUrl: "/cv/yasamin-soraghi.pdf",
     portraitUrl: media("yasamin-portrait.webp"),
   },
   about: {
@@ -95,6 +95,7 @@ export const defaultPortfolioConfig: PortfolioConfig = {
     body2: b("I care about accessible interfaces, clear systems and the visual details that make digital work memorable.", "برای رابط‌های دسترس‌پذیر، سیستم‌های روشن و جزئیات بصری‌ای که یک تجربه دیجیتال را ماندگار می‌کنند ارزش قائلم."),
   },
   projects: [
+    { id:"dr-soraghi", name:"Dr. Soraghi", imageUrl:media("projects/dr-soraghi.webp"), desktopImageUrl:media("projects/dr-soraghi.webp"), mobileImageUrl:media("projects/dr-soraghi-mobile.webp"), repoUrl:"", liveUrl:"https://drsoraghi.com/", assetUrl:"", summary:b("A bilingual clinic website and appointment flow.","وب‌سایت دوزبانه مطب و مسیر نوبت‌گیری آنلاین"), description:b("Patients can read procedure guides, choose an appointment and arrange a deposit. The mobile layout keeps booking within reach while people browse in Persian or English.","مراجعه‌کننده می‌تواند راهنمای آمادگی را بخواند، زمان ویزیت را انتخاب و بیعانه پرداخت کند. در نسخه موبایل هنگام مطالعه به هر دو زبان، نوبت‌گیری در دسترس است."), status:b("Live","منتشر شده"), role:b("Web development","توسعه وب"), result:b("Guidance and booking in one place","راهنما و نوبت‌گیری در یک مسیر"), tags:["Next.js","Prisma","PostgreSQL"], featured:true, visible:true },
     { id:"reactkala", name:"ReactKala", imageUrl:media("projects/reactkala.webp"), desktopImageUrl:media("projects/reactkala.webp"), mobileImageUrl:media("projects/reactkala-mobile.webp"), repoUrl:"https://github.com/Yasamin-E84/ReactKala", liveUrl:"", assetUrl:"", summary:b("A storefront, built component by component.","یک فروشگاه؛ کامپوننت به کامپوننت."), description:b("Reusable product sections, API-fed carousels, mobile navigation and a map-based address picker, connected with React Context and a local mock API.","بخش‌های محصول قابل‌استفاده مجدد، اسلایدرهای متصل به API، منوی موبایل و انتخاب آدرس روی نقشه با React Context و API آزمایشی محلی."), status:b("In progress · local mock API","در حال توسعه · API آزمایشی محلی"), role:b("Frontend development","توسعه فرانت‌اند"), result:b("Reusable commerce UI system","سیستم رابط فروشگاهی قابل‌استفاده مجدد"), tags:["React","Tailwind","REST API"], featured:true, visible:true },
     { id:"digikala", name:"Digikala / API", imageUrl:media("projects/digikala.webp"), desktopImageUrl:media("projects/digikala.webp"), mobileImageUrl:media("projects/digikala-mobile.webp"), repoUrl:"https://github.com/Yasamin-E84/Digikala-API-Responsive", liveUrl:"https://yasamin-e84.github.io/Digikala-API-Responsive/", assetUrl:"", summary:b("From data to a responsive interface.","از داده تا رابطی واکنش‌گرا."), description:b("A responsive Persian interface with modular JavaScript, fetched JSON and reusable DOM rendering.","رابط فارسی واکنش‌گرا با جاوااسکریپت ماژولار، دریافت JSON و ساخت اجزای DOM."), status:b("Interface study · live demo","تمرین رابط کاربری · دموی آنلاین"), role:b("Frontend development","توسعه فرانت‌اند"), result:b("Responsive data-driven storefront","فروشگاه واکنش‌گرا و داده‌محور"), tags:["JavaScript","Tailwind","JSON"], featured:false, visible:true },
     { id:"golestan", name:"Golestan", imageUrl:media("projects/golestan-desktop.webp"), desktopImageUrl:media("projects/golestan-desktop.webp"), mobileImageUrl:media("projects/golestan-mobile.webp"), repoUrl:"https://github.com/Yasamin-E84/Golestan", liveUrl:"https://yasamin-e84.github.io/Golestan/", assetUrl:"", summary:b("A familiar brand, reconstructed in React.","بازسازی یک برند آشنا با React."), description:b("Reusable components and responsive RTL layouts for a Persian brand-page reconstruction.","کامپوننت‌های قابل‌استفاده مجدد و چیدمان راست‌به‌چپ واکنش‌گرا برای بازسازی صفحه یک برند ایرانی."), status:b("Educational interface study","تمرین آموزشی رابط کاربری"), role:b("Frontend development","توسعه فرانت‌اند"), result:b("Reusable RTL component system","سیستم کامپوننت راست‌به‌چپ"), tags:["React","Tailwind","RTL"], featured:false, visible:true },
@@ -103,13 +104,8 @@ export const defaultPortfolioConfig: PortfolioConfig = {
   artworks: [
     ["illustrator-final","A world of my own","جهانی از آنِ من","Illustrator · final course project","ایلاستریتور · پروژه نهایی دوره","Illustrator"],
     ["vector-fox","In good company","همراهی کوچک","Illustrator · vector study","ایلاستریتور · تمرین وکتور","Illustrator"],
-    ["photoshop-cloud","Somewhere between worlds","جایی میان جهان‌ها","Photoshop · compositing study","فتوشاپ · تمرین ترکیب تصویر","Photoshop"],
     ["vector-dragon","A little imagination","کمی خیال","Illustrator · character study","ایلاستریتور · تمرین شخصیت","Illustrator"],
-    ["photoshop-type-portrait","A portrait in words","چهره‌ای از واژه‌ها","Photoshop · typographic portrait","فتوشاپ · پرتره تایپوگرافیک","Photoshop"],
     ["vector-mandala","Finding a rhythm","پیدا کردن ریتم","Illustrator · pattern study","ایلاستریتور · تمرین الگو","Illustrator"],
-    ["photoshop-rwby-war","Move forward","حرکت رو به جلو","Photoshop · cinematic poster","فتوشاپ · پوستر سینمایی","Photoshop"],
-    ["photoshop-retouch","Portrait retouch","رتوش پرتره","Photoshop · beauty retouch","فتوشاپ · رتوش چهره","Photoshop"],
-    ["photoshop-dance","Just feel mighty","پوستر حرکت","Photoshop · campaign banner","فتوشاپ · بنر تبلیغاتی","Photoshop"],
     ["illustrator-blend","World Graphics Day","روز جهانی گرافیک","Illustrator · Persian poster","ایلاستریتور · پوستر فارسی","Illustrator"],
     ["illustrator-knife","Ink and edge","جوهر و لبه","Illustrator · emblem study","ایلاستریتور · تمرین نشان","Illustrator"],
     ["illustrator-rocket","Launch study","تمرین پرتاب","Illustrator · ink illustration","ایلاستریتور · تصویرسازی جوهری","Illustrator"],
@@ -117,7 +113,6 @@ export const defaultPortfolioConfig: PortfolioConfig = {
     ["illustrator-flyer-mockup","Scalp Yasamin · two-sided flyer","اسکالپ یاسمین · فلایر دورو","Illustrator · print design","ایلاستریتور · طراحی چاپی","Illustrator"],
     ["logo-glam-touch","Glam Touch","Glam Touch","Illustrator · logo design","ایلاستریتور · طراحی لوگو","Branding"],
     ["scalp-yasamin-logo","Scalp Yasamin · logo","اسکالپ یاسمین · لوگو","Illustrator · brand identity","ایلاستریتور · هویت بصری","Branding"],
-    ["photoshop-rwby-type","RWBY · character typography","روبی · تایپوگرافی شخصیت‌ها","Photoshop · typography and layering","فتوشاپ · تایپوگرافی و لایه‌بندی","Photoshop"],
     ["vector-panda","Panda character","شخصیت پاندا","Illustrator · vector character","ایلاستریتور · شخصیت وکتور","Illustrator"],
   ].map(([id,en,fa,nEn,nFa,category]) => ({ id, imageUrl:media(`${plainArtworkFiles.get(id) ?? id}.webp`), title:b(en,fa), note:b(nEn,nFa), category, visible:true })),
   motion: [
@@ -152,7 +147,7 @@ export const artworkCollectionVersion = "2";
 export function addMissingArtworkEditions(content: PortfolioConfig): PortfolioConfig {
   const newIds = new Set([
     "illustrator-banner-mockup", "illustrator-flyer-mockup", "scalp-yasamin-logo",
-    "photoshop-rwby-type", "vector-panda",
+    "vector-panda",
   ]);
   const existing = new Set(content.artworks.map(({ id }) => id));
   const additions = defaultPortfolioConfig.artworks.filter(({ id }) => newIds.has(id) && !existing.has(id));

@@ -11,6 +11,8 @@ export function Footer({ locale }: { locale: Locale }) {
           <p>{c.footer}</p>
         </div>
         <div className="footer-links">
+          <Link href={`/${locale}/pricing`}>{locale==="fa"?"تعرفه و پیگیری":"Pricing & tracking"}</Link>
+          <Link href={`/${locale}/journal`}>{locale==="fa"?"راهنمای همکاری":"Client guides"}</Link>
           <Link href={`/${locale}/privacy`}>{c.privacy}</Link>
           <Link href={`/${locale}/terms`}>{c.terms}</Link>
           <CookiePreferences locale={locale} />

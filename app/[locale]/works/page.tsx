@@ -16,8 +16,8 @@ export async function generateMetadata({
     title: pick(locale, "All works", "همه نمونه‌کارها"),
     description: pick(
       locale,
-      "Explore Yasamin Soraghi’s web development, illustration, Photoshop, motion graphics and video editing. Filter work by subject.",
-      "نمونه‌کارهای توسعه وب، تصویرسازی، فتوشاپ، موشن گرافیک و تدوین ویدئوی یاسمین سراقی را بر اساس موضوع ببینید.",
+      "Explore Yasamin Soraghi’s web development, illustration, motion graphics and video editing. Filter work by subject.",
+      "نمونه‌کارهای توسعه وب، تصویرسازی، موشن گرافیک و تدوین ویدئوی یاسمین سراقی را بر اساس موضوع ببینید.",
     ),
     alternates: {
       canonical: `/${locale}/works`,

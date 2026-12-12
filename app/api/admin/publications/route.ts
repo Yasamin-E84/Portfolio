@@ -1,5 +1,5 @@
 import { requireAdmin, readJson, recordAudit, sameOrigin } from "@/lib/admin-api";
-import { publicationSchema, type Publication } from "@/content-engine/types";
+import { publicationSchema } from "@/content-engine/types";
 import { revalidatePath } from "next/cache";
 
 type ListStatement = { all<T>(): Promise<{ results: T[] }> };

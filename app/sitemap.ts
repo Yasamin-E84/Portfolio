@@ -5,7 +5,7 @@ export const dynamic = "force-static";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries = await listPublications();
   const pages = ["en", "fa"].flatMap((locale) =>
-    ["", "/works", "/journal", "/about", "/privacy", "/terms"].map((path) => ({
+    ["", "/works", "/pricing", "/journal", "/about", "/privacy", "/terms"].map((path) => ({
       url: `${siteUrl}/${locale}${path}`,
       changeFrequency: "monthly" as const,
       priority: path ? 0.3 : 1,

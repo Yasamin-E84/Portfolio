@@ -1,0 +1,17 @@
+import {notFound} from "next/navigation"
+import {isLocale,pick} from "@/lib/content"
+import {Header} from "@/components/Header"
+import {Footer} from "@/components/Footer"
+import {ProjectDesk} from "@/components/ProjectDesk"
+type Props={params:Promise<{locale:string}>}
+export async function generateMetadata({params}:Props){
+ const {locale}=await params
+ if(!isLocale(locale))return {}
+ const title=pick(locale,"Project pricing & timelines","تعرفه و زمان تحویل پروژه")
+ const description=pick(locale,"Estimate the time and budget for your website, illustration, animation or video, then request a written quote from Yasamin.","هزینه و زمان ساخت سایت، تصویرسازی، موشن یا تدوین را برآورد کنید و از یاسمین پیشنهاد کتبی بگیرید.")
+ return {title,description,alternates:{canonical:"/"+locale+"/pricing",languages:{en:"/en/pricing",fa:"/fa/pricing"}},openGraph:{title,description,images:["/og.png"]}}
+}
+export default async function Pricing({params}:Props){
+ const {locale}=await params;if(!isLocale(locale))notFound()
+ return <><Header locale={locale}/><main id="main" className="desk-page"><ProjectDesk locale={locale}/></main><Footer locale={locale}/></>
+}

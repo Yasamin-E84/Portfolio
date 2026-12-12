@@ -47,10 +47,12 @@ function ProjectDevicePreview({ project, locale }: {
 export function DevelopmentWork({ locale }: { locale: Locale }) {
   const c = copy[locale];
   const managed = usePortfolioContent();
-  const managedProjects = managed.projects.filter((project) => project.visible);
+  const managedProjects = managed.projects.filter((project) => project.visible).map(project =>
+    project.id === "dr-soraghi" && project.liveUrl === "https://drsoraghi.com/" && locale === "en"
+      ? {...project,liveUrl: "https://drsoraghi.com/en"} : project);
   const [activeProject, setActiveProject] = useState<number | null>(null);
   const projectGallery: GalleryItem[] = managedProjects.map((project) => ({
-    kind: project.liveUrl ? "website" : "image",
+    kind: project.liveUrl && project.id !== "dr-soraghi" ? "website" : "image",
     src: resolvePortfolioUrl(projectPreviewSource(project, "desktop"), process.env.NEXT_PUBLIC_BASE_PATH || ""),
     liveUrl: project.liveUrl,
     title: project.name,
@@ -150,8 +152,8 @@ export function DevelopmentWork({ locale }: { locale: Locale }) {
           <p>
             {pick(
               locale,
-              "A separate full-stack digital-menu project built with Next.js and a database. Explore its public interface on GitHub Pages and its source on the Foryxo account.",
-              "پروژه مستقل منوی دیجیتال فول‌استک با Next.js و پایگاه داده. رابط عمومی آن در GitHub Pages و کد پروژه در حساب Foryxo در دسترس است.",
+              "A separate full-stack digital-menu project built with Next.js and a database. The source is on the Foryxo account.",
+              "پروژه مستقل منوی دیجیتال فول‌استک با Next.js و پایگاه داده. کد پروژه در حساب Foryxo در دسترس است.",
             )}
           </p>
           <a

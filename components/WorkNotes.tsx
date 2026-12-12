@@ -1,5 +1,6 @@
 "use client";
 
+import { emailDraft } from "@/lib/enquiry";
 import { useState } from "react";
 import Link from "next/link";
 import { pick, publicPath, type Locale } from "@/lib/content";
@@ -76,14 +77,14 @@ export function PortfolioStudy({
             </Link>
           </div>
         </article>
-        <article className="directory-note">
+        {category!=="seo" && <article className="directory-note">
           <p className="eyebrow">NEXT.JS / PLATFORM BACKEND</p>
           <h2>Foryxo Menu</h2>
           <p>
             {pick(
               locale,
-              "A production-scale digital-menu platform with authentication, menu publishing, orders, quotes, invoices, payments, uploads, role-based dashboards and database migrations. The public Pages edition shows the real interface; the repository contains the server and data layers.",
-              "پلتفرم منوی دیجیتال با احراز هویت، انتشار منو، سفارش‌ها، پیش‌فاکتور، صورت‌حساب، پرداخت، آپلود، داشبوردهای نقش‌محور و مایگریشن پایگاه داده. نسخه عمومی Pages رابط واقعی را نشان می‌دهد و لایه‌های سرور و داده در مخزن پروژه قرار دارند.",
+              "A digital-menu platform with authentication, menu publishing, orders, quotes, invoices, payments, uploads, role-based dashboards and database migrations. The repository includes the server and data layers.",
+              "پلتفرم منوی دیجیتال با احراز هویت، انتشار منو، سفارش‌ها، پیش‌فاکتور، صورت‌حساب، پرداخت، آپلود، داشبوردهای نقش‌محور و مایگریشن پایگاه داده. لایه‌های سرور و داده در مخزن پروژه قرار دارند.",
             )}
           </p>
           <div className="tech-chips">
@@ -103,14 +104,14 @@ export function PortfolioStudy({
             </a>
             <a
               className="text-link"
-              href="https://foryxo.github.io/foryxo-menu/"
+              href="https://menu.foryxo.com/"
               target="_blank"
               rel="noreferrer"
             >
               {pick(locale, "Open the public interface", "دیدن رابط عمومی")} ↗
             </a>
           </div>
-        </article>
+        </article>}
       </div>
     </section>
   );
@@ -119,7 +120,7 @@ export function EditingWork({ locale }: { locale: Locale }) {
   const [activeEdit, setActiveEdit] = useState<number | null>(null);
   const gallery: GalleryItem[] = rwbyEdits.map(([id, title, en, fa]) => ({
     kind: "video",
-    src: publicPath(`/media/video/rwby/${id}.mp4`),
+    src: `https://yasamin-e84.github.io/Portfolio/media/video/rwby/${id}.mp4`,
     poster: publicPath(`/media/video/rwby/${id}.webp`),
     title,
     note: pick(locale, en, fa),
@@ -193,7 +194,7 @@ export function EditingWork({ locale }: { locale: Locale }) {
             onOpen={() => openEdit(index)}
           />)}
         </div>
-        <a className="text-link" href="mailto:yasaminsoraghi@gmail.com">{pick(locale, "Ask about freelance editing", "پرسش درباره همکاری تدوین")} ↗</a>
+        <a className="text-link" href={emailDraft(locale)}>{pick(locale, "Ask about freelance editing", "پرسش درباره همکاری تدوین")} ↗</a>
         {activeEdit !== null && <ProjectModal
           items={gallery}
           activeIndex={activeEdit}

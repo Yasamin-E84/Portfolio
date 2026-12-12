@@ -13,8 +13,8 @@ export function AboutContent({ locale }: { locale: Locale }) {
         <img
           src={resolvePortfolioUrl(managed.profile.portraitUrl, process.env.NEXT_PUBLIC_BASE_PATH || "")}
           alt={c.name}
-          width="700"
-          height="933"
+          width="640"
+          height="640"
           loading="lazy"
         />
         <p className="hand-note">

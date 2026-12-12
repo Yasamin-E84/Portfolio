@@ -53,28 +53,28 @@ export const planets = [
   },
   {
     id: "seo",
-    en: "SEO",
-    fa: "سئو",
+    en: "Technical SEO",
+    fa: "سئوی فنی",
     color: "#e5ae73",
     tag: ["Metadata", "Semantic HTML", "Sitemaps", "Performance"],
     enText:
-      "Making good work discoverable with clear content structure, localized metadata, accessible markup and thoughtfully sized images.",
+      "Included in website builds where relevant. I set up page titles, language links, semantic HTML and sitemaps.",
     faText:
-      "کمک به دیده‌شدن کار خوب با ساختار محتوای روشن، متادیتای دوزبانه، HTML معنایی، دسترس‌پذیری و تصاویر بهینه.",
+      "در پیاده‌سازی سایت، عنوان صفحه‌ها، پیوند زبان‌ها، ساختار معنایی و نقشه سایت را تنظیم می‌کنم.",
     levelEn: "Technical SEO in practice",
     levelFa: "سئوی فنی در عمل",
     target: "projects",
   },
   {
     id: "visual",
-    en: "Photoshop + Illustrator",
-    fa: "فتوشاپ + ایلاستریتور",
+    en: "Illustrator",
+    fa: "ایلاستریتور",
     color: "#db90b0",
-    tag: ["Compositing", "Vector art", "Retouching", "Illustration"],
+    tag: ["Branding", "Vector art", "Print", "Illustration"],
     enText:
-      "A second way of thinking. Vector illustrations, photo compositions and visual studies made in Photoshop and Illustrator.",
+      "Vector illustrations, logos and print layouts made in Adobe Illustrator.",
     faText:
-      "راهی دیگر برای فکر کردن؛ تصویرسازی وکتور، ترکیب تصاویر و تمرین‌های بصری در فتوشاپ و ایلاستریتور.",
+      "تصویرسازی وکتور، طراحی لوگو و آماده‌سازی طرح‌های چاپی در ایلاستریتور.",
     levelEn: "The visual side of my work",
     levelFa: "بخش بصری کارهای من",
     target: "visual",
@@ -111,8 +111,8 @@ export const planets = [
 export const copy = {
   en: {
     name: "Yasamin Soraghi",
-    role: "Full-stack Developer & Visual Creator",
-    nav: ["My universe", "All works", "About me", "Say hello"],
+    role: "Frontend Developer & Visual Creator",
+    nav: ["Home", "Work", "About", "Contact"],
     eyebrow: "A DEVELOPER’S MIND. AN ARTIST’S NOTEBOOK.",
     title: "Built with logic.",
     title2: "Made with feeling.",
@@ -133,7 +133,7 @@ export const copy = {
     visualEyebrow: "02 / THE SKETCHBOOK",
     visualTitle: "Away from the code editor.",
     visualIntro:
-      "Illustration, composites and experiments in seeing. Selected work in Photoshop and Illustrator.",
+      "From a single ink line to a printed flyer. Selected Illustrator projects.",
     motionEyebrow: "03 / IN MOTION",
     motionTitle: "A still image is just the beginning.",
     motionIntro:
@@ -150,12 +150,12 @@ export const copy = {
     cv: "View / download CV",
     experience: "Along the way",
     experienceTitle: "Frontend development internship",
-    experienceText: "Tarzank · 2026 — React, Next.js and TanStack Query.",
+    experienceText: "Tartanak · 2026 — React, Next.js and TanStack Query.",
     educationTitle: "B.Sc. Computer Engineering",
     educationText: "Science and Research Branch · 2024–present",
     courses: "Learning, continuously",
     coursesText:
-      "React, Next.js, server-side development with Node.js, UI/UX and Web Design I–III. Tehran Institute of Technology courses include UI/UX (95/100) and web design (100/100), as recorded in my CV.",
+      "React, Next.js, server-side development with Node.js, UI/UX and Web Design I–III. Tehran Institute of Technology courses include UI/UX (95/100) and React (100/100).",
     contactEyebrow: "05 / AN OPEN PAGE",
     contactTitle: "What are you imagining?",
     contactIntro:
@@ -194,8 +194,8 @@ export const copy = {
   },
   fa: {
     name: "یاسمین سراقی",
-    role: "توسعه‌دهنده فول‌استک و خالق آثار بصری",
-    nav: ["جهان من", "همه کارها", "درباره من", "گفت‌وگو کنیم"],
+    role: "توسعه‌دهنده فرانت‌اند و خالق آثار بصری",
+    nav: ["خانه", "کارها", "درباره من", "تماس"],
     eyebrow: "ذهن یک توسعه‌دهنده؛ دفتر یک هنرمند",
     title: "ساخته‌شده با منطق.",
     title2: "شکل‌گرفته با احساس.",
@@ -216,7 +216,7 @@ export const copy = {
     visualEyebrow: "۰۲ / دفتر طراحی",
     visualTitle: "بیرون از ویرایشگر کد.",
     visualIntro:
-      "تصویرسازی، ترکیب تصاویر و تمرین‌هایی برای بهتر دیدن؛ منتخب کارهای فتوشاپ و ایلاستریتور.",
+      "از طراحی خطی تا فلایر چاپی، منتخبی از پروژه‌های ایلاستریتور.",
     motionEyebrow: "۰۳ / در حرکت",
     motionTitle: "یک تصویر ثابت، فقط آغاز ماجراست.",
     motionIntro:
@@ -233,12 +233,12 @@ export const copy = {
     cv: "مشاهده / دانلود رزومه",
     experience: "در طول مسیر",
     experienceTitle: "کارآموزی توسعه فرانت‌اند",
-    experienceText: "تارزنک · ۱۴۰۵ — کار با React، Next.js و TanStack Query.",
+    experienceText: "تارتانک · ۱۴۰۵ — کار با React، Next.js و TanStack Query.",
     educationTitle: "کارشناسی مهندسی کامپیوتر",
     educationText: "واحد علوم و تحقیقات · از ۱۴۰۳ تاکنون",
     courses: "یادگیری، پیوسته",
     coursesText:
-      "React، Next.js، توسعه سمت سرور با Node.js، UI/UX و طراحی وب ۱ تا ۳. مطابق رزومه: دوره UI/UX مجتمع فنی تهران با نمره ۹۵ و طراحی وب با نمره ۱۰۰.",
+      "React، Next.js، توسعه سمت سرور با Node.js، UI/UX و طراحی وب ۱ تا ۳. مطابق رزومه: دوره UI/UX مجتمع فنی تهران با نمره ۹۵ و React با نمره ۱۰۰.",
     contactEyebrow: "۰۵ / یک صفحه باز",
     contactTitle: "چه چیزی در ذهن دارید؟",
     contactIntro:

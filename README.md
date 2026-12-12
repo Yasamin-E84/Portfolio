@@ -1,4 +1,4 @@
-# Yasamin Soraghi — Portfolio & Technology Field Notes
+# Yasamin Soraghi — Portfolio & Client Guides
 
 A bilingual developer portfolio, independent technology publication and client inquiry platform. Yasamin's interactive solar system and hand-drawn notebook now lead into frontend case studies, practical guides, carefully sourced technology notes and personal Signature Updates.
 
@@ -10,14 +10,26 @@ A bilingual developer portfolio, independent technology publication and client i
 
 - English and Persian routes with first-class RTL layouts
 - Interactive Three.js portfolio, filtered work archive and responsive project mockups
-- Technology journal with answer-first articles, sources and FAQs
+- Client guides with examples, sources and FAQs
 - Signature Updates for launches, milestones and open-source releases
 - Private dark-mode CMS with drafts, publishing, scheduling, featured content and uploads
-- SEO metadata, canonical URLs, language alternates, RSS, sitemap and robots policies
+- Technical SEO metadata, canonical URLs, language alternates, RSS, sitemap and robots policies
 - Website, Person, Organization, Article, Breadcrumb and FAQ JSON-LD
 - Draft-only Activepieces webhook with a human editorial approval gate
 - Privacy-aware visitor and project interaction insights
 - Accessible navigation, reduced-motion support, optimized local fonts and lazy media
+
+## Project requests
+
+Start at [Pricing](https://yasamin-soraghi.pages.dev/en/pricing/) or [تعرفه‌ها](https://yasamin-soraghi.pages.dev/fa/pricing/). Estimates in `lib/enquiry.ts` cover one revision and use separate USD and IRR price lists. A second language adds 25% with translations supplied. The mirror sends clients to Cloudflare for the private workflow.
+
+1. Clients save the private code after submitting a brief. Track a project accepts this code on any device. It is a bearer credential. Only its keyed hash is stored. Keep the rate salt stable or existing codes will stop working.
+2. Open Orders in the Worker admin. Set the stage to Quote, enter the amount before discounts, and write the agreed scope and dates in the client update. Leave the payment destination empty until terms are agreed.
+3. For IRR, enter the receiving card number privately on the individual order. For USD, use the approved Yekpay PayLink and confirm the actual settlement amount and currency with the client. Verify the transfer in your own account before confirming payment. Receipt images are removed on approval or rejection.
+4. Set a paid project to Delivered to unlock a separate referral code. A new customer using it gets 5% off the first order. Check eligibility before quoting.
+5. Order and receipt events appear in the existing inbox and mobile message feed. No tracking code, card or receipt image goes into these notifications.
+
+Apply migration `0006_project_requests.sql` before rolling out the API. Full-length RWBY videos use the GitHub Pages mirror. Exclude `media/video/rwby/*.mp4` from the generated Worker assets using `.assetsignore`. Run `npm run build:pages:root` for Cloudflare Pages and `npm run build:pages` for the GitHub project path. Each build replaces the output folder.
 
 ## Architecture
 

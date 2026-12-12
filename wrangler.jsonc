@@ -14,7 +14,7 @@
     },
   ],
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://yasamin-soraghi.yasaminsoraghi84.chatgpt.site"
+    "NEXT_PUBLIC_SITE_URL": "https://yasamin-soraghi.pages.dev"
   },
   "observability": { "enabled": true, "traces": { "enabled": true } },
 }

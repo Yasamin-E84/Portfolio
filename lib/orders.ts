@@ -1,0 +1,157 @@
+import { z } from "zod";
+import { stages, services, type AdminOrder } from "./enquiry";
+import type { SqlDatabase } from "./db";
+
+export const requestSchema = z
+  .object({
+    action: z.literal("create"),
+    key: z.uuidv4(),
+    locale: z.enum(["fa", "en"]),
+    name: z
+      .string()
+      .trim()
+      .min(2)
+      .max(90)
+      .regex(/^[^\r\n]+$/),
+    email: z.email().max(254).toLowerCase(),
+    service: z.string().refine((v) => services.some((s) => s.id === v)),
+    extra: z.boolean(),
+    brief: z.string().trim().min(20).max(2500),
+    invited: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^(?:[0-9A-F]{12})?$/),
+    website: z.literal(""),
+  })
+  .strict();
+export const updateSchema = z
+  .object({
+    id: z.uuid(),
+    version: z.number().int().positive(),
+    stage: z.enum(stages),
+    amount: z.number().int().min(0).max(1e12),
+    destination: z.string().trim().max(400),
+    note: z.string().trim().max(1200),
+    decision: z.enum(["keep", "approve", "reject"]),
+  })
+  .strict();
+export const orderFields =
+  "id,locale,service,extra,stage,payment,destination,amount,discount,note,created,updated,CASE WHEN payment='paid' AND stage='delivered' THEN referral ELSE '' END as referral, version";
+export const createSql = `INSERT INTO project_orders(id,access_hash,name,email,locale,service,extra,brief,referral,invited,discount,created,updated)
+ SELECT ?,?,?,?,?,?,?,?,?,?,CASE WHEN ?='' THEN 0 ELSE 5 END,?,?
+ WHERE ?='' OR (EXISTS (SELECT 1 FROM project_orders WHERE referral=? AND email<>? AND stage='delivered' AND payment='paid')
+ AND NOT EXISTS (SELECT 1 FROM project_orders WHERE email=?))
+ ON CONFLICT(access_hash) DO NOTHING`;
+export async function createOrder(
+  db: SqlDatabase,
+  input: z.infer<typeof requestSchema>,
+  hash: string,
+  now: number,
+) {
+  const { name, email, locale, service, extra, brief, invited } = input;
+  const referral = crypto
+    .randomUUID()
+    .replaceAll("-", "")
+    .slice(0, 12)
+    .toUpperCase();
+  await db
+    .prepare(createSql)
+    .bind(
+      crypto.randomUUID(),
+      hash,
+      name,
+      email,
+      locale,
+      service,
+      +extra,
+      brief,
+      referral,
+      invited,
+      invited,
+      now,
+      now,
+      invited,
+      invited,
+      email,
+      email,
+    )
+    .run();
+}
+export function paylink(value: string) {
+  try {
+    const u = new URL(value);
+    return (
+      u.protocol === "https:" &&
+      [
+        "yekpay.com",
+        "pay.yekpay.com",
+        "link.yekpay.com",
+        "www.yekpay.com",
+        "paylink.yekpay.com",
+      ].includes(u.hostname) &&
+      !u.username &&
+      !u.password &&
+      !u.port &&
+      u.pathname.length > 1
+    );
+  } catch {
+    return false;
+  }
+}
+export function transition(
+  old: AdminOrder,
+  input: z.infer<typeof updateSchema>,
+) {
+  const { decision, stage, amount, destination } = input;
+  const locked = old.payment === "paid" || old.payment === "checking";
+  if (locked && (amount !== old.amount || destination !== old.destination))
+    return null;
+  if (
+    destination &&
+    (!amount ||
+      (old.locale === "fa"
+        ? !/^[0-9]{16}$/.test(destination)
+        : !paylink(destination)))
+  )
+    return null;
+  if (
+    (stage === "request" && (amount || destination)) ||
+    (stage === "quote" && !amount)
+  )
+    return null;
+  let payment = locked ? old.payment : destination ? "due" : "none";
+  if (decision === "approve") {
+    if (
+      old.locale === "fa" ? old.payment !== "checking" : old.payment !== "due"
+    )
+      return null;
+    if (destination !== old.destination || amount !== old.amount) return null;
+    payment = "paid";
+  }
+  if (decision === "reject") {
+    if (old.payment !== "checking") return null;
+    payment = "retry";
+  }
+  if (stage === "closed" && payment === "checking") return null;
+  if (stage === "closed" && payment !== "paid") payment = "none";
+  if (stage === "delivered" && payment !== "paid") return null;
+  return payment;
+}
+export function receiptBytes(data: string) {
+  if (!data.startsWith("data:image/jpeg;base64,") || data.length > 1_200_000)
+    return null;
+  try {
+    const bytes = Uint8Array.from(atob(data.slice(23)), (c) => c.charCodeAt(0));
+    return bytes.length > 100 &&
+      bytes[0] === 255 &&
+      bytes[1] === 216 &&
+      bytes[2] === 255 &&
+      bytes.at(-2) === 255 &&
+      bytes.at(-1) === 217
+      ? bytes
+      : null;
+  } catch {
+    return null;
+  }
+}

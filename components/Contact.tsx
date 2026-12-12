@@ -1,4 +1,5 @@
 "use client";
+import { contactDraft } from "@/lib/enquiry";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -14,6 +15,7 @@ export function Contact({ locale }: { locale: Locale }) {
     if (busy) return;
     const form = e.currentTarget,
       data = new FormData(form);
+    if(String(data.get("message")).trim()===contactDraft(locale).trim()){setError(locale==="fa"?"لطفاً چند خط درباره پروژه بنویسید.":"Please add a few details about your project.");return;}
     setBusy(true);
     setError("");
     setFields({});
@@ -90,7 +92,7 @@ export function Contact({ locale }: { locale: Locale }) {
         <label htmlFor="message">{c.messageLabel}</label>
         <textarea
           id="message"
-          name="message"
+          name="message" defaultValue={contactDraft(locale)}
           rows={5}
           required
           minLength={20}

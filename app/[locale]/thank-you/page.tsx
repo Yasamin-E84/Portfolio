@@ -1,3 +1,4 @@
+import { emailDraft } from "@/lib/enquiry";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, copy } from "@/lib/content";
@@ -40,7 +41,7 @@ export default async function Thanks({
           <Link className="button button-dark" href={`/${locale}`}>
             {c.back} ↗
           </Link>
-          <a className="text-link" href="mailto:yasaminsoraghi@gmail.com">
+          <a className="text-link" href={emailDraft(locale)}>
             {locale === "fa" ? "ایمیل به یاسمین" : "Email Yasamin"} ↗
           </a>
         </div>

@@ -89,6 +89,12 @@ try {
   });
 
   const outputRoot = path.join(root, "out");
+  // Full-resolution films are hosted once on the GitHub mirror.
+  if (isRootExport) {
+    for (const file of await walk(path.join(outputRoot, "media", "video", "rwby"))) {
+      if (file.endsWith(".mp4")) await rm(file);
+    }
+  }
   const textExtensions = new Set([
     ".css",
     ".html",

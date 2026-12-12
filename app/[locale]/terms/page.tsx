@@ -84,8 +84,9 @@ export default async function Terms({
         </Link>
         <h1>{c.terms}</h1>
         <p className="legal-date">
-          {pick(locale, "Updated 23 September 2026", "به‌روزرسانی: ۱ مهر ۱۴۰۵")}
+          {pick(locale, "Updated 13 December 2026", "به‌روزرسانی: ۲۲ آذر ۱۴۰۵")}
         </p>
+        <p>{pick(locale,"Prices and working days are estimates. The written agreement sets deliverables, revisions, currency, deadlines and cancellation terms. A paid, delivered project unlocks a referral code for 5% off a new client’s first project. One code per order, subject to review. Please wait for confirmation before paying. Uploading a receipt does not confirm payment.","قیمت و روزهای کاری حدودی هستند. خروجی، اصلاحات، ارز، تاریخ تحویل و شرایط لغو در توافق کتبی تعیین می‌شود. پس از پرداخت و تحویل، کد معرفی برای ۵٪ تخفیف اولین پروژه مشتری جدید فعال می‌شود. هر سفارش یک کد پس از بررسی می‌پذیرد. پیش از پرداخت منتظر تأیید باشید. بارگذاری رسید به معنی تأیید پرداخت نیست.")}</p>
         {sections.map(([title, text]) => (
           <section key={title}>
             <h2>{title}</h2>

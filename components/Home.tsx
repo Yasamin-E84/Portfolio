@@ -47,8 +47,8 @@ export function Home({ locale }: { locale: Locale }) {
                   {c.explore}
                   <span aria-hidden="true">↘</span>
                 </Link>
-                <Link className="text-link" href={`/${locale}/about`}>
-                  {c.nav[2]} ↗
+                <Link className="text-link" href={`/${locale}/pricing`}>
+                  {pick(locale,"Get an estimate","برآورد هزینه")} ↗
                 </Link>
               </div>
             </div>
@@ -75,10 +75,10 @@ export function Home({ locale }: { locale: Locale }) {
             </p>
             <span aria-hidden="true">↗</span>
           </Link>
-          <Link className="directory-note" href={`/${locale}/journal`}>
+          <Link className="directory-note" href={`/${locale}/pricing`}>
             <span className="hand-note">02</span>
-            <h2>{pick(locale, "Technology field notes", "دفتر فناوری")}</h2>
-            <p>{pick(locale, "Frontend guides, project case studies and selected technology updates, written answer-first.", "راهنماهای فرانت‌اند، مطالعه‌های موردی و خبرهای منتخب فناوری با پاسخ روشن در ابتدای مطلب.")}</p>
+            <h2>{pick(locale, "Pricing & timelines", "هزینه و زمان تحویل")}</h2>
+            <p>{pick(locale, "Choose a service, estimate the cost and follow your project from brief to delivery.", "خدمت مورد نظر را انتخاب کنید، هزینه را تخمین بزنید و از ثبت درخواست تا تحویل، پروژه را پیگیری کنید.")}</p>
             <span aria-hidden="true">↗</span>
           </Link>
           <Link className="directory-note" href={`/${locale}/about`}>

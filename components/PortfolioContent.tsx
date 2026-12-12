@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/content";
 
 const PortfolioContext = createContext(defaultPortfolioConfig);
 
-export function PortfolioContentProvider({ children, locale }: { children: React.ReactNode; locale: Locale }) {
+export function PortfolioContentProvider({ children }: { children: React.ReactNode; locale: Locale }) {
   const [content, setContent] = useState<PortfolioConfig>(defaultPortfolioConfig);
   useEffect(() => {
     const endpoint = process.env.NEXT_PUBLIC_CONTENT_API || "/api/content";
@@ -22,11 +22,6 @@ export function PortfolioContentProvider({ children, locale }: { children: React
       .catch(() => {});
     return () => controller.abort();
   }, []);
-  useEffect(() => {
-    document.title = content.settings.seoTitle[locale];
-    const meta = document.querySelector('meta[name="description"]');
-    meta?.setAttribute("content", content.settings.seoDescription[locale]);
-  }, [content, locale]);
   return <PortfolioContext.Provider value={content}>{children}</PortfolioContext.Provider>;
 }
 

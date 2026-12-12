@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { copy, type Locale } from "@/lib/content";
 import { trackPortfolioEvent } from "@/lib/analytics-client";
+import { contactDraft, emailDraft } from "@/lib/enquiry";
 import { Contact } from "./Contact";
 export function ContactSection({ locale }: { locale: Locale }) {
   const c = copy[locale];
@@ -25,7 +26,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
             <div className="contact-address" key={id}>
               <a
                 className="contact-email"
-                href={`mailto:${address}`}
+                href={emailDraft(locale,address)}
                 dir="ltr"
                 onClick={() => trackPortfolioEvent("contact_click", id, locale)}
               >
@@ -48,11 +49,11 @@ export function ContactSection({ locale }: { locale: Locale }) {
           ))}
           <p>{c.location}</p>
           <div className="contact-social">
-            <a href="https://t.me/Foryxo" target="_blank" rel="noreferrer" onClick={()=>trackPortfolioEvent("contact_click","telegram",locale)}>
+            <a href={`https://t.me/Foryxo?text=${encodeURIComponent(contactDraft(locale))}`} target="_blank" rel="noreferrer" onClick={()=>trackPortfolioEvent("contact_click","telegram",locale)}>
               Telegram ↗
             </a>
             <a
-              href="https://wa.me/989109855546"
+              href={`https://wa.me/989109855546?text=${encodeURIComponent(contactDraft(locale))}`}
               target="_blank"
               rel="noreferrer"
               onClick={()=>trackPortfolioEvent("contact_click","whatsapp",locale)}
@@ -67,6 +68,7 @@ export function ContactSection({ locale }: { locale: Locale }) {
             >
               GitHub ↗
             </a>
+            <a href={`sms:+989109855546?body=${encodeURIComponent(contactDraft(locale))}`} onClick={()=>trackPortfolioEvent("contact_click","sms",locale)}>SMS ↗</a>
             <a href="tel:+989109855546" dir="ltr" onClick={()=>trackPortfolioEvent("contact_click","phone",locale)}>
               +98 910 985 5546
             </a>

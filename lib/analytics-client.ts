@@ -22,13 +22,13 @@ function sessionId() {
 
 function normalizedPath() {
   const path = window.location.pathname.replace(/^\/Portfolio(?=\/)/, "").replace(/\/$/, "");
-  return path || "/en";
+  return path.replace(/^(\/(?:en|fa)\/journal)\/.*$/, "$1") || "/en";
 }
 
 export function trackPortfolioEvent(event: PortfolioEvent, target: string, locale: Locale) {
   try {
     const preference = localStorage.getItem("ys-analytics");
-    if (preference === "no") return;
+    if (preference === "no" || Reflect.get(navigator,"globalPrivacyControl") === true || navigator.doNotTrack === "1") return;
     void fetch(endpoint(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },

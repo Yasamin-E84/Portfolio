@@ -111,7 +111,7 @@ export function Header({
           {[
             `/${locale}`,
             `/${locale}/works`,
-            `/${locale}/journal`,
+            `/${locale}/pricing`,
             `/${locale}/about`,
             `/${locale}#contact`,
           ].map((href, i) => (
@@ -120,7 +120,7 @@ export function Header({
               href={href}
               aria-current={pathname === href ? "page" : undefined}
             >
-              {i === 2 ? (locale === "fa" ? "دفتر فناوری" : "Field notes") : c.nav[i > 2 ? i - 1 : i]}
+              {i === 2 ? (locale === "fa" ? "تعرفه‌ها" : "Pricing") : c.nav[i > 2 ? i - 1 : i]}
             </Link>
           ))}
         </nav>

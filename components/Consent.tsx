@@ -30,7 +30,7 @@ export function Consent({ locale }: { locale: Locale }) {
     };
   }, []);
   useEffect(() => {
-    if (!/^\/(en|fa)(\/(works|about|privacy|terms|thank-you))?$/.test(pathname)) return;
+    if (!/^\/(en|fa)(\/|$)/.test(pathname)) return;
     trackPortfolioEvent("page_view", pathname, locale);
   }, [locale, pathname]);
   function choose(value: string) {
