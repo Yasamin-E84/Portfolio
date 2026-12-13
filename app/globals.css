@@ -4232,7 +4232,7 @@ body:before {
 .admin-sidebar{overflow-y:auto}
 .admin-shell .desk-admin small,.admin-shell .admin-panel>p[role=status]{color:#b6c6bb}
 .desk-sheet{scroll-margin-top:28px}
-.desk-page~.mobile-cta{display:none}
+.desk-page~.mobile-cta,main:has(> .hero[data-in-view])~.mobile-cta{display:none}
 .article-sheet,.journal-card{color:var(--ink);background-blend-mode:multiply}
 [data-theme=dark] :is(.article-sheet,.journal-card){background-color:#343d38;border-color:var(--line)}
 .article-sheet>header>p{color:var(--ink)}

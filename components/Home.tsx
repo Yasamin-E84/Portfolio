@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { copy, pick, type Locale } from "@/lib/content";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
@@ -11,12 +12,22 @@ import { usePortfolioContent } from "./PortfolioContent";
 export function Home({ locale }: { locale: Locale }) {
   const c = copy[locale];
   const managed = usePortfolioContent();
+  const hero = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const section = hero.current;
+    if (!section || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      section.toggleAttribute("data-in-view", entry.isIntersecting);
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
       <Header locale={locale} cosmic />
       <main id="main">
         {" "}
-        <section className="hero" id="universe">
+        <section ref={hero} className="hero" id="universe">
           <h1 className="sr-only">
             {c.name} —{" "}
             {pick(
