@@ -1,131 +1,131 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/en</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa" />
+<loc>https://yasamin-e84.github.io/Portfolio/en/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/" />
 <changefreq>monthly</changefreq>
 <priority>1</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/en/works</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/works" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/works" />
+<loc>https://yasamin-e84.github.io/Portfolio/en/works/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/works/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/works/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/en/pricing</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/pricing" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/pricing" />
+<loc>https://yasamin-e84.github.io/Portfolio/en/pricing/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/pricing/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/pricing/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/en/journal</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal" />
+<loc>https://yasamin-e84.github.io/Portfolio/en/journal/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/en/about</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/about" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/about" />
+<loc>https://yasamin-e84.github.io/Portfolio/en/about/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/about/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/about/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/en/privacy</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/privacy" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/privacy" />
+<loc>https://yasamin-e84.github.io/Portfolio/en/privacy/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/privacy/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/privacy/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/en/terms</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/terms" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/terms" />
+<loc>https://yasamin-e84.github.io/Portfolio/en/terms/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/terms/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/terms/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/fa</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa" />
+<loc>https://yasamin-e84.github.io/Portfolio/fa/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/" />
 <changefreq>monthly</changefreq>
 <priority>1</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/fa/works</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/works" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/works" />
+<loc>https://yasamin-e84.github.io/Portfolio/fa/works/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/works/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/works/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/fa/pricing</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/pricing" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/pricing" />
+<loc>https://yasamin-e84.github.io/Portfolio/fa/pricing/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/pricing/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/pricing/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/fa/journal</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal" />
+<loc>https://yasamin-e84.github.io/Portfolio/fa/journal/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/fa/about</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/about" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/about" />
+<loc>https://yasamin-e84.github.io/Portfolio/fa/about/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/about/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/about/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/fa/privacy</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/privacy" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/privacy" />
+<loc>https://yasamin-e84.github.io/Portfolio/fa/privacy/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/privacy/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/privacy/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/fa/terms</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/terms" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/terms" />
+<loc>https://yasamin-e84.github.io/Portfolio/fa/terms/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/terms/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/terms/" />
 <changefreq>monthly</changefreq>
 <priority>0.3</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/en/journal/welcome-to-the-field-notes</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal/welcome-to-the-field-notes" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal/welcome-to-the-field-notes" />
+<loc>https://yasamin-e84.github.io/Portfolio/en/journal/welcome-to-the-field-notes/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal/welcome-to-the-field-notes/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal/welcome-to-the-field-notes/" />
 <lastmod>2026-12-13T00:00:00.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.8</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/en/journal/react-performance-principles</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal/react-performance-principles" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal/react-performance-principles" />
+<loc>https://yasamin-e84.github.io/Portfolio/en/journal/react-performance-principles/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal/react-performance-principles/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal/react-performance-principles/" />
 <lastmod>2026-10-03T00:00:00.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.8</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/fa/journal/welcome-to-the-field-notes</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal/welcome-to-the-field-notes" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal/welcome-to-the-field-notes" />
+<loc>https://yasamin-e84.github.io/Portfolio/fa/journal/welcome-to-the-field-notes/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal/welcome-to-the-field-notes/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal/welcome-to-the-field-notes/" />
 <lastmod>2026-12-13T00:00:00.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.8</priority>
 </url>
 <url>
-<loc>https://yasamin-e84.github.io/Portfolio/fa/journal/react-performance-principles</loc>
-<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal/react-performance-principles" />
-<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal/react-performance-principles" />
+<loc>https://yasamin-e84.github.io/Portfolio/fa/journal/react-performance-principles/</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://yasamin-e84.github.io/Portfolio/en/journal/react-performance-principles/" />
+<xhtml:link rel="alternate" hreflang="fa" href="https://yasamin-e84.github.io/Portfolio/fa/journal/react-performance-principles/" />
 <lastmod>2026-10-03T00:00:00.000Z</lastmod>
 <changefreq>weekly</changefreq>
 <priority>0.8</priority>
