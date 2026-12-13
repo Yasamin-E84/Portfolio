@@ -4,7 +4,6 @@ import Link from "next/link";
 import { pick, type Locale } from "@/lib/content";
 import {
   services,
-  optionsFor,
   optionCost,
   contactDraft,
   estimate,
@@ -16,6 +15,15 @@ import {
   type OrderView,
 } from "@/lib/enquiry";
 
+import { ScopePicker } from "./ScopePicker";
+import { ScopeSummary } from "./ScopeSummary";
+import { OrderChat } from "./OrderChat";
+import {
+  scopeOptions,
+  scopeEstimate,
+  presetScope,
+  type Scope,
+} from "@/lib/scope";
 const endpoint = (process.env.NEXT_PUBLIC_ADMIN_ORIGIN || "") + "/api/orders";
 async function receipt(file: File) {
   if (
@@ -48,7 +56,8 @@ export function ProjectDesk({
   client?: boolean;
 }) {
   const t = (en: string, fa: string) => pick(locale, en, fa);
-  const [service, setService] = useState(services[0]),
+  const [items, setItems] = useState<Scope>({}),
+    [custom, setCustom] = useState(""),
     [extra, setExtra] = useState(0),
     [tracking, setTracking] = useState(client),
     [step, setStep] = useState(0);
@@ -59,10 +68,28 @@ export function ProjectDesk({
   const [copied, setCopied] = useState(false);
   const pending = useRef("");
   const panel = useRef<HTMLDivElement>(null);
-  const { base, high, days, maxDays } = estimate(service.id, locale, extra);
+  const {
+    base,
+    high,
+    days,
+    maxDays,
+    subtotal: price,
+    lines,
+  } = scopeEstimate(items, locale, extra);
   const label = t("business days", "روز کاری");
-  const price = locale === "fa" ? service.irr : service.usd;
-  const choices = optionsFor(service.id);
+  const choices = scopeOptions(items);
+  const student = scopeEstimate(presetScope("student"), locale);
+  function change(next: Scope) {
+    setItems(next);
+    setExtra(extra & scopeOptions(next).reduce((mask, o) => mask | o.bit, 0));
+    setError("");
+  }
+  function start(id: string) {
+    setItems(id === "help" ? { help: 1 } : presetScope(id));
+    setExtra(0);
+    setCustom("");
+    go(1);
+  }
   const current = choices.filter((opt) => opt.bit & extra);
   const go = (next: number) => {
     setStep(next);
@@ -74,13 +101,20 @@ export function ProjectDesk({
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const params = new URLSearchParams(location.search);
-      const choice = services.find((v) => v.id === params.get("service"));
-      if (choice && !client) {
-        setService(choice);
+      const id = params.get("service");
+      if (
+        !client &&
+        id &&
+        (services.some((s) => s.id === id) ||
+          id === "student" ||
+          id === "custom")
+      ) {
+        const preset = presetScope(id);
+        setItems(preset);
         setStep(1);
         setExtra(
           Number(params.get("extra")) &
-            optionsFor(choice.id).reduce((a, b) => a | b.bit, 0),
+            scopeOptions(preset).reduce((a, o) => a | o.bit, 0),
         );
       }
       setTracking(client || location.hash === "#track");
@@ -97,6 +131,8 @@ export function ProjectDesk({
       setTracking(false);
       setStep(0);
       setExtra(0);
+      setItems({});
+      setCustom("");
       window.history.replaceState(null, "", location.pathname);
     }
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -118,7 +154,8 @@ export function ProjectDesk({
               invited: data?.get("invited"),
               website: data?.get("website"),
               locale,
-              service: service.id,
+              service: "custom",
+              scope: { items, custom, budget: data?.get("budget") || "" },
               extra,
             }
           : action === "receipt"
@@ -187,8 +224,8 @@ export function ProjectDesk({
   }
 
   const steps = [
-    t("Package", "بسته"),
-    t("Options", "امکانات"),
+    t("Start", "شروع"),
+    t("Features", "امکانات"),
     t("Your brief", "شرح پروژه"),
   ];
   const help = (
@@ -250,8 +287,8 @@ export function ProjectDesk({
                   "کد خصوصی را که بعد از ثبت درخواست دریافت کردید وارد کنید. هر کد برای یک پروژه است.",
                 )
             : t(
-                "Pick a package, adjust the scope and get an estimate. I’ll confirm the quote and start date in writing before you pay.",
-                "بسته را انتخاب کنید و با تغییر امکانات، برآورد هزینه و زمان را ببینید. پیش از پرداخت، مبلغ و تاریخ شروع را کتبی تأیید می‌کنم.",
+                "Choose just the pieces you need. I’ll confirm the total and start date in writing before you pay.",
+                "فقط مواردی را که نیاز دارید انتخاب کنید. پیش از پرداخت، مبلغ و تاریخ شروع را کتبی تأیید می‌کنم.",
               )}
         </p>
         {tracking && (
@@ -284,16 +321,12 @@ export function ProjectDesk({
                   {t("Log out", "خروج")}
                 </button>
                 <p className="eyebrow">
-                  {services.find((s) => s.id === item.service)?.[locale]} ·{" "}
-                  {item.id.slice(0, 8)}
+                  {services.find((s) => s.id === item.service)?.[locale] ||
+                    t("My project", "پروژه من")}{" "}
+                  · {item.id.slice(0, 8)}
                 </p>
                 <h2>{stageLabels[locale][stages.indexOf(item.stage)]}</h2>
-                <p>
-                  {optionsFor(item.service)
-                    .filter((o) => o.bit & item.extra)
-                    .map((o) => o[locale])
-                    .join(" · ")}
-                </p>
+
                 {item.stage !== "closed" && (
                   <progress
                     max={5}
@@ -328,6 +361,7 @@ export function ProjectDesk({
                     ? t("Copied", "کپی شد")
                     : t("Copy private code", "کپی کد خصوصی")}
                 </button>
+                <ScopeSummary order={item} locale={locale} />
                 <p style={{ whiteSpace: "pre-wrap" }}>{item.note}</p>
                 {item.discount > 0 && (
                   <p>
@@ -439,6 +473,7 @@ export function ProjectDesk({
                 >
                   {t("Refresh status", "به‌روزرسانی وضعیت")} ↻
                 </button>
+                <OrderChat orderId={item.id} accessCode={key} locale={locale} />
               </>
             ) : (
               <form
@@ -467,6 +502,49 @@ export function ProjectDesk({
           </section>
         ) : (
           <>
+            {step === 0 && (
+              <section className="start-guide">
+                <h2>{t("Before you start", "پیش از شروع")}</h2>
+                <div>
+                  <div>
+                    <h3>
+                      {t("What’s included?", "چه چیزهایی در قیمت لحاظ شده؟")}
+                    </h3>
+                    <p>
+                      {t(
+                        "One revision per deliverable. Timing starts once I have your brief and files. Hosting and licences are separate.",
+                        "برای هر خروجی یک دور اصلاح در نظر گرفته شده است. زمان از دریافت شرح کار و فایل‌ها شروع می‌شود. هزینه هاست و مجوزها جداست.",
+                      )}
+                    </p>
+                    <Link
+                      className="text-link"
+                      href={
+                        "/" + locale + "/journal/welcome-to-the-field-notes"
+                      }
+                    >
+                      {t("Planning guide", "راهنمای همکاری")} ↗
+                    </Link>
+                  </div>
+                  <div>
+                    <h3>
+                      {t(
+                        "How do I track my project?",
+                        "چطور پروژه را پیگیری کنم؟",
+                      )}
+                    </h3>
+                    <p>
+                      {t(
+                        "Save the private code after you send your brief. Use it to chat with me, check progress and view your quote.",
+                        "کد خصوصی را پس از ثبت درخواست ذخیره کنید. با این کد می‌توانید با من گفت‌وگو کنید، روند کار و مبلغ پیشنهادی را ببینید.",
+                      )}
+                    </p>
+                    <Link className="text-link" href={"/" + locale + "/client"}>
+                      {t("Client login", "ورود مشتری")} ↗
+                    </Link>
+                  </div>
+                </div>
+              </section>
+            )}
             <ol className="desk-steps">
               {steps.map((v, i) => (
                 <li key={v}>
@@ -484,6 +562,67 @@ export function ProjectDesk({
             </ol>
             {step === 0 ? (
               <>
+                <div className="start-paths">
+                  <article>
+                    <h2>{t("Build your own", "انتخاب آزاد")}</h2>
+                    <p>
+                      {t(
+                        "Start with a blank list. Combine design, code and video, or tell me about a request that isn’t listed.",
+                        "از فهرست خالی شروع کنید. طراحی، کدنویسی و ویدئو را کنار هم بگذارید یا درخواست خارج از فهرست بنویسید.",
+                      )}
+                    </p>
+                    <button
+                      data-package="custom"
+                      className="button button-dark"
+                      onClick={() => start("custom")}
+                    >
+                      {t("Choose features", "انتخاب امکانات")} ↗
+                    </button>
+                  </article>
+                  <article>
+                    <h2>
+                      {t(
+                        "Students & small projects",
+                        "دانشجوها و پروژه‌های کوچک",
+                      )}
+                    </h2>
+                    <p>
+                      {t(
+                        "Like ReactKala, a React homepage from your reference with sample data in db.json. Remove the data step if you already have it.",
+                        "مثل ری‌اکت‌کالا، بازسازی صفحه اصلی با React از روی نمونه شما با اطلاعات آزمایشی db.json. اگر داده‌ها را دارید، این بخش را حذف کنید.",
+                      )}
+                    </p>
+                    <strong>
+                      {money(student.base, locale)} ·{" "}
+                      <bdi dir="ltr">
+                        {student.days.toLocaleString(locale)}–
+                        {student.maxDays.toLocaleString(locale)}
+                      </bdi>{" "}
+                      {label}
+                    </strong>
+                    <button
+                      data-package="student"
+                      className="text-link"
+                      onClick={() => start("student")}
+                    >
+                      {t("Adapt this example", "تغییر این نمونه")} ↗
+                    </button>
+                    <button
+                      data-package="help"
+                      className="text-link"
+                      onClick={() => start("help")}
+                    >
+                      {t("30 min of help", "۳۰ دقیقه راهنمایی")} ·{" "}
+                      {money(scopeEstimate({ help: 1 }, locale).base, locale)} ↗
+                    </button>
+                  </article>
+                </div>
+                <p className="preset-intro">
+                  {t(
+                    "Or start with an example below. Every item can be changed or removed.",
+                    "یا از یکی از نمونه‌های زیر شروع کنید. همه موارد قابل تغییر و حذف‌اند.",
+                  )}
+                </p>
                 {[services.slice(0, 4), services.slice(4)].map(
                   (group, index) => (
                     <section key={index} className="package-group">
@@ -518,14 +657,9 @@ export function ProjectDesk({
                                 type="button"
                                 data-package={pkg.id}
                                 className="button button-dark"
-                                onClick={() => {
-                                  if (service.id !== pkg.id) setExtra(0);
-                                  setService(pkg);
-                                  go(1);
-                                }}
+                                onClick={() => start(pkg.id)}
                               >
-                                {t("Build my quote", "انتخاب و برآورد")}{" "}
-                                <span>↗</span>
+                                {t("Customize", "شخصی‌سازی")} <span>↗</span>
                               </button>
                             </article>
                           );
@@ -534,51 +668,25 @@ export function ProjectDesk({
                     </section>
                   ),
                 )}
-                <div className="package-faq">
-                  <h2>{t("Before you start", "پیش از شروع")}</h2>
-                  <h3>
-                    {t("What’s included?", "چه چیزهایی در قیمت لحاظ شده؟")}
-                  </h3>
-                  <p>
-                    {t(
-                      "Each package includes one revision. Delivery starts when the brief and assets are ready. I quote hosting, licences and extra integrations separately.",
-                      "هر بسته شامل یک دور اصلاح است. زمان از آماده شدن شرح کار و فایل‌ها حساب می‌شود. هاست، مجوزها و اتصال‌های بیشتر جداگانه برآورد می‌شوند.",
-                    )}
-                  </p>
-                  <h3>
-                    {t(
-                      "How do I track my project?",
-                      "چطور پروژه را پیگیری کنم؟",
-                    )}
-                  </h3>
-                  <p>
-                    {t(
-                      "Save the private code after submitting your brief. Use it to see your quote, updates and payment instructions.",
-                      "بعد از ثبت درخواست کد خصوصی را ذخیره کنید. با آن مبلغ پیشنهادی، وضعیت پروژه و راهنمای پرداخت را می‌بینید.",
-                    )}
-                  </p>
-                  <Link href={"/" + locale + "/client"} className="text-link">
-                    {t("Client login", "ورود مشتری")} ↗
-                  </Link>
-                  <Link
-                    href={"/" + locale + "/journal/welcome-to-the-field-notes"}
-                    className="text-link"
-                  >
-                    {t("Planning guide", "راهنمای همکاری")} ↗
-                  </Link>
-                </div>
               </>
             ) : (
               <div className="desk-grid">
                 <section className="desk-sheet">
                   <div hidden={step !== 1}>
-                    <h2>{t("Choose extras", "امکانات تکمیلی")}</h2>
-                    <p>
-                      {t(
-                        "All optional. One revision is already included.",
-                        "همه موارد اختیاری‌اند. یک دور اصلاح در قیمت پایه لحاظ شده است.",
-                      )}
-                    </p>
+                    {step === 1 && (
+                      <ScopePicker
+                        items={items}
+                        change={change}
+                        locale={locale}
+                        custom={custom}
+                        setCustom={setCustom}
+                      />
+                    )}
+                    {choices.length > 0 && (
+                      <h3 className="scope-extras">
+                        {t("Optional extras", "امکانات تکمیلی")}
+                      </h3>
+                    )}
                     {choices.map((o) => (
                       <label className="desk-extra" key={o.bit}>
                         <input
@@ -599,7 +707,19 @@ export function ProjectDesk({
                     <button
                       type="button"
                       className="button button-dark"
-                      onClick={() => go(2)}
+                      data-continue
+                      onClick={() => {
+                        if (!lines.length && !custom.trim()) {
+                          setError(
+                            t(
+                              "Choose a feature or describe a custom request.",
+                              "یک مورد انتخاب کنید یا درخواست اختصاصی بنویسید.",
+                            ),
+                          );
+                          return;
+                        }
+                        go(2);
+                      }}
                     >
                       {t("Continue to brief", "ادامه و شرح پروژه")} ↗
                     </button>
@@ -651,6 +771,18 @@ export function ProjectDesk({
                         />
                       </label>
                       <label>
+                        {t("Budget (optional, USD)", "بودجه به ریال (اختیاری)")}
+                        <input
+                          name="budget"
+                          dir="auto"
+                          maxLength={80}
+                          placeholder={t(
+                            "A range or spending limit",
+                            "بازه یا سقف هزینه",
+                          )}
+                        />
+                      </label>
+                      <label>
                         {t("Referral code (optional)", "کد معرفی (اختیاری)")}
                         <input
                           name="invited"
@@ -680,30 +812,62 @@ export function ProjectDesk({
                   <p className="eyebrow">
                     {t("YOUR ESTIMATE", "برآورد پروژه")}
                   </p>
-                  <h2>{service[locale]}</h2>
-                  <p>{service.scope[locale === "fa" ? 1 : 0]}</p>
-                  <p className="price-row">
-                    {t("Package", "بسته")}
-                    <bdi>{money(price, locale)}</bdi>
-                  </p>
+                  <h2>{t("Your selection", "انتخاب شما")}</h2>
+                  {lines.map(({ item: part, qty, amount }) => (
+                    <p key={part.id} className="price-row">
+                      <span>
+                        {part[locale]}{" "}
+                        {qty > 1 ? " × " + qty.toLocaleString(locale) : ""}
+                      </span>
+                      <bdi>{money(amount, locale)}</bdi>
+                    </p>
+                  ))}
+                  {custom.trim() && (
+                    <p className="price-row">
+                      {t(
+                        "Custom request · quoted after review",
+                        "درخواست اختصاصی · برآورد پس از بررسی",
+                      )}
+                    </p>
+                  )}
                   {current.map((o) => (
                     <p className="price-row" key={o.bit}>
                       {o[locale]}
                       <bdi>+{money(optionCost(o, price, locale), locale)}</bdi>
                     </p>
                   ))}
-                  <div className="desk-price" aria-live="polite">
-                    <strong>
-                      {money(base, locale)} {t("–", "تا")} {money(high, locale)}
-                    </strong>
-                    <span>
-                      <bdi dir="ltr">
-                        {days.toLocaleString(locale)}–
-                        {maxDays.toLocaleString(locale)}
-                      </bdi>{" "}
-                      {label}
-                    </span>
-                  </div>
+                  {lines.length > 0 ? (
+                    <div className="desk-price" aria-live="polite">
+                      {custom.trim() && (
+                        <small>
+                          {t("Listed features only", "فقط امکانات فهرست‌شده")}
+                        </small>
+                      )}
+                      <strong>
+                        {money(base, locale)} {t("–", "تا")}{" "}
+                        {money(high, locale)}
+                      </strong>
+                      <span>
+                        <bdi dir="ltr">
+                          {days.toLocaleString(locale)}–
+                          {maxDays.toLocaleString(locale)}
+                        </bdi>{" "}
+                        {label}
+                      </span>
+                    </div>
+                  ) : (
+                    <p>
+                      {custom.trim()
+                        ? t(
+                            "I’ll estimate the cost and time in our chat.",
+                            "هزینه و زمان را در گفت‌وگو مشخص می‌کنم.",
+                          )
+                        : t(
+                            "Add an item to see the price and timeline.",
+                            "یک مورد اضافه کنید تا قیمت و زمان را ببینید.",
+                          )}
+                    </p>
+                  )}
                   <small>
                     {t(
                       "Final scope and price agreed in writing. No payment today.",

@@ -21,7 +21,11 @@ test("service estimates, locale and total use server pricing", () => {
 });
 test("orders issue one notification and only paid deliveries qualify as referrals", () => {
   const db = new DatabaseSync(":memory:");
-  for (const f of ["0000_lethal_joystick", "0006_project_requests"])
+  for (const f of [
+    "0000_lethal_joystick",
+    "0006_project_requests",
+    "0008_project_scope",
+  ])
     db.exec(readFileSync("drizzle/" + f + ".sql", "utf8"));
   function insert(email: string, hash: string, invited = "") {
     return db
@@ -40,6 +44,7 @@ test("orders issue one notification and only paid deliveries qualify as referral
         invited,
         1,
         1,
+        null,
         invited,
         invited,
         email,
@@ -158,4 +163,41 @@ test("package extras match both currencies, reject invalid combinations and pres
   assert.ok(requestSchema.safeParse(req).success);
   for (const extra of [8, -1, 100, 1.3])
     assert.equal(requestSchema.safeParse({ ...req, extra }).success, false);
+});
+
+test("a custom order requires a valid selection or a written request", () => {
+  const draft = {
+    action: "create",
+    key: crypto.randomUUID(),
+    locale: "en",
+    name: "Test",
+    email: "test@example.com",
+    service: "custom",
+    brief: "A small site by the end of June.",
+    extra: 0,
+    invited: "",
+    website: "",
+  };
+  const check = (items: unknown, custom = "") =>
+    requestSchema.safeParse({ ...draft, scope: { items, custom } }).success;
+  assert.ok(check({}, "A bespoke illustration"));
+  assert.ok(check({ "react-home": 1, json: 1 }));
+  for (const bad of [
+    {},
+    { json: 0 },
+    { json: -1 },
+    { unknown: 1 },
+    null,
+    { "react-home": 1.5 },
+    { amount: 1 },
+  ])
+    assert.equal(check(bad), false);
+  assert.equal(
+    requestSchema.safeParse({
+      ...draft,
+      scope: { items: {}, custom: "A new service" },
+      extra: 8,
+    }).success,
+    false,
+  );
 });

@@ -219,6 +219,7 @@ export const stageLabels = {
   ],
 };
 export type OrderView = {
+  scope?:string|null;
   id: string;
   locale: Locale;
   service: string;
@@ -235,6 +236,7 @@ export type OrderView = {
   version: number;
 };
 export type AdminOrder = OrderView & {
+  lastAuthor?: 'client'|'admin'|null;
   name: string;
   email: string;
   brief: string;

@@ -4320,3 +4320,40 @@ body:before {
 .project-modal-stage:has(>img) .drag-note{display:none}
 .project-modal-stage>img{padding-bottom:50px}
 }
+
+.start-guide{margin-bottom:2rem;border-block-end:1px dashed var(--line);padding-bottom:1.5rem}
+.start-guide>div,.start-paths{display:grid;grid-template-columns:1fr 1fr;gap:1.7rem}
+.start-guide h3,.scope-extras{font-size:1.12rem;margin-block:.5rem}
+.start-guide p,.start-paths p,.preset-intro{font-size:.98rem;color:var(--muted);margin-bottom:.75rem}
+.start-paths article{background:var(--sheet) url("/media/paper-fibers.webp") center/cover;background-blend-mode:multiply;padding:1.6rem;border:1px solid var(--line);outline:1px solid var(--line);outline-offset:3px}
+.start-paths article:first-child{background-color:var(--accent-soft)}
+.start-paths h2{margin-top:0;font-size:clamp(1.8rem,3vw,2.6rem)}
+.start-paths strong{display:block}
+.start-paths button{margin-block-start:1rem;margin-inline-end:.8rem}
+.preset-intro{margin:2.4rem 0 1rem}
+.scope-groups{margin:1rem 0 1.6rem}
+.scope-groups details{border-bottom:1px dashed var(--line)}
+.scope-groups summary{cursor:pointer;padding:1rem .1rem;color:var(--accent);font-weight:bold}
+.scope-groups summary b{padding:.1rem .5rem;border-radius:50%;background:var(--accent-soft);margin-inline-start:.5rem}
+.scope-item,.qty{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.scope-item{padding:.75rem .45rem;font-size:.97rem;line-height:1.5;overflow-wrap:anywhere}
+.scope-item[data-picked=true]{background:var(--accent-soft)}
+.scope-item small{display:block;color:var(--muted);font-size:.88rem}
+.qty{direction:ltr}.qty button{width:39px;height:39px;font:1.25rem system-ui;border:1px solid var(--line);border-radius:48% 52% 49% 50%}
+.qty button:hover{background:var(--ink);color:var(--paper)}
+.qty button:disabled{opacity:.45}
+.scope-extras,.custom-request{margin-block:1rem}
+.desk-sheet [data-continue]{margin-top:1.2rem}
+.order-scope{border-block:1px dashed var(--line);padding-block:.85rem;font-size:.98rem;overflow-wrap:anywhere}
+.order-scope p{white-space:pre-wrap}
+.price-row bdi{flex-shrink:0}
+.desk-summary .price-row{font-size:.96rem}
+@media(min-width:801px){.desk-summary{max-height:calc(100svh - 2rem);overflow-y:auto}}
+@media(max-width:800px){.start-guide>div,.start-paths{grid-template-columns:1fr;gap:1.3rem}.start-guide>div{gap:.65rem}.start-paths article{padding:1.3rem}.start-guide p{font-size:.9rem}.scope-item{font-size:.9rem}.qty{gap:.3rem}.desk-summary .price-row{font-size:.86rem}}
+@media (max-width: 390px) {
+  .contact-email {
+    font-size: clamp(16px, 5.5vw, 21px);
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
+}

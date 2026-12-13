@@ -12,7 +12,9 @@ const headers = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
 };
-const columns = orderFields + ",name,email,brief,invited";
+const columns =
+  orderFields +
+  ",name,email,brief,invited,(SELECT author FROM project_chat WHERE order_id=project_orders.id ORDER BY id DESC LIMIT 1) AS lastAuthor";
 export async function GET(request: Request) {
   const auth = await requireAdmin(request);
   if (auth.response) return auth.response;

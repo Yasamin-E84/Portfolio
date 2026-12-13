@@ -1,3 +1,4 @@
+import { validScope, scopeOptions, type Scope } from "./scope";
 import { z } from "zod";
 import { stages, services, optionsFor, type AdminOrder } from "./enquiry";
 import type { SqlDatabase } from "./db";
@@ -14,7 +15,17 @@ export const requestSchema = z
       .max(90)
       .regex(/^[^\r\n]+$/),
     email: z.email().max(254).toLowerCase(),
-    service: z.string().refine((v) => services.some((s) => s.id === v)),
+    service: z
+      .string()
+      .refine((v) => v === "custom" || services.some((s) => s.id === v)),
+    scope: z
+      .object({
+        items: z.custom<Scope>(validScope),
+        custom: z.string().trim().max(1000),
+        budget: z.string().trim().max(80).default(""),
+      })
+      .strict()
+      .optional(),
     extra: z.union([z.boolean(), z.number().int().min(0).max(15)]),
     brief: z.string().trim().min(20).max(2500),
     invited: z
@@ -25,12 +36,27 @@ export const requestSchema = z
     website: z.literal(""),
   })
   .strict()
-  .refine(
-    ({ service, extra }) =>
+  .refine(({ service, extra, scope }) => {
+    if (service === "custom") {
+      if (
+        !scope ||
+        !validScope(scope.items) ||
+        (!Object.values(scope.items).some(Boolean) && !scope.custom)
+      )
+        return false;
+      return (
+        (Number(extra) &
+          ~scopeOptions(scope.items).reduce((mask, o) => mask | o.bit, 0)) ===
+        0
+      );
+    }
+    return (
+      !scope &&
       (Number(extra) &
         ~optionsFor(service).reduce((mask, o) => mask | o.bit, 0)) ===
-      0,
-  );
+        0
+    );
+  });
 export const updateSchema = z
   .object({
     id: z.uuid(),
@@ -43,9 +69,9 @@ export const updateSchema = z
   })
   .strict();
 export const orderFields =
-  "id,locale,service,extra,stage,payment,destination,amount,discount,note,created,updated,CASE WHEN payment='paid' AND stage='delivered' THEN referral ELSE '' END as referral, version";
-export const createSql = `INSERT INTO project_orders(id,access_hash,name,email,locale,service,extra,brief,referral,invited,discount,created,updated)
- SELECT ?,?,?,?,?,?,?,?,?,?,CASE WHEN ?='' THEN 0 ELSE 5 END,?,?
+  "id,locale,service,extra,scope,stage,payment,destination,amount,discount,note,created,updated,CASE WHEN payment='paid' AND stage='delivered' THEN referral ELSE '' END as referral, version";
+export const createSql = `INSERT INTO project_orders(id,access_hash,name,email,locale,service,extra,brief,referral,invited,discount,created,updated,scope)
+ SELECT ?,?,?,?,?,?,?,?,?,?,CASE WHEN ?='' THEN 0 ELSE 5 END,?,?,?
  WHERE ?='' OR (EXISTS (SELECT 1 FROM project_orders WHERE referral=? AND email<>? AND stage='delivered' AND payment='paid')
  AND NOT EXISTS (SELECT 1 FROM project_orders WHERE email=?))
  ON CONFLICT(access_hash) DO NOTHING`;
@@ -77,6 +103,7 @@ export async function createOrder(
       invited,
       now,
       now,
+      input.scope ? JSON.stringify(input.scope) : null,
       invited,
       invited,
       email,

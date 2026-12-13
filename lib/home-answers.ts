@@ -16,7 +16,7 @@ export const homeAnswers = (locale: Locale) =>
         ],
         [
           "How can I start a project?",
-          "Compare packages, choose extras and send a short brief. I’ll confirm the price and delivery date in writing before payment. You can also message me directly.",
+          "Pick individual features, adapt an example or describe a custom project. I’ll confirm the price and delivery date in writing before payment. You can also message me directly.",
         ],
       ]
     : [
@@ -34,6 +34,6 @@ export const homeAnswers = (locale: Locale) =>
         ],
         [
           "چطور پروژه را شروع کنیم؟",
-          "بسته‌ها را مقایسه کنید، امکانات را انتخاب کنید و شرح کوتاهی بفرستید. پیش از پرداخت هزینه و زمان را کتبی تأیید می‌کنم. می‌توانید مستقیم هم به من پیام بدهید.",
+          "امکانات دلخواه را انتخاب کنید، یک نمونه را تغییر دهید یا درخواست اختصاصی بفرستید. پیش از پرداخت هزینه و زمان را کتبی تأیید می‌کنم. می‌توانید مستقیم هم به من پیام بدهید.",
         ],
       ];
