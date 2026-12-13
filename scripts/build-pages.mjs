@@ -116,6 +116,20 @@ try {
           .replaceAll("url(/fonts/", `url(${exportBasePath}/fonts/`)
       : input;
     if (output !== input) await writeFile(file, output);
+    // On Windows, Next can export nested segments with filesystem separators.
+    // The browser requests the same segments as dot-separated filenames.
+    const parts = path.relative(outputRoot, file).split(path.sep);
+    const start = parts.findIndex((part) => part.startsWith("__next."));
+    if (start >= 0 && start < parts.length - 1 && file.endsWith(".txt")) {
+      const flat = path.join(outputRoot, ...parts.slice(0, start), parts.slice(start).join("."));
+      if (await exists(flat)) {
+        if ((await readFile(flat, "utf8")) !== output) {
+          throw new Error(`Conflicting route segment: ${flat}`);
+        }
+      } else {
+        await writeFile(flat, output, "utf8");
+      }
+    }
   }
   await writeFile(path.join(outputRoot, ".nojekyll"), "");
 } finally {
