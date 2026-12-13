@@ -6,6 +6,7 @@ import {
   createSql,
   transition,
   paylink,
+  resolveDestination,
   requestSchema,
   receiptBytes,
 } from "../lib/orders";
@@ -94,6 +95,42 @@ test("private receipts cannot mark themselves paid, payment details are locked w
     "retry",
   );
   assert.equal(paylink("https://yekpay.com.example.org/pay"), false);
-  assert.equal(paylink("https://pay.yekpay.com/demo"), true);
   assert.equal(receiptBytes("data:image/jpeg;base64,ZmFrZQ=="), null);
+});
+
+test("international payments only use the configured personal link and keep the original recipient", () => {
+  const url = "https://pay.ypaylink.com/personal-link/123/" + "a".repeat(40);
+  const old = { locale: "en", payment: "none", destination: "" } as AdminOrder;
+  assert.equal(paylink(url), true);
+  for (const invalid of [
+    url.replace("https:", "http:"),
+    url + "?redirect=other",
+    url.replace(".com/", ".com.example/"),
+    undefined,
+  ]) {
+    assert.equal(resolveDestination(old, "yekpay", invalid), null);
+  }
+  assert.equal(resolveDestination(old, url, url), null);
+  assert.equal(resolveDestination(old, "", url), "");
+  assert.equal(resolveDestination(old, "yekpay", url), url);
+  assert.equal(
+    resolveDestination(
+      { ...old, destination: url },
+      "yekpay",
+      url.replace("123", "321"),
+    ),
+    url,
+  );
+  const quote = {
+    id: "",
+    version: 1,
+    stage: "quote",
+    decision: "keep",
+    note: "",
+    amount: 280,
+    destination: url,
+  } as const;
+  assert.equal(transition(old, quote), "due");
+  assert.equal(transition(old, { ...quote, amount: 0 }), null);
+  assert.equal(transition({ ...old, locale: "fa" }, quote), null);
 });

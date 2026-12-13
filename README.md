@@ -25,7 +25,7 @@ Start at [Pricing](https://yasamin-soraghi.pages.dev/en/pricing/) or [تعرفه
 
 1. Clients save the private code after submitting a brief. Track a project accepts this code on any device. It is a bearer credential. Only its keyed hash is stored. Keep the rate salt stable or existing codes will stop working.
 2. Open Orders in the Worker admin. Set the stage to Quote, enter the amount before discounts, and write the agreed scope and dates in the client update. Leave the payment destination empty until terms are agreed.
-3. For IRR, enter the receiving card number privately on the individual order. For USD, use the approved Yekpay PayLink and confirm the actual settlement amount and currency with the client. Verify the transfer in your own account before confirming payment. Receipt images are removed on approval or rejection.
+3. For IRR, enter the receiving card number privately on the individual order. For USD, confirm the exact amount and currency with the client, select **Request payment via Yekpay**, then save. The Worker uses the approved personal link stored in the `YEKPAY_PAYLINK` secret. Existing requests keep their original destination. Verify the transfer in your own account before confirming payment. Receipt images are removed on approval or rejection.
 4. Set a paid project to Delivered to unlock a separate referral code. A new customer using it gets 5% off the first order. Check eligibility before quoting.
 5. Order and receipt events appear in the existing inbox and mobile message feed. No tracking code, card or receipt image goes into these notifications.
 

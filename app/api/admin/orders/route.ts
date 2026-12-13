@@ -1,6 +1,12 @@
 import { requireAdmin, recordAudit } from "@/lib/admin-api";
 import { readLimitedJson } from "@/lib/contact";
-import { orderFields, transition, updateSchema } from "@/lib/orders";
+import {
+  orderFields,
+  resolveDestination,
+  transition,
+  updateSchema,
+} from "@/lib/orders";
+import { getCloudflareEnv } from "@/lib/db";
 import type { AdminOrder } from "@/lib/enquiry";
 const headers = {
   "Cache-Control": "private, no-store",
@@ -55,6 +61,13 @@ export async function POST(request: Request) {
     .first<AdminOrder>();
   if (!old || old.version !== data.version)
     return new Response(null, { status: 409 });
+  const destination = resolveDestination(
+    old,
+    data.destination,
+    (await getCloudflareEnv())?.YEKPAY_PAYLINK,
+  );
+  if (destination === null) return new Response(null, { status: 422 });
+  data.destination = destination;
   const payment = transition(old, data);
   if (!payment) return new Response(null, { status: 422 });
   const result = await auth.db

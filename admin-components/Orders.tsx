@@ -45,7 +45,7 @@ function OrderEditor({
           version: o.version,
           amount,
           decision,
-          destination: data.get("destination"),
+          destination: data.get("destination") || "",
           stage: data.get("stage"),
           note: data.get("note"),
         }),
@@ -106,23 +106,43 @@ function OrderEditor({
         <strong>
           Client total · {money(net(amount, o.discount), o.locale)}
         </strong>
-        <label>
-          {o.locale === "fa"
-            ? "Destination card · 16 Latin digits only"
-            : "Approved Yekpay HTTPS payment link"}
-          <input
-            name="destination"
-            dir="ltr"
-            autoComplete="off"
-            readOnly={locked}
-            defaultValue={o.destination}
-            maxLength={o.locale === "fa" ? 16 : 400}
-          />
-        </label>
-        <small>
-          Leave blank until payment is agreed. Saving a destination with a quote
-          requests payment. Verify currency and recipient first.
-        </small>
+        {o.locale === "fa" ? (
+          <label>
+            Destination card · 16 Latin digits only
+            <input
+              name="destination"
+              dir="ltr"
+              autoComplete="off"
+              readOnly={locked}
+              defaultValue={o.destination}
+              maxLength={16}
+            />
+            <small>
+              Leave blank until you agree on payment. Saving a card requests
+              payment.
+            </small>
+          </label>
+        ) : locked ? (
+          <>
+            <input type="hidden" name="destination" value="yekpay" />
+            <small>Yekpay payment confirmed</small>
+          </>
+        ) : (
+          <label>
+            International payment
+            <select
+              name="destination"
+              defaultValue={o.destination ? "yekpay" : ""}
+            >
+              <option value="">No payment requested</option>
+              <option value="yekpay">Request payment via Yekpay</option>
+            </select>
+            <small>
+              Web &amp; creative projects · Fatemeh Soraghi. Agree on the exact
+              amount and currency before requesting payment.
+            </small>
+          </label>
+        )}
         <label>
           Client update, agreed scope and delivery dates
           <textarea

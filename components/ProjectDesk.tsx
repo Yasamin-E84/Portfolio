@@ -348,6 +348,12 @@ export function ProjectDesk({ locale }: { locale: Locale }) {
                           "گیرنده فاطمه سراقی است. اگر ارز متفاوت است ابتدا مبلغ را با من هماهنگ کنید. پرداخت دستی تأیید می‌شود.",
                         )}
                       </p>
+                      <a className="text-link" href={emailDraft(locale)}>
+                        {t(
+                          "Checkout unavailable? Email me before paying",
+                          "مشکل در پرداخت؟ پیش از واریز به من ایمیل بزنید",
+                        )}
+                      </a>
                     </>
                   ) : (
                     <form

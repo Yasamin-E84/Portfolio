@@ -78,26 +78,25 @@ export async function createOrder(
     )
     .run();
 }
-export function paylink(value: string) {
-  try {
-    const u = new URL(value);
-    return (
-      u.protocol === "https:" &&
-      [
-        "yekpay.com",
-        "pay.yekpay.com",
-        "link.yekpay.com",
-        "www.yekpay.com",
-        "paylink.yekpay.com",
-      ].includes(u.hostname) &&
-      !u.username &&
-      !u.password &&
-      !u.port &&
-      u.pathname.length > 1
-    );
-  } catch {
-    return false;
-  }
+export function paylink(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^https:\/\/pay\.ypaylink\.com\/personal-link\/[0-9]+\/[a-f0-9]{40}$/.test(
+      value,
+    )
+  );
+}
+
+// Only the server may select the recipient for a new international payment.
+export function resolveDestination(
+  old: AdminOrder,
+  requested: string,
+  configured: unknown,
+) {
+  if (!requested || old.locale === "fa") return requested;
+  if (requested !== "yekpay") return null;
+  if (old.destination) return old.destination;
+  return paylink(configured) ? configured : null;
 }
 export function transition(
   old: AdminOrder,
