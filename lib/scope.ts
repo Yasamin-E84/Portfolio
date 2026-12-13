@@ -5,8 +5,8 @@ export type Scope = Record<string, number>;
 export const scopeGroups = [
   {
     id: "student",
-    en: "Learning & small projects",
-    fa: "آموزش و پروژه‌های کوچک",
+    en: "Pages, prototypes & testing",
+    fa: "صفحه، نمونه اولیه و تست",
   },
   { id: "web", en: "Website features", fa: "امکانات سایت" },
   { id: "app", en: "Store & dashboard", fa: "فروشگاه و داشبورد" },
@@ -30,14 +30,50 @@ export type ScopeItem = ReturnType<typeof item>;
 
 export const scopeItems = [
   item(
-    "help",
+    "responsive",
     "student",
-    "30-minute code review or tutoring",
-    "۳۰ دقیقه بررسی کد یا آموزش",
-    15,
-    5_000_000,
+    "One HTML/CSS page with mobile navigation (3 sections)",
+    "یک صفحه HTML و CSS با منوی موبایل (۳ بخش)",
+    42,
+    15_000_000,
+    2,
+  ),
+  item(
+    "widget",
+    "student",
+    "One JavaScript interaction, such as a quiz or calculator",
+    "یک ابزار جاوااسکریپت مثل آزمون یا ماشین‌حساب",
+    28,
+    10_000_000,
     1,
-    10,
+    4,
+  ),
+  item(
+    "list",
+    "student",
+    "A searchable React list with one filter",
+    "فهرست React با جست‌وجو و یک فیلتر",
+    36,
+    13_000_000,
+    1.5,
+  ),
+  item(
+    "records",
+    "student",
+    "Create, edit and delete records in one existing API",
+    "افزودن، ویرایش و حذف رکوردها در یک API موجود",
+    48,
+    17_000_000,
+    2,
+  ),
+  item(
+    "qa",
+    "student",
+    "Test one flow on mobile and desktop, with a written bug report",
+    "تست یک مسیر در موبایل و دسکتاپ همراه گزارش خطا",
+    18,
+    6_000_000,
+    1,
   ),
   item(
     "react-home",
@@ -206,6 +242,10 @@ export const scopeItems = [
 
 const presets: Record<string, Scope> = {
   custom: {},
+  pageDemo: { responsive: 1 },
+  interactive: { widget: 1 },
+  directory: { list: 1, json: 1 },
+  check: { qa: 1 },
   student: { "react-home": 1, json: 1 },
   landing: { section: 6, contact: 1 },
   business: { section: 6, contact: 1, page: 4, editor: 1 },
@@ -234,7 +274,9 @@ export function validScope(input: unknown): input is Scope {
 
 function isWeb(entry: ScopeItem) {
   return (
-    entry.group === "web" || entry.group === "app" || entry.id === "react-home"
+    entry.group === "web" ||
+    entry.group === "app" ||
+    ["react-home", "responsive", "list", "widget"].includes(entry.id)
   );
 }
 

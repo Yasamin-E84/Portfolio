@@ -4357,3 +4357,11 @@ body:before {
     overflow-wrap: anywhere;
   }
 }
+
+.start-paths .quick-list button{display:flex;justify-content:space-between;align-items:baseline;text-align:start;gap:.65rem;border-top:1px dashed var(--line);width:100%;margin:0;padding:.82rem 0}
+.quick-list button small{color:var(--muted);display:block;margin-top:.22rem;font-size:.85rem;line-height:1.55}
+.quick-list button bdi{color:var(--accent);flex:none;font-size:.9rem}
+.quick-list button:is(:hover,:focus-visible) span{color:var(--accent)}
+.brief-hint{border-top:1px dashed var(--line);margin-top:2rem;padding-top:1.5rem}
+.brief-hint h3{margin:0 0 .6rem}
+@media(max-width:550px){.start-paths .quick-list button{display:grid;gap:.25rem}}

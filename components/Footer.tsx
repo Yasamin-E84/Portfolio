@@ -7,7 +7,7 @@ export function Footer({ locale }: { locale: Locale }) {
     <>
       <footer className="site-footer">
         <div>
-          <span className="footer-signature">Yasamin.</span>
+          <span className="footer-signature">{locale === "fa" ? "یاسمین" : "Yasamin"}</span>
           <p>{c.footer}</p>
         </div>
         <div className="footer-links">

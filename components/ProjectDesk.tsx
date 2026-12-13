@@ -78,20 +78,75 @@ export function ProjectDesk({
   } = scopeEstimate(items, locale, extra);
   const label = t("business days", "روز کاری");
   const choices = scopeOptions(items);
-  const student = scopeEstimate(presetScope("student"), locale);
+  const examples = [
+    [
+      "check",
+      "Test an existing project",
+      "تست پروژه موجود",
+      "One user journey, tested on phone and desktop with steps to reproduce each bug.",
+      "بررسی یک مسیر کاربر روی گوشی و دسکتاپ، با گزارش مراحل بازتولید خطاها.",
+    ],
+    [
+      "interactive",
+      "Quiz or calculator",
+      "آزمون یا ماشین‌حساب",
+      "One interactive widget with input checks and a result.",
+      "یک ابزار تعاملی با اعتبارسنجی ورودی و نمایش نتیجه.",
+    ],
+    [
+      "pageDemo",
+      "Club or event page",
+      "صفحه انجمن یا رویداد",
+      "One responsive HTML and CSS page with a mobile menu.",
+      "یک صفحه واکنش‌گرا با HTML و CSS و منوی موبایل.",
+    ],
+    [
+      "directory",
+      "Searchable directory",
+      "فهرست قابل جست‌وجو",
+      "Filter a React list of books, contacts or products loaded from db.json.",
+      "فهرست کتاب، مخاطب یا محصول در React با فیلتر و داده‌های db.json.",
+    ],
+    [
+      "student",
+      "Storefront prototype",
+      "نمونه اولیه فروشگاه",
+      "Three React sections from a reference, with products from db.json.",
+      "سه بخش صفحه اصلی با React از روی نمونه و محصولات از db.json.",
+    ],
+  ];
+  const startId = useRef("custom");
+  const depth = useRef(0);
   function change(next: Scope) {
     setItems(next);
     setExtra(extra & scopeOptions(next).reduce((mask, o) => mask | o.bit, 0));
     setError("");
   }
   function start(id: string) {
-    setItems(id === "help" ? { help: 1 } : presetScope(id));
+    startId.current = id;
+    setItems(presetScope(id));
     setExtra(0);
     setCustom("");
     go(1);
   }
   const current = choices.filter((opt) => opt.bit & extra);
   const go = (next: number) => {
+    if (next === step) return;
+    if (next < step && depth.current >= step - next) {
+      window.history.go(next - step);
+      return;
+    }
+    if (next > step) {
+      depth.current += 1;
+      window.history.pushState(
+        { deskDepth: depth.current },
+        "",
+        location.pathname + "?service=" + startId.current + "&step=" + next,
+      );
+    } else {
+      depth.current = 0;
+      window.history.replaceState(null, "", location.pathname);
+    }
     setStep(next);
     setError("");
     requestAnimationFrame(() =>
@@ -101,15 +156,19 @@ export function ProjectDesk({
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const params = new URLSearchParams(location.search);
+      if (client) return;
       const id = params.get("service");
       if (
         !client &&
         id &&
         (services.some((s) => s.id === id) ||
-          id === "student" ||
+          ["student", "check", "interactive", "pageDemo", "directory"].includes(
+            id,
+          ) ||
           id === "custom")
       ) {
         const preset = presetScope(id);
+        startId.current = id;
         setItems(preset);
         setStep(1);
         setExtra(
@@ -119,7 +178,27 @@ export function ProjectDesk({
       }
       setTracking(client || location.hash === "#track");
     });
-    return () => cancelAnimationFrame(frame);
+    const path = location.pathname;
+    function restore(e: PopStateEvent) {
+      if (client || path !== location.pathname) return;
+      const params = new URLSearchParams(location.search);
+      const next = params.get("service")
+        ? params.get("step") === "2"
+          ? 2
+          : 1
+        : 0;
+      depth.current = e.state?.deskDepth || 0;
+      setStep(next);
+      setError("");
+      requestAnimationFrame(() =>
+        panel.current?.scrollIntoView({ block: "start", behavior: "instant" }),
+      );
+    }
+    window.addEventListener("popstate", restore);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("popstate", restore);
+    };
   }, [client]);
   function signOut() {
     setKey("");
@@ -129,6 +208,7 @@ export function ProjectDesk({
     setError("");
     if (!client) {
       setTracking(false);
+      depth.current = 0;
       setStep(0);
       setExtra(0);
       setItems({});
@@ -199,6 +279,10 @@ export function ProjectDesk({
         return;
       }
       setItem(await response.json());
+      if (action === "create") {
+        depth.current = 0;
+        window.history.replaceState(null, "", location.pathname + "#track");
+      }
       setTracking(true);
       pending.current = "";
       setKey(access);
@@ -298,7 +382,6 @@ export function ProjectDesk({
             onClick={() => {
               if (!client) {
                 signOut();
-                go(0);
               }
             }}
           >
@@ -578,43 +661,67 @@ export function ProjectDesk({
                     >
                       {t("Choose features", "انتخاب امکانات")} ↗
                     </button>
+                    <div className="brief-hint">
+                      <h3>
+                        {t(
+                          "Have a brief already?",
+                          "شرح پروژه را آماده کرده‌اید؟",
+                        )}
+                      </h3>
+                      <p>
+                        {t(
+                          "Send the reference, what’s working so far, your deadline and a budget you’re comfortable with. I’ll suggest the smallest version that meets your goal.",
+                          "نمونه، بخش‌های آماده، مهلت و بودجه‌تان را بفرستید تا ساده‌ترین راه رسیدن به نتیجه را پیشنهاد کنم.",
+                        )}
+                      </p>
+                      <p>
+                        {t(
+                          "For coursework, include the assessment criteria and the help your course allows. I can test your work and document issues while you keep authorship.",
+                          "برای پروژه درسی، معیار ارزیابی و حدود همکاری مجاز را بفرستید. می‌توانم کارتان را تست کنم و ایرادها را گزارش بدهم تا اجرای پروژه با خودتان بماند.",
+                        )}
+                      </p>
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() => {
+                          start("custom");
+                          requestAnimationFrame(() =>
+                            document
+                              .querySelector<HTMLTextAreaElement>(
+                                "[name=custom]",
+                              )
+                              ?.focus(),
+                          );
+                        }}
+                      >
+                        {t("Describe your project", "نوشتن شرح پروژه")} ↗
+                      </button>
+                    </div>
                   </article>
-                  <article>
-                    <h2>
-                      {t(
-                        "Students & small projects",
-                        "دانشجوها و پروژه‌های کوچک",
-                      )}
-                    </h2>
+                  <article className="quick-list">
+                    <h2>{t("Just one thing?", "فقط یک بخش لازم دارید؟")}</h2>
                     <p>
                       {t(
-                        "Like ReactKala, a React homepage from your reference with sample data in db.json. Remove the data step if you already have it.",
-                        "مثل ری‌اکت‌کالا، بازسازی صفحه اصلی با React از روی نمونه شما با اطلاعات آزمایشی db.json. اگر داده‌ها را دارید، این بخش را حذف کنید.",
+                        "Pick a starting point and change any part. Prices start at the amounts shown.",
+                        "یک نمونه انتخاب کنید و جزئیاتش را تغییر دهید. مبلغ‌ها قیمت پایه‌اند.",
                       )}
                     </p>
-                    <strong>
-                      {money(student.base, locale)} ·{" "}
-                      <bdi dir="ltr">
-                        {student.days.toLocaleString(locale)}–
-                        {student.maxDays.toLocaleString(locale)}
-                      </bdi>{" "}
-                      {label}
-                    </strong>
-                    <button
-                      data-package="student"
-                      className="text-link"
-                      onClick={() => start("student")}
-                    >
-                      {t("Adapt this example", "تغییر این نمونه")} ↗
-                    </button>
-                    <button
-                      data-package="help"
-                      className="text-link"
-                      onClick={() => start("help")}
-                    >
-                      {t("30 min of help", "۳۰ دقیقه راهنمایی")} ·{" "}
-                      {money(scopeEstimate({ help: 1 }, locale).base, locale)} ↗
-                    </button>
+                    {examples.map(([id, en, fa, desc, detail]) => {
+                      const sample = scopeEstimate(presetScope(id), locale);
+                      return (
+                        <button
+                          type="button"
+                          key={id}
+                          data-package={id}
+                          onClick={() => start(id)}
+                        >
+                          <span>
+                            {t(en, fa)} <small>{t(desc, detail)}</small>
+                          </span>
+                          <bdi>{money(sample.base, locale)} ↗</bdi>
+                        </button>
+                      );
+                    })}
                   </article>
                 </div>
                 <p className="preset-intro">
@@ -743,7 +850,10 @@ export function ProjectDesk({
                         />
                       </label>
                       <label>
-                        {t("Email", "ایمیل")}
+                        {t(
+                          "Email for replies and quotes",
+                          "ایمیل برای دریافت اعلان پاسخ و قیمت",
+                        )}
                         <input
                           type="email"
                           dir="ltr"
@@ -881,7 +991,7 @@ export function ProjectDesk({
                     onClick={() => go(step - 1)}
                   >
                     ← {t("Back to ", "بازگشت به ")}
-                    {steps[step - 1]}
+                    {step === 1 ? t("pricing", "تعرفه‌ها") : steps[step - 1]}
                   </button>
                 </aside>
               </div>

@@ -60,15 +60,16 @@ test("a customer can remove the form, add video and a standalone section, then s
   assert.equal(scopeEstimate({ section: 1 }, "fa").days, 1);
 });
 
-test("a student can price a React homepage alone, with db.json or with a tutoring session", () => {
+test("prototypes and single features have independent prices", () => {
   const scope = presetScope("student");
   assert.equal(scopeEstimate(scope, "en").base, 83);
   assert.equal(scopeEstimate(scope, "fa").base, 30_000_000);
   assert.equal(scopeEstimate(scope, "en").days, 3);
   delete scope.json;
   assert.equal(scopeEstimate(scope, "en").base, 65);
-  assert.equal(scopeEstimate({ ...scope, help: 1 }, "en").base, 80);
-  assert.ok(!scopeOptions({ help: 1 }).some((opt) => opt.web));
+  assert.equal(scopeEstimate(presetScope("directory"), "en").base, 54);
+  assert.equal(validScope({ help: 1 }), false);
+  assert.ok(!scopeOptions(presetScope("check")).some((opt) => opt.web));
 });
 
 test("a custom brief without line items or after removal has no implicit fees or timelines", () => {

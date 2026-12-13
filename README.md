@@ -21,7 +21,7 @@ A bilingual developer portfolio, independent technology publication and client i
 
 ## Project requests
 
-Start at [Pricing](https://yasamin-soraghi.pages.dev/en/pricing/) or [تعرفه‌ها](https://yasamin-soraghi.pages.dev/fa/pricing/). Start from scratch, try the student example or edit a preset. Clients can remove features, change quantities, mix categories, describe unlisted work and give an optional budget. Only listed items count toward the estimate. The catalog in `lib/scope.ts` uses separate USD and IRR prices and delivery ranges. Both public sites use the same private API without changing sites. Clients log in at /en/client/ or /fa/client/ with their individual project code. The extra column stores selected options as flags, preserving the original bilingual flag (1). Extra revision (2), handover (4) and web launch support (8) use the shared estimate function.
+Start at [Pricing](https://yasamin-soraghi.pages.dev/en/pricing/) or [تعرفه‌ها](https://yasamin-soraghi.pages.dev/fa/pricing/). Start from scratch, adapt a small prototype or testing brief or edit a preset. Clients can remove features, change quantities, mix categories, describe unlisted work and give an optional budget. Only listed items count toward the estimate. The catalog in `lib/scope.ts` uses separate USD and IRR prices and delivery ranges. Both public sites use the same private API without changing sites. Clients log in at /en/client/ or /fa/client/ with their individual project code. The extra column stores selected options as flags, preserving the original bilingual flag (1). Extra revision (2), handover (4) and web launch support (8) use the shared estimate function.
 
 1. Clients save the private code after submitting a brief. Track a project accepts this code on any device. It is a bearer credential. Only its keyed hash is stored. Keep the rate salt stable or existing codes will stop working.
 2. Open Orders in the Worker admin. Use the private project chat to agree on changes and custom items. The open thread checks for messages every 15 seconds. Set the stage to Quote, enter the amount before discounts, and write the agreed scope and dates in the client update. Leave the payment destination empty until terms are agreed.
@@ -29,7 +29,13 @@ Start at [Pricing](https://yasamin-soraghi.pages.dev/en/pricing/) or [تعرفه
 4. Set a paid project to Delivered to unlock a separate referral code. A new customer using it gets 5% off the first order. Check eligibility before quoting.
 5. Order, incoming chat and receipt events appear in the existing inbox and mobile message feed. No tracking code, card or receipt image goes into these notifications.
 
-Apply `0006_project_requests.sql`, `0007_project_chat.sql` and `0008_project_scope.sql` in order before rolling out the API. Full-length RWBY videos use the GitHub Pages mirror. Exclude `media/video/rwby/*.mp4` from the generated Worker assets using `.assetsignore`. Run `npm run build:pages:root` for Cloudflare Pages and `npm run build:pages` for the GitHub project path. Each build replaces the output folder.
+Apply `0006_project_requests.sql`, `0007_project_chat.sql` `0008_project_scope.sql` and `0009_project_mail.sql` in order before rolling out the API. Full-length RWBY videos use the GitHub Pages mirror. Exclude `media/video/rwby/*.mp4` from the generated Worker assets using `.assetsignore`. Run `npm run build:pages:root` for Cloudflare Pages and `npm run build:pages` for the GitHub project path. Each build replaces the output folder.
+
+### Delivery notifications
+
+The mobile event feed distinguishes new requests, receipts, client replies and contact messages. It waits three seconds before advancing the cursor and includes ties at the end of a message batch. The installed Android client controls check frequency.
+
+Private admin replies, changed quotes, payment requests and new client-facing notes enqueue mail in the same database transaction. Only the recipient, generic notification and client panel URL go to the sender. For a fresh installation, copy `scripts/project-mail/Code.gs` to the sender's private Apps Script project, update the endpoint and reply address, run configure once and store the logged SHA-256 fingerprint as the Worker secret `MAIL_SENDER_HASH`. Keep the secret key in Script Properties. The timer checks every minute within Google's quotas. An acknowledged item is deleted. A failed send becomes eligible again after backoff. Check Apps Script Executions and the count of pending rows in `project_mail` if delivery stalls.
 
 ## Architecture
 
