@@ -37,8 +37,8 @@ export function PortfolioStudy({
       "ذخیره خصوصی پیام‌های تماس با کوئری‌های پارامتری، اسکیمای کوچک، مایگریشن و محدودیت اتمیک درخواست؛ نمونه‌ای کاربردی از پایگاه داده در همین پورتفولیو.",
     ],
     seo: [
-      "Localized metadata, canonical and language-alternate links, semantic markup, sitemap, robots and compressed media. These are implemented in the website you are browsing.",
-      "متادیتای دوزبانه، لینک کنونیکال و زبان‌های جایگزین، HTML معنایی، نقشه سایت، robots و رسانه‌های فشرده؛ این موارد در سایتی که می‌بینید پیاده‌سازی شده‌اند.",
+      "The portfolio pairs clear, visible answers with linked Person, Service and Article data. Canonical URLs, language alternates and a sitemap help search engines identify the right page for each language.",
+      "در پورتفولیو پاسخ‌های روشن را با داده‌های ساختاریافته شخص، خدمات و مقاله همراه کرده‌ام. لینک‌های زبان‌های جایگزین، آدرس اصلی و نقشه سایت به تشخیص صفحه درست در هر زبان کمک می‌کنند.",
     ],
     all: [
       "This portfolio connects a bilingual, interactive interface to a validated contact endpoint and a small private database. It is also a study in semantic structure and technical SEO.",
@@ -53,7 +53,7 @@ export function PortfolioStudy({
         <article className="directory-note">
           <p className="eyebrow">
             NEXT.JS /{" "}
-            {category === "all" ? "FULL STACK" : category.toUpperCase()}
+            {category === "all" ? "FULL STACK" : category==="seo"?"TECHNICAL SEO · AEO · GEO":category.toUpperCase()}
           </p>
           <h2>{pick(locale, "The portfolio itself", "خودِ این پورتفولیو")}</h2>
           <p>{pick(locale, text[0], text[1])}</p>
@@ -77,6 +77,13 @@ export function PortfolioStudy({
             </Link>
           </div>
         </article>
+        {category!=="all" && <article className="directory-note">
+          <p className="eyebrow">{category==="seo"?"TECHNICAL SEO · AEO · GEO":category==="database"?"PRISMA / POSTGRESQL":"NEXT.JS / BOOKING"}</p>
+          <h2>{pick(locale,"Dr. Soraghi","دکتر سراقی")}</h2>
+          <p>{category==="seo"?pick(locale,"The Persian and English clinic pages identify the physician and procedures with structured data. Breadcrumbs, canonical URLs and language links connect the guides to the right clinic and language.","در وب‌سایت دوزبانه، پزشک و روش‌های درمانی با داده‌های ساختاریافته معرفی می‌شوند. مسیر راهنما، آدرس اصلی و لینک‌های زبان به تشخیص صفحه و زبان درست کمک می‌کنند."):category==="backend"?pick(locale,"The appointment flow connects available times to booking requests and deposit handling. Patients can start in either language and follow the same steps.","مسیر نوبت‌گیری از دریافت زمان‌های آزاد به ثبت درخواست و پرداخت بیعانه متصل است. این مراحل به هر دو زبان در دسترس‌اند."):pick(locale,"Prisma and PostgreSQL support the clinic’s appointment records, available times and deposit status. The public interface shows patients which times they can book.","در این سامانه زمان‌های آزاد، نوبت‌ها و وضعیت بیعانه با Prisma و PostgreSQL مدیریت می‌شوند. مراجعه‌کنندگان می‌توانند زمان قابل رزرو را ببینند.")}</p>
+          <div className="tech-chips">{(category==="seo"?["Physician","MedicalProcedure","BreadcrumbList"]:["Next.js","Prisma","PostgreSQL"]).map(v=><span key={v}>{v}</span>)}</div>
+          <a className="text-link" target="_blank" rel="noreferrer" href={locale==="en"?"https://drsoraghi.com/en":"https://drsoraghi.com/"}>{pick(locale,"Visit the clinic website","مشاهده وب‌سایت مطب")} ↗</a>
+        </article>}
         {category!=="seo" && <article className="directory-note">
           <p className="eyebrow">NEXT.JS / PLATFORM BACKEND</p>
           <h2>Foryxo Menu</h2>
@@ -104,7 +111,7 @@ export function PortfolioStudy({
             </a>
             <a
               className="text-link"
-              href="https://menu.foryxo.com/"
+              href="https://foryxo-menu.pages.dev/"
               target="_blank"
               rel="noreferrer"
             >

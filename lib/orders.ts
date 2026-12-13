@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { stages, services, type AdminOrder } from "./enquiry";
+import { stages, services, optionsFor, type AdminOrder } from "./enquiry";
 import type { SqlDatabase } from "./db";
 
 export const requestSchema = z
@@ -15,7 +15,7 @@ export const requestSchema = z
       .regex(/^[^\r\n]+$/),
     email: z.email().max(254).toLowerCase(),
     service: z.string().refine((v) => services.some((s) => s.id === v)),
-    extra: z.boolean(),
+    extra: z.union([z.boolean(), z.number().int().min(0).max(15)]),
     brief: z.string().trim().min(20).max(2500),
     invited: z
       .string()
@@ -24,7 +24,13 @@ export const requestSchema = z
       .regex(/^(?:[0-9A-F]{12})?$/),
     website: z.literal(""),
   })
-  .strict();
+  .strict()
+  .refine(
+    ({ service, extra }) =>
+      (Number(extra) &
+        ~optionsFor(service).reduce((mask, o) => mask | o.bit, 0)) ===
+      0,
+  );
 export const updateSchema = z
   .object({
     id: z.uuid(),

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { pick, type Locale } from "@/lib/content";
 import {
   services,
+  optionsFor,
+  optionCost,
+  contactDraft,
   estimate,
   money,
   stageLabels,
@@ -14,7 +17,6 @@ import {
 } from "@/lib/enquiry";
 
 const endpoint = (process.env.NEXT_PUBLIC_ADMIN_ORIGIN || "") + "/api/orders";
-const mirror = !!process.env.NEXT_PUBLIC_BASE_PATH;
 async function receipt(file: File) {
   if (
     !file ||
@@ -38,11 +40,18 @@ async function receipt(file: File) {
   }
   throw Error();
 }
-export function ProjectDesk({ locale }: { locale: Locale }) {
+export function ProjectDesk({
+  locale,
+  client = false,
+}: {
+  locale: Locale;
+  client?: boolean;
+}) {
   const t = (en: string, fa: string) => pick(locale, en, fa);
   const [service, setService] = useState(services[0]),
-    [extra, setExtra] = useState(false),
-    [tracking, setTracking] = useState(false);
+    [extra, setExtra] = useState(0),
+    [tracking, setTracking] = useState(client),
+    [step, setStep] = useState(0);
   const [item, setItem] = useState<OrderView | null>(null),
     [key, setKey] = useState(""),
     [busy, setBusy] = useState(false),
@@ -52,34 +61,45 @@ export function ProjectDesk({ locale }: { locale: Locale }) {
   const panel = useRef<HTMLDivElement>(null);
   const { base, high, days, maxDays } = estimate(service.id, locale, extra);
   const label = t("business days", "روز کاری");
-  const linked =
-    "https://yasamin-soraghi.pages.dev/" +
-    locale +
-    "/pricing/?service=" +
-    service.id +
-    (extra ? "&extra=1" : "");
+  const price = locale === "fa" ? service.irr : service.usd;
+  const choices = optionsFor(service.id);
+  const current = choices.filter((opt) => opt.bit & extra);
+  const go = (next: number) => {
+    setStep(next);
+    setError("");
+    requestAnimationFrame(() =>
+      panel.current?.scrollIntoView({ block: "start", behavior: "instant" }),
+    );
+  };
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const params = new URLSearchParams(window.location.search);
-      const selected = services.find((s) => s.id === params.get("service"));
-      if (selected) setService(selected);
-      setExtra(params.get("extra") === "1");
-      setTracking(window.location.hash === "#track");
+      const params = new URLSearchParams(location.search);
+      const choice = services.find((v) => v.id === params.get("service"));
+      if (choice && !client) {
+        setService(choice);
+        setStep(1);
+        setExtra(
+          Number(params.get("extra")) &
+            optionsFor(choice.id).reduce((a, b) => a | b.bit, 0),
+        );
+      }
+      setTracking(client || location.hash === "#track");
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
-  function switchMode(mode: boolean) {
-    setTracking(mode);
-    pending.current = "";
-    setItem(null);
+  }, [client]);
+  function signOut() {
     setKey("");
+    setItem(null);
+    pending.current = "";
     setCopied(false);
     setError("");
-    window.history.replaceState(
-      null,
-      "",
-      window.location.pathname + (mode ? "#track" : ""),
-    );
+    if (!client) {
+      setTracking(false);
+      setStep(0);
+      setExtra(0);
+      window.history.replaceState(null, "", location.pathname);
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
   async function send(action: "create" | "track" | "receipt", data?: FormData) {
     if (busy) return;
@@ -143,8 +163,9 @@ export function ProjectDesk({ locale }: { locale: Locale }) {
       }
       setItem(await response.json());
       setTracking(true);
-      setKey(access);
       pending.current = "";
+      setKey(access);
+
       requestAnimationFrame(() =>
         panel.current?.scrollIntoView({ block: "start" }),
       );
@@ -164,6 +185,46 @@ export function ProjectDesk({ locale }: { locale: Locale }) {
       setBusy(false);
     }
   }
+
+  const steps = [
+    t("Package", "بسته"),
+    t("Options", "امکانات"),
+    t("Your brief", "شرح پروژه"),
+  ];
+  const help = (
+    <div className="desk-help">
+      <strong>{t("Prefer to talk first?", "اول صحبت کنیم؟")}</strong>
+      <a
+        href={
+          "https://t.me/Foryxo?text=" + encodeURIComponent(contactDraft(locale))
+        }
+        target="_blank"
+        rel="noreferrer"
+      >
+        Telegram ↗
+      </a>
+      <a
+        href={
+          "https://wa.me/989109855546?text=" +
+          encodeURIComponent(contactDraft(locale))
+        }
+        target="_blank"
+        rel="noreferrer"
+      >
+        WhatsApp ↗
+      </a>
+      <a href={emailDraft(locale)}>{t("Email", "ایمیل")} ↗</a>
+      <Link href={"/" + locale + "#contact"}>
+        {t("Message me here", "پیام در سایت")} ↗
+      </Link>
+    </div>
+  );
+  const status = (
+    <>
+      {busy && <p role="status">{t("Please wait…", "لطفاً صبر کنید…")}</p>}
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
   return (
     <div className="section-shell desk">
       <header>
@@ -172,91 +233,67 @@ export function ProjectDesk({ locale }: { locale: Locale }) {
         </p>
         <h1>
           {tracking
-            ? t("Your project", "پروژه شما")
+            ? item
+              ? t("Your project", "پروژه شما")
+              : t("Client login", "ورود مشتری")
             : t("Pricing & timelines", "هزینه و زمان تحویل")}
         </h1>
         <p>
           {tracking
-            ? t(
-                "Use the private code you received after submitting your brief.",
-                "کد خصوصی را که پس از ثبت درخواست دریافت کردید وارد کنید.",
-              )
+            ? item
+              ? t(
+                  "Here’s the latest on your request.",
+                  "آخرین وضعیت درخواست شما",
+                )
+              : t(
+                  "Enter the private code you received when you requested a quote. Each code opens one project.",
+                  "کد خصوصی را که بعد از ثبت درخواست دریافت کردید وارد کنید. هر کد برای یک پروژه است.",
+                )
             : t(
-                "Choose a starting point. I’ll confirm the scope, price and start date in writing before you pay.",
-                "خدمت را انتخاب کنید. پیش از پرداخت، جزئیات کار، هزینه و تاریخ شروع را کتبی تأیید می‌کنم.",
+                "Pick a package, adjust the scope and get an estimate. I’ll confirm the quote and start date in writing before you pay.",
+                "بسته را انتخاب کنید و با تغییر امکانات، برآورد هزینه و زمان را ببینید. پیش از پرداخت، مبلغ و تاریخ شروع را کتبی تأیید می‌کنم.",
               )}
         </p>
-        <nav>
-          {[false, true].map((mode) => (
-            <button
-              type="button"
-              key={String(mode)}
-              disabled={busy}
-              aria-pressed={tracking === mode}
-              onClick={() => {
-                if (mode !== tracking || item) switchMode(mode);
-              }}
-            >
-              {mode
-                ? t("Track a project", "پیگیری پروژه")
-                : t("New project", "پروژه جدید")}
-            </button>
-          ))}
-        </nav>
+        {tracking && (
+          <Link
+            className="text-link"
+            href={"/" + locale + "/pricing"}
+            onClick={() => {
+              if (!client) {
+                signOut();
+                go(0);
+              }
+            }}
+          >
+            {t("Start another project", "شروع پروژه جدید")} ↗
+          </Link>
+        )}
       </header>
-      <div className={tracking ? "desk-single" : "desk-grid"} ref={panel}>
-        {!tracking && (
-          <div>
-            <h2>{t("What do you need?", "چه چیزی نیاز دارید؟")}</h2>
-            <div className="desk-services">
-              {services.map((s, i) => (
+      {!tracking && help}
+      <div ref={panel} className={tracking ? "desk-single" : "builder"}>
+        {tracking ? (
+          <section className="desk-sheet">
+            {item ? (
+              <>
                 <button
-                  key={s.id}
                   type="button"
                   disabled={busy}
-                  aria-pressed={service.id === s.id}
-                  onClick={() => {
-                    setService(s);
-                    if (matchMedia("(max-width:800px)").matches)
-                      panel.current
-                        ?.querySelector(".desk-sheet")
-                        ?.scrollIntoView({ block: "start" });
-                  }}
+                  className="text-link"
+                  onClick={signOut}
                 >
-                  <span>0{i + 1}</span>
-                  <strong>{s[locale]}</strong>
-                  <small>
-                    {t("from ", "از ")}
-                    {money(locale === "fa" ? s.irr : s.usd, locale)} ·{" "}
-                    {s.days.toLocaleString(locale)} {label}
-                  </small>
+                  {t("Log out", "خروج")}
                 </button>
-              ))}
-            </div>
-            <p className="desk-note">
-              {t(
-                "Includes one revision round. Work starts when the brief and assets are ready. Hosting, licenses, extra integrations and waiting for feedback are separate.",
-                "یک دور اصلاح در قیمت لحاظ شده است. زمان از آماده شدن شرح کار و فایل‌ها حساب می‌شود. هاست، مجوزها، اتصال‌های اضافه و انتظار برای بازخورد جدا هستند.",
-              )}
-            </p>
-            <Link className="text-link" href={`/${locale}/journal`}>
-              {t("How to plan your project", "راهنمای شروع همکاری")} ↗
-            </Link>
-          </div>
-        )}
-        <section className="desk-sheet">
-          {mirror && tracking ? (
-            <a className="button button-dark" href={linked + "#track"}>
-              {t("Open private tracking", "ورود به پیگیری خصوصی")} ↗
-            </a>
-          ) : tracking ? (
-            item ? (
-              <>
                 <p className="eyebrow">
                   {services.find((s) => s.id === item.service)?.[locale]} ·{" "}
                   {item.id.slice(0, 8)}
                 </p>
                 <h2>{stageLabels[locale][stages.indexOf(item.stage)]}</h2>
+                <p>
+                  {optionsFor(item.service)
+                    .filter((o) => o.bit & item.extra)
+                    .map((o) => o[locale])
+                    .join(" · ")}
+                </p>
                 {item.stage !== "closed" && (
                   <progress
                     max={5}
@@ -422,123 +459,273 @@ export function ProjectDesk({ locale }: { locale: Locale }) {
                   />
                 </label>
                 <button className="button button-dark" disabled={busy}>
-                  {t("View progress", "مشاهده وضعیت")} ↗
+                  {t("Log in to my project", "ورود به پروژه")} ↗
                 </button>
               </form>
-            )
-          ) : (
-            <>
-              <h2>{service[locale]}</h2>
-              <p>{service.scope[locale === "fa" ? 1 : 0]}</p>
-              <label className="desk-extra">
-                <input
-                  type="checkbox"
-                  checked={extra}
-                  disabled={busy}
-                  onChange={(e) => setExtra(e.target.checked)}
-                />
-                {t(
-                  "Add a second language (+25%, translation supplied by you)",
-                  "زبان دوم (۲۵٪ اضافه، ترجمه با شما)",
+            )}
+            {status}
+          </section>
+        ) : (
+          <>
+            <ol className="desk-steps">
+              {steps.map((v, i) => (
+                <li key={v}>
+                  <button
+                    type="button"
+                    disabled={busy || i > step}
+                    aria-current={i === step ? "step" : undefined}
+                    onClick={() => go(i)}
+                  >
+                    <span>{(i + 1).toLocaleString(locale)}</span>
+                    {v}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            {step === 0 ? (
+              <>
+                {[services.slice(0, 4), services.slice(4)].map(
+                  (group, index) => (
+                    <section key={index} className="package-group">
+                      <h2>
+                        {index
+                          ? t("Visual & motion", "طراحی و ویدئو")
+                          : t("Web development", "توسعه وب")}
+                      </h2>
+                      <div className="packages">
+                        {group.map((pkg, i) => {
+                          const quote = estimate(pkg.id, locale, false);
+                          return (
+                            <article key={pkg.id} className="package">
+                              <span
+                                className="package-index"
+                                aria-hidden="true"
+                              >
+                                0{i + 1 + 4 * index}
+                              </span>
+                              <h3>{pkg[locale]}</h3>
+                              <p>{pkg.scope[locale === "fa" ? 1 : 0]}</p>
+                              <small>{t("Starting at", "شروع از")}</small>
+                              <strong>{money(quote.base, locale)}</strong>
+                              <small>
+                                <bdi dir="ltr">
+                                  {quote.days.toLocaleString(locale)}–
+                                  {quote.maxDays.toLocaleString(locale)}
+                                </bdi>{" "}
+                                {label}
+                              </small>
+                              <button
+                                type="button"
+                                data-package={pkg.id}
+                                className="button button-dark"
+                                onClick={() => {
+                                  if (service.id !== pkg.id) setExtra(0);
+                                  setService(pkg);
+                                  go(1);
+                                }}
+                              >
+                                {t("Build my quote", "انتخاب و برآورد")}{" "}
+                                <span>↗</span>
+                              </button>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  ),
                 )}
-              </label>
-              <div className="desk-price" aria-live="polite">
-                <strong>
-                  {money(base, locale)} {t("–", "تا")} {money(high, locale)}
-                </strong>
-                <span>
-                  <bdi dir="ltr">
-                    {days.toLocaleString(locale)}–
-                    {maxDays.toLocaleString(locale)}
-                  </bdi>{" "}
-                  {label}
-                </span>
-              </div>
-              {mirror ? (
-                <a className="button button-dark" href={linked}>
-                  {t("Request a quote", "درخواست پیشنهاد")} ↗
-                </a>
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void send("create", new FormData(e.currentTarget));
-                  }}
-                >
-                  <label>
-                    {t("Name", "نام")}
-                    <input
-                      name="name"
-                      required
-                      minLength={2}
-                      maxLength={90}
-                      autoComplete="name"
-                    />
-                  </label>
-                  <label>
-                    {t("Email", "ایمیل")}
-                    <input
-                      type="email"
-                      dir="ltr"
-                      name="email"
-                      required
-                      autoComplete="email"
-                      maxLength={254}
-                    />
-                  </label>
-                  <label>
-                    {t(
-                      "What should it do, and by when?",
-                      "چه کاری انجام دهد و تا چه زمانی؟",
-                    )}
-                    <textarea
-                      name="brief"
-                      minLength={20}
-                      maxLength={2500}
-                      required
-                      rows={3}
-                      placeholder={t(
-                        "Include your goal and what’s ready. At least 20 characters.",
-                        "هدف و فایل‌های آماده را در حداقل ۲۰ نویسه بنویسید.",
-                      )}
-                    />
-                  </label>
-                  <label>
-                    {t("Referral code (optional)", "کد معرفی (اختیاری)")}
-                    <input
-                      name="invited"
-                      dir="ltr"
-                      maxLength={12}
-                      pattern="[a-fA-F0-9]{12}"
-                    />
-                  </label>
-                  <input type="hidden" name="website" value="" />
+                <div className="package-faq">
+                  <h2>{t("Before you start", "پیش از شروع")}</h2>
+                  <h3>
+                    {t("What’s included?", "چه چیزهایی در قیمت لحاظ شده؟")}
+                  </h3>
                   <p>
                     {t(
-                      "A code from a past client saves 5% on your first quote. One code per order. No payment now.",
-                      "با کد مشتری قبلی، ۵٪ تخفیف روی اولین سفارش بگیرید. هر سفارش یک کد دارد. فعلاً پرداختی لازم نیست.",
-                    )}{" "}
-                    <Link href={`/${locale}/privacy`}>
-                      {t("Privacy", "حریم خصوصی")}
-                    </Link>
+                      "Each package includes one revision. Delivery starts when the brief and assets are ready. I quote hosting, licences and extra integrations separately.",
+                      "هر بسته شامل یک دور اصلاح است. زمان از آماده شدن شرح کار و فایل‌ها حساب می‌شود. هاست، مجوزها و اتصال‌های بیشتر جداگانه برآورد می‌شوند.",
+                    )}
                   </p>
-                  <button className="button button-dark" disabled={busy}>
-                    {t("Request my quote", "ثبت درخواست")} ↗
+                  <h3>
+                    {t(
+                      "How do I track my project?",
+                      "چطور پروژه را پیگیری کنم؟",
+                    )}
+                  </h3>
+                  <p>
+                    {t(
+                      "Save the private code after submitting your brief. Use it to see your quote, updates and payment instructions.",
+                      "بعد از ثبت درخواست کد خصوصی را ذخیره کنید. با آن مبلغ پیشنهادی، وضعیت پروژه و راهنمای پرداخت را می‌بینید.",
+                    )}
+                  </p>
+                  <Link href={"/" + locale + "/client"} className="text-link">
+                    {t("Client login", "ورود مشتری")} ↗
+                  </Link>
+                  <Link
+                    href={"/" + locale + "/journal/welcome-to-the-field-notes"}
+                    className="text-link"
+                  >
+                    {t("Planning guide", "راهنمای همکاری")} ↗
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <div className="desk-grid">
+                <section className="desk-sheet">
+                  <div hidden={step !== 1}>
+                    <h2>{t("Choose extras", "امکانات تکمیلی")}</h2>
+                    <p>
+                      {t(
+                        "All optional. One revision is already included.",
+                        "همه موارد اختیاری‌اند. یک دور اصلاح در قیمت پایه لحاظ شده است.",
+                      )}
+                    </p>
+                    {choices.map((o) => (
+                      <label className="desk-extra" key={o.bit}>
+                        <input
+                          type="checkbox"
+                          value={o.bit}
+                          checked={!!(o.bit & extra)}
+                          onChange={() => setExtra(extra ^ o.bit)}
+                        />
+                        <span>
+                          <strong>{o[locale]}</strong>
+                          <small>{o.detail[locale === "fa" ? 1 : 0]}</small>
+                        </span>
+                        <bdi>
+                          +{money(optionCost(o, price, locale), locale)}
+                        </bdi>
+                      </label>
+                    ))}
+                    <button
+                      type="button"
+                      className="button button-dark"
+                      onClick={() => go(2)}
+                    >
+                      {t("Continue to brief", "ادامه و شرح پروژه")} ↗
+                    </button>
+                  </div>
+                  <div hidden={step !== 2}>
+                    <h2>{t("Tell me about it", "درباره پروژه")}</h2>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void send("create", new FormData(e.currentTarget));
+                      }}
+                    >
+                      <label>
+                        {t("Name", "نام")}
+                        <input
+                          name="name"
+                          required
+                          minLength={2}
+                          maxLength={90}
+                          autoComplete="name"
+                        />
+                      </label>
+                      <label>
+                        {t("Email", "ایمیل")}
+                        <input
+                          type="email"
+                          dir="ltr"
+                          name="email"
+                          required
+                          autoComplete="email"
+                          maxLength={254}
+                        />
+                      </label>
+                      <label>
+                        {t(
+                          "What should it do, and by when?",
+                          "چه کاری انجام دهد و تا چه زمانی؟",
+                        )}
+                        <textarea
+                          name="brief"
+                          minLength={20}
+                          maxLength={2500}
+                          required
+                          rows={3}
+                          placeholder={t(
+                            "Include your goal and what’s ready. At least 20 characters.",
+                            "هدف و فایل‌های آماده را در حداقل ۲۰ نویسه بنویسید.",
+                          )}
+                        />
+                      </label>
+                      <label>
+                        {t("Referral code (optional)", "کد معرفی (اختیاری)")}
+                        <input
+                          name="invited"
+                          dir="ltr"
+                          maxLength={12}
+                          pattern="[a-fA-F0-9]{12}"
+                        />
+                      </label>
+                      <input type="hidden" name="website" value="" />
+                      <p>
+                        {t(
+                          "A code from a past client saves 5% on your first quote. One code per order. No payment now.",
+                          "با کد مشتری قبلی، ۵٪ تخفیف روی اولین سفارش بگیرید. هر سفارش یک کد دارد. فعلاً پرداختی لازم نیست.",
+                        )}{" "}
+                        <Link href={`/${locale}/privacy`}>
+                          {t("Privacy", "حریم خصوصی")}
+                        </Link>
+                      </p>
+                      <button className="button button-dark" disabled={busy}>
+                        {t("Request my quote", "ثبت درخواست")} ↗
+                      </button>
+                    </form>
+                  </div>
+                  {status}
+                </section>
+                <aside className="desk-summary">
+                  <p className="eyebrow">
+                    {t("YOUR ESTIMATE", "برآورد پروژه")}
+                  </p>
+                  <h2>{service[locale]}</h2>
+                  <p>{service.scope[locale === "fa" ? 1 : 0]}</p>
+                  <p className="price-row">
+                    {t("Package", "بسته")}
+                    <bdi>{money(price, locale)}</bdi>
+                  </p>
+                  {current.map((o) => (
+                    <p className="price-row" key={o.bit}>
+                      {o[locale]}
+                      <bdi>+{money(optionCost(o, price, locale), locale)}</bdi>
+                    </p>
+                  ))}
+                  <div className="desk-price" aria-live="polite">
+                    <strong>
+                      {money(base, locale)} {t("–", "تا")} {money(high, locale)}
+                    </strong>
+                    <span>
+                      <bdi dir="ltr">
+                        {days.toLocaleString(locale)}–
+                        {maxDays.toLocaleString(locale)}
+                      </bdi>{" "}
+                      {label}
+                    </span>
+                  </div>
+                  <small>
+                    {t(
+                      "Final scope and price agreed in writing. No payment today.",
+                      "توافق نهایی کتبی است. اکنون پرداخت لازم نیست.",
+                    )}
+                  </small>
+                  <button
+                    type="button"
+                    className="text-link"
+                    disabled={busy}
+                    onClick={() => go(step - 1)}
+                  >
+                    ← {t("Back to ", "بازگشت به ")}
+                    {steps[step - 1]}
                   </button>
-                </form>
-              )}
-            </>
-          )}
-          {busy && <p role="status">…</p>}
-          {error && <p role="alert">{error}</p>}
-        </section>
+                </aside>
+              </div>
+            )}
+          </>
+        )}
       </div>
-      <p className="desk-help">
-        {t("Have a different project in mind?", "پروژه دیگری در نظر دارید؟")}{" "}
-        <a href={emailDraft(locale)} className="text-link">
-          {t("Email me", "ایمیل بزنید")} ↗
-        </a>
-      </p>
+      {(tracking || !step) && help}
     </div>
   );
 }

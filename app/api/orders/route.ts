@@ -13,6 +13,7 @@ function cors(request: Request) {
   const origin = request.headers.get("origin") || "";
   const allowed =
     origin === "https://yasamin-soraghi.pages.dev" ||
+    origin === "https://yasamin-e84.github.io" ||
     origin === new URL(request.url).origin;
   return new Headers({
     "Cache-Control": "private, no-store",

@@ -104,12 +104,82 @@ export const services = [
     days: 3,
   },
 ];
-export function estimate(id: string, locale: Locale, extra: boolean) {
+// Stable flags preserve legacy 0/1 orders.
+export const options = [
+  {
+    bit: 1,
+    en: "Second language",
+    fa: "زبان دوم",
+    detail: [
+      "Supply the translation. I’ll adapt the layout and direction.",
+      "ترجمه را شما می‌دهید و چیدمان و جهت متن را تنظیم می‌کنم.",
+    ],
+    percent: 25,
+    web: false,
+  },
+  {
+    bit: 2,
+    en: "Extra revision",
+    fa: "یک دور اصلاح اضافه",
+    detail: [
+      "A second round of feedback within the agreed scope.",
+      "دور دوم بازخورد و اصلاح در محدوده توافق.",
+    ],
+    percent: 10,
+    web: false,
+  },
+  {
+    bit: 4,
+    en: "Handover session",
+    fa: "جلسه آموزش",
+    detail: [
+      "A 45-minute walkthrough and a written checklist.",
+      "۴۵ دقیقه آموزش همراه با چک‌لیست مکتوب.",
+    ],
+    usd: 40,
+    irr: 15_000_000,
+    web: false,
+  },
+  {
+    bit: 8,
+    en: "Launch support",
+    fa: "پشتیبانی انتشار",
+    detail: [
+      "Domain setup and up to two hours of updates in the first month. Hosting billed separately.",
+      "اتصال دامنه و تا دو ساعت به‌روزرسانی در ماه اول. هزینه هاست جداست.",
+    ],
+    usd: 95,
+    irr: 35_000_000,
+    web: true,
+  },
+] as const;
+export function optionsFor(id: string) {
+  return options.filter(
+    (o) => !o.web || ["landing", "business", "store", "dashboard"].includes(id),
+  );
+}
+export function optionCost(
+  o: (typeof options)[number],
+  amount: number,
+  locale: Locale,
+) {
+  return "percent" in o
+    ? Math.ceil((amount * o.percent) / 100)
+    : locale === "fa"
+      ? o.irr
+      : o.usd;
+}
+export function estimate(id: string, locale: Locale, extra: boolean | number) {
   const service = services.find((s) => s.id === id);
   if (!service) throw Error("Unknown service");
   const price = locale === "fa" ? service.irr : service.usd;
-  const base = Math.ceil(price * (extra ? 1.25 : 1));
-  const days = Math.ceil(service.days * (extra ? 1.25 : 1));
+  const flags = Number(extra);
+  const selected = optionsFor(id).filter((o) => flags & o.bit);
+  const base =
+    price + selected.reduce((sum, o) => sum + optionCost(o, price, locale), 0);
+  const days =
+    Math.ceil(service.days * (flags & 1 ? 1.25 : 1)) +
+    selected.filter((o) => o.bit !== 1).length;
   return {
     base,
     high: Math.round(base * 1.35),

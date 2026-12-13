@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { copy, pick, type Locale } from "@/lib/content";
+import { homeAnswers } from "@/lib/home-answers";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { Solar } from "./Solar";
@@ -105,6 +106,11 @@ export function Home({ locale }: { locale: Locale }) {
             <span aria-hidden="true">↗</span>
           </Link>
         </div>
+        <section className="section-shell client-answers">
+          <h2>{pick(locale,"Working together","همکاری با من")}</h2>
+          {homeAnswers(locale).map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          <Link className="text-link" href={"/"+locale+"/pricing"}>{pick(locale,"Compare packages","مقایسه بسته‌ها")} ↗</Link>
+        </section>
         <ContactSection locale={locale} />
       </main>
       <Footer locale={locale} />

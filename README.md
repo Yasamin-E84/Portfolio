@@ -21,7 +21,7 @@ A bilingual developer portfolio, independent technology publication and client i
 
 ## Project requests
 
-Start at [Pricing](https://yasamin-soraghi.pages.dev/en/pricing/) or [تعرفه‌ها](https://yasamin-soraghi.pages.dev/fa/pricing/). Estimates in `lib/enquiry.ts` cover one revision and use separate USD and IRR price lists. A second language adds 25% with translations supplied. The mirror sends clients to Cloudflare for the private workflow.
+Start at [Pricing](https://yasamin-soraghi.pages.dev/en/pricing/) or [تعرفه‌ها](https://yasamin-soraghi.pages.dev/fa/pricing/). Estimates in `lib/enquiry.ts` cover one revision and use separate USD and IRR price lists. A second language adds 25% with translations supplied. Both public sites use the same private API without changing sites. Clients log in at /en/client/ or /fa/client/ with their individual project code. The extra column stores selected options as flags, preserving the original bilingual flag (1). Extra revision (2), handover (4) and web launch support (8) use the shared estimate function.
 
 1. Clients save the private code after submitting a brief. Track a project accepts this code on any device. It is a bearer credential. Only its keyed hash is stored. Keep the rate salt stable or existing codes will stop working.
 2. Open Orders in the Worker admin. Set the stage to Quote, enter the amount before discounts, and write the agreed scope and dates in the client update. Leave the payment destination empty until terms are agreed.

@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import {
   services,
+  optionsFor,
   estimate,
   stages,
   net,
@@ -19,7 +20,7 @@ function OrderEditor({
   const [amount, setAmount] = useState(o.amount),
     [status, setStatus] = useState("");
   const currency = o.locale === "fa" ? "IRR" : "USD";
-  const range = estimate(o.service, o.locale, !!o.extra);
+  const range = estimate(o.service, o.locale, o.extra);
   const locked = o.payment === "paid" || o.payment === "checking";
   async function save(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -79,9 +80,11 @@ function OrderEditor({
         <p dir="auto">{o.brief}</p>
         <strong>
           {services.find((s) => s.id === o.service)?.en}
-          {o.extra ? " · bilingual" : ""} · {money(range.base, o.locale)} –{" "}
-          {money(range.high, o.locale)} · {range.days}–{range.maxDays} business
-          days
+          {optionsFor(o.service)
+            .filter((opt) => opt.bit & o.extra)
+            .map((opt) => " · " + opt.en)}{" "}
+          · {money(range.base, o.locale)} – {money(range.high, o.locale)} ·{" "}
+          {range.days}–{range.maxDays} business days
         </strong>
         {o.invited && <p>Referral {o.invited} · 5% off</p>}
         <label>

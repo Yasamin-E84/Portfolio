@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { copy, publicPath, type Locale } from "@/lib/content";
-import { usePortfolioContent } from "./PortfolioContent";
 export function ThemeSwitch({
   locale,
   large = false,
@@ -77,7 +76,6 @@ export function Header({
 }) {
   const c = copy[locale],
     pathname = usePathname();
-  const managed = usePortfolioContent();
   const other = locale === "en" ? "fa" : "en";
   function remember() {
     document.cookie = `ys-locale=${other};path=/;max-age=31536000;SameSite=Lax`;
@@ -125,7 +123,10 @@ export function Header({
           ))}
         </nav>
         <div className="header-tools">
-          {managed.settings.openToWork && <Link className="open-to-work" href={`/${locale}#contact`}><i />{locale === "fa" ? "آماده همکاری" : "Open to work"}</Link>}
+          <Link className="client-login" href={`/${locale}/client`}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="7" r="4"/><path d="M4 21c.1-10 16-10 16 0Z"/></svg>
+            {locale==="fa"?"ورود مشتری":"Client login"}
+          </Link>
           <a
             className="locale-switch"
             href={publicPath(

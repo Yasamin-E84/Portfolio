@@ -56,13 +56,13 @@ export const planets = [
     en: "Technical SEO",
     fa: "سئوی فنی",
     color: "#e5ae73",
-    tag: ["Metadata", "Semantic HTML", "Sitemaps", "Performance"],
+    tag: ["JSON-LD", "Sitemaps", "AEO", "GEO"],
     enText:
-      "Included in website builds where relevant. I set up page titles, language links, semantic HTML and sitemaps.",
+      "I build technical SEO, AEO and GEO into websites with readable HTML, linked entities and clear, structured answers.",
     faText:
-      "در پیاده‌سازی سایت، عنوان صفحه‌ها، پیوند زبان‌ها، ساختار معنایی و نقشه سایت را تنظیم می‌کنم.",
-    levelEn: "Technical SEO in practice",
-    levelFa: "سئوی فنی در عمل",
+      "در توسعه سایت، بخش فنی SEO، AEO و GEO را با HTML معنایی، داده‌های ساختاریافته و پاسخ‌های روشن پیاده می‌کنم.",
+    levelEn: "Technical SEO · AEO · GEO",
+    levelFa: "بخش فنی SEO، AEO و GEO",
     target: "projects",
   },
   {

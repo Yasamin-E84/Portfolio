@@ -134,3 +134,28 @@ test("international payments only use the configured personal link and keep the 
   assert.equal(transition(old, { ...quote, amount: 0 }), null);
   assert.equal(transition({ ...old, locale: "fa" }, quote), null);
 });
+
+test("package extras match both currencies, reject invalid combinations and preserve legacy orders", () => {
+  assert.deepEqual(
+    estimate("landing", "en", 1),
+    estimate("landing", "en", true),
+  );
+  assert.equal(estimate("landing", "en", 15).base, 513);
+  assert.equal(estimate("landing", "fa", 15).base, 198500000);
+  assert.equal(estimate("edit", "en", 6).base, 123);
+  const req = {
+    action: "create",
+    key: crypto.randomUUID(),
+    locale: "fa",
+    name: "Test",
+    email: "me@example.com",
+    service: "edit",
+    extra: 7,
+    brief: "Test presentation for an event.",
+    invited: "",
+    website: "",
+  };
+  assert.ok(requestSchema.safeParse(req).success);
+  for (const extra of [8, -1, 100, 1.3])
+    assert.equal(requestSchema.safeParse({ ...req, extra }).success, false);
+});

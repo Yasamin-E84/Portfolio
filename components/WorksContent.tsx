@@ -51,7 +51,7 @@ export function WorksContent({ locale }: { locale: Locale }) {
               prefetch={false}
               aria-current={category === planet.id ? "page" : undefined}
             >
-              {pick(locale, planet.en, planet.fa)}
+              {planet.id==="seo"?pick(locale,"Technical SEO · AEO · GEO","بخش فنی SEO، AEO و GEO"):pick(locale, planet.en, planet.fa)}
             </Link>
           ))}
         </nav>
