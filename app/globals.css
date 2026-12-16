@@ -4371,3 +4371,18 @@ body:before {
 .recover-key form,.transfer-box{display:grid;gap:1rem;min-width:0}
 .transfer-box code{white-space:normal;font-size:clamp(.78rem,2.6vw,1rem);line-height:1.7}
 .desk-single .text-link{margin-inline-end:1rem}
+
+/* Previews are signed before publishing. Cover new CMS uploads in the viewer too. */
+:is(.art-preview, .video-poster-trigger, .project-device-stage, .project-modal-stage) :is(img,video) {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+:is(.art-preview, .video-poster-trigger, .project-modal-stage, .desktop-device-screen, .mobile-device-screen, .paper-player):has(> :is(img, video)[src*="/api/media/"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/media/preview-signature.svg") center / cover;
+  z-index: 1;
+}

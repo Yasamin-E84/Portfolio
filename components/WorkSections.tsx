@@ -33,12 +33,12 @@ function ProjectDevicePreview({ project, locale }: {
   return <span className="project-device-stage">
     <span className="desktop-device" aria-hidden="true">
       <span className="desktop-device-bar"><i/><i/><i/><small>{host}</small></span>
-      <span className="desktop-device-screen">{desktop ? <img src={desktop} alt="" loading="lazy"/> : fallback}</span>
+      <span className="desktop-device-screen">{desktop ? <img draggable={false} onContextMenu={(e) => e.preventDefault()} src={desktop} alt="" loading="lazy"/> : fallback}</span>
       <span className="desktop-device-foot"/>
     </span>
     <span className="mobile-device" aria-hidden="true">
       <span className="mobile-device-speaker"/>
-      <span className="mobile-device-screen">{mobile ? <img src={mobile} alt="" loading="lazy"/> : fallback}</span>
+      <span className="mobile-device-screen">{mobile ? <img draggable={false} onContextMenu={(e) => e.preventDefault()} src={mobile} alt="" loading="lazy"/> : fallback}</span>
       <span className="mobile-device-home"/>
     </span>
     <span className="sr-only">{`${project.name} — ${pick(locale, "interface preview", "پیش‌نمایش رابط کاربری")}`}</span>

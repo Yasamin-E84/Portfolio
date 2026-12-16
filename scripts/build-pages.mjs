@@ -91,6 +91,8 @@ try {
   const outputRoot = path.join(root, "out");
   // Full-resolution films are hosted once on the GitHub mirror.
   if (isRootExport) {
+    // Restrict capture requests initiated by this document and embedded demos.
+    await writeFile(path.join(outputRoot, "_headers"), "/*\n  Permissions-Policy: display-capture=()\n");
     for (const file of await walk(path.join(outputRoot, "media", "video", "rwby"))) {
       if (file.endsWith(".mp4")) await rm(file);
     }

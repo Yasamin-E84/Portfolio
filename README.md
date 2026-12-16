@@ -113,3 +113,9 @@ Only accept the quoted token on BNB Smart Chain. Review the actual transfer in y
 Lost-code requests go to the private contact inbox. Verify ownership through the email already on the order, open the correct project and select Replace lost code. The old code stops working immediately. Send the replacement only to the original address and dismiss the one-time display.
 
 See [Android alerts](android/portfolio-alerts/README.md) for private push setup.
+
+## Portfolio previews
+
+Keep original artwork and film masters outside the repository. Run `node scripts/preview-mark.mjs input.png public/media/work.webp` or `node scripts/preview-mark.mjs input.mp4 public/media/video/work.mp4` with Sharp, FFmpeg and FFprobe available. Use a separate poster or export a frame from the marked video. The script preserves video dimensions and duration, and rejects oversized exports. Set USE_NVENC=1 for a compatible NVIDIA encoder.
+
+The public files carry a repeated signature. Direct CMS uploads receive a viewer overlay only. For permanent marks, process files before uploading. Browser controls cannot block operating-system recording or prevent copies of public assets.

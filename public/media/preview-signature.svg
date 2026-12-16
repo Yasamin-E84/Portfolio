@@ -1,0 +1,21 @@
+<svg width="900" height="900" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="signature" font-family="Arial, sans-serif" font-weight="bold">
+        <circle cx="-108" r="21" fill="none" stroke-width="2.2"/>
+        <ellipse cx="-108" rx="30" ry="8" transform="rotate(-30 -108 0)" fill="none" stroke-width="1.5"/>
+        <text x="-108" y="6" text-anchor="middle" font-size="16" stroke="none">YS</text>
+        <text x="-75" y="9" font-size="25" stroke="none">Yasamin Soraghi</text>
+      </g>
+      <g id="tile">
+        <use href="#signature" x="1" y="1.6" fill="#101318" stroke="#101318" opacity=".20"/>
+        <use href="#signature" fill="white" stroke="white" opacity=".19"/>
+      </g>
+      <pattern id="grid" width="496" height="460" patternUnits="userSpaceOnUse" patternTransform="translate(450 450) rotate(-29) scale(1) translate(-248 -112)">
+        <path d="M0 227H496 M0 457H496 M0 -3L496 457 M0 457L496 -3" fill="none" stroke="#161921" stroke-width="1.6" opacity=".065"/>
+        <path d="M0 226H496 M0 456H496 M0 -4L496 456 M0 456L496 -4" fill="none" stroke="white" stroke-width="1.6" opacity=".08"/>
+        <use href="#tile" x="248" y="112"/>
+        <use href="#tile" x="0" y="342"/><use href="#tile" x="496" y="342"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#grid)"/>
+  </svg>

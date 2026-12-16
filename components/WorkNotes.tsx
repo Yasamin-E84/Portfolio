@@ -127,8 +127,8 @@ export function EditingWork({ locale }: { locale: Locale }) {
   const [activeEdit, setActiveEdit] = useState<number | null>(null);
   const gallery: GalleryItem[] = rwbyEdits.map(([id, title, en, fa]) => ({
     kind: "video",
-    src: `https://yasamin-e84.github.io/Portfolio/media/video/rwby/${id}.mp4`,
-    poster: publicPath(`/media/video/rwby/${id}.webp`),
+    src: `https://yasamin-e84.github.io/Portfolio/media/video/rwby/${id}.mp4?preview=orbit-2`,
+    poster: publicPath(`/media/video/rwby/${id}.webp?preview=orbit-2`),
     title,
     note: pick(locale, en, fa),
   }));

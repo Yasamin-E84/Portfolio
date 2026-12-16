@@ -29,7 +29,7 @@ export function Video({
           onClick={onOpen}
           aria-label={`${c.play}: ${title}`}
         >
-          <img src={poster || publicPath(`/media/video/${file}.webp`)} alt="" loading="lazy" />
+          <img draggable={false} onContextMenu={(e) => e.preventDefault()} src={poster || publicPath(`/media/video/${file}.webp`)} alt="" loading="lazy" />
           <span className="video-poster-play" aria-hidden="true">▶</span>
           <small>{locale === "fa" ? "نمایش و پخش" : "open & play"}</small>
         </button>
@@ -80,6 +80,8 @@ export function Artwork({
         aria-label={`${c.imageOpen}: ${title}`}
       >
         <img
+          draggable={false}
+          onContextMenu={(e) => e.preventDefault()}
           src={src || publicPath(`/media/${file}.webp`)}
           alt={title}
           loading="lazy"

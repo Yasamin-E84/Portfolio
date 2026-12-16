@@ -155,7 +155,8 @@ export const defaultPortfolioConfig: PortfolioConfig = {
 export function resolvePortfolioUrl(value: string, basePath = "") {
   if (!value || /^(https?:|data:|blob:)/.test(value)) return value;
   const normalized = value.startsWith("/") ? value : `/${value}`;
-  return `${basePath}${normalized}`;
+  const revision = /^\/media\/.+\.(webp|mp4)$/.test(normalized) && !normalized.includes("portrait") ? "?preview=orbit-2" : "";
+  return `${basePath}${normalized}${revision}`;
 }
 
 export const artworkCollectionVersion = "3";

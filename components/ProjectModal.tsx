@@ -96,10 +96,21 @@ export function PaperVideoPlayer({
       setInPip(document.pictureInPictureElement === video);
     const updateFullscreen = () =>
       setFullscreen(document.fullscreenElement === shellRef.current);
+    const pauseInBackground = () => {
+      if (!document.hidden || document.pictureInPictureElement === video) return;
+      if (clickTimer.current) clearTimeout(clickTimer.current);
+      clickTimer.current = null;
+      lastClickAt.current = 0;
+      video.pause();
+    };
+    document.addEventListener("visibilitychange", pauseInBackground);
+    video.addEventListener("leavepictureinpicture", pauseInBackground);
     video.addEventListener("enterpictureinpicture", updatePip);
     video.addEventListener("leavepictureinpicture", updatePip);
     document.addEventListener("fullscreenchange", updateFullscreen);
     return () => {
+      document.removeEventListener("visibilitychange", pauseInBackground);
+      video.removeEventListener("leavepictureinpicture", pauseInBackground);
       video.removeEventListener("enterpictureinpicture", updatePip);
       video.removeEventListener("leavepictureinpicture", updatePip);
       document.removeEventListener("fullscreenchange", updateFullscreen);
@@ -275,8 +286,9 @@ export function PaperVideoPlayer({
         <i />
       </div>
       <video
+        disableRemotePlayback
         controlsList="nodownload noremoteplayback"
-        onContextMenu={e=>e.preventDefault()}
+        onContextMenu={(e) => e.preventDefault()}
         draggable={false}
         ref={videoRef}
         playsInline
@@ -587,11 +599,12 @@ export function ProjectModal({
                 src={item.liveUrl}
                 title={`${item.title} — ${pick(locale, "live website", "وب‌سایت زنده")}`}
                 loading="lazy"
+                allow="display-capture 'none'"
                 sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
               />
             </div>
           ) : (
-            <img src={item.src} alt={item.title} draggable={false} />
+            <img src={item.src} alt={item.title} draggable={false} onContextMenu={(e) => e.preventDefault()} />
           )}
           <span className="drag-note" aria-hidden="true">
             ↔ {pick(locale, "drag to leaf through", "برای ورق‌زدن بکشید")}
