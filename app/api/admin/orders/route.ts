@@ -1,12 +1,12 @@
 import { requireAdmin, recordAudit } from "@/lib/admin-api";
-import { readLimitedJson } from "@/lib/contact";
+import { readLimitedJson, hashRateKey } from "@/lib/contact";
 import {
   orderFields,
   resolveDestination,
   transition,
   updateSchema,
 } from "@/lib/orders";
-import { getCloudflareEnv } from "@/lib/db";
+import { getCloudflareEnv, getDatabaseServices } from "@/lib/db";
 import type { AdminOrder } from "@/lib/enquiry";
 const headers = {
   "Cache-Control": "private, no-store",
@@ -52,9 +52,30 @@ export async function POST(request: Request) {
     return new Response(null, { status: 403 });
   const auth = await requireAdmin(request);
   if (auth.response) return auth.response;
-  const input = updateSchema.safeParse(
-    await readLimitedJson(request).catch(() => null),
-  );
+  const raw = (await readLimitedJson(request).catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
+  if (
+    raw?.action === "replace" &&
+    typeof raw.id === "string" &&
+    typeof raw.version === "number"
+  ) {
+    const svc = await getDatabaseServices();
+    if (!svc?.salt) return new Response(null, { status: 503 });
+    const code = crypto.randomUUID();
+    const hash = await hashRateKey("project:" + code, svc.salt);
+    const row = await auth.db
+      .prepare(
+        "UPDATE project_orders SET access_hash=?, version=version+1 WHERE id=? AND version=? RETURNING email",
+      )
+      .bind(hash, raw.id, raw.version)
+      .first();
+    if (!row) return new Response(null, { status: 409 });
+    await recordAudit(auth.db, "order.replace", raw.id);
+    return Response.json({ code, email: row.email }, { headers });
+  }
+  const input = updateSchema.safeParse(raw);
   if (!input.success) return new Response(null, { status: 400 });
   const data = input.data;
   const old = await auth.db
@@ -70,14 +91,24 @@ export async function POST(request: Request) {
   );
   if (destination === null) return new Response(null, { status: 422 });
   data.destination = destination;
+  data.usdtCents ??= old.usdtCents || 0;
+  if (
+    data.usdtCents &&
+    !/^0x[0-9a-fA-F]{40}$/.test(
+      String((await getCloudflareEnv())?.USDT_BSC_ADDRESS ?? "").trim(),
+    )
+  )
+    return new Response(null, { status: 422 });
   const payment = transition(old, data);
   if (!payment) return new Response(null, { status: 422 });
   const result = await auth.db
     .prepare(
-      `UPDATE project_orders SET stage=?,amount=?,destination=?,payment=?,note=?,receipt=CASE WHEN ?='checking' THEN receipt ELSE NULL END,updated=?,version=version+1 WHERE id=? AND version=? RETURNING id`,
+      `UPDATE project_orders SET stage=?,usdtCents=?,txHash=CASE WHEN ?='retry' THEN '' ELSE txHash END,amount=?,destination=?,payment=?,note=?,receipt=CASE WHEN ?='checking' THEN receipt ELSE NULL END,updated=?,version=version+1 WHERE id=? AND version=? RETURNING id`,
     )
     .bind(
       data.stage,
+      data.usdtCents,
+      payment,
       data.amount,
       data.destination,
       payment,

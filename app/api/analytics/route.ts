@@ -1,3 +1,4 @@
+import {wakeOwner} from "@/lib/owner-push";
 import { analyticsSchema, handleAnalytics, hashRateKey } from "@/lib/contact";
 import { getBoundDatabase, getDatabaseServices, getTrustedOrigin } from "@/lib/db";
 
@@ -30,6 +31,7 @@ export async function POST(request: Request) {
           await db.prepare("INSERT INTO analytics_sessions (session_id,visitor_hash,country,region,city,first_seen,last_seen,page_views,event_count) VALUES (?,?,?,?,?,?,?,0,0) ON CONFLICT(session_id) DO UPDATE SET last_seen=excluded.last_seen,country=excluded.country,region=excluded.region,city=excluded.city").bind(event.sessionId,visitorHash,clean(cf.country,2),clean(cf.region,80),clean(cf.city,80),now,now).run();
           await db.prepare("UPDATE analytics_sessions SET page_views=page_views+?,event_count=event_count+1 WHERE session_id=?").bind(event.event==="page_view"?1:0,event.sessionId).run();
           await db.prepare("INSERT INTO analytics_events (id,session_id,event_type,path,target,locale,created_at) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(),event.sessionId,event.event,event.path,event.target,event.locale,now).run();
+          await wakeOwner();
         }
       }
     }catch(error){console.error(JSON.stringify({event:"analytics_detail_failed",message:error instanceof Error?error.message:"unknown"}));}

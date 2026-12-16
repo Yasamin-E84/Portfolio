@@ -11,7 +11,5 @@ final class SecretStore {
     boolean migrate(){int current=prefs.getInt("storage_version",1);if(current>=STORAGE_VERSION)return false;prefs.edit().remove("token").remove("iv").putInt("storage_version",STORAGE_VERSION).putBoolean("live",false).apply();return true;}
     void clear(){prefs.edit().remove("cursor").putBoolean("live",false).apply();}
     long cursor(){return prefs.getLong("cursor",0);}
-    void cursor(long value){prefs.edit().putLong("cursor",value).apply();}
-    boolean live(){return prefs.getBoolean("live",false);}
-    void live(boolean value){prefs.edit().putBoolean("live",value).apply();}
+    void cursor(long value){prefs.edit().putLong("cursor",Math.max(cursor(),value)).apply();}
 }

@@ -1,3 +1,4 @@
+import {wakeOwner} from "@/lib/owner-push";
 import { handleContact } from "@/lib/contact";
 import { getDatabaseServices, getTrustedOrigin } from "@/lib/db";
 
@@ -13,5 +14,6 @@ export async function POST(request: Request) {
   const trusted=publicOrigin(origin)||origin===ownOrigin?origin:await getTrustedOrigin();
   const response=await handleContact(request, getDatabaseServices, trusted||undefined);
   if(publicOrigin(origin)){response.headers.set("Access-Control-Allow-Origin",origin);response.headers.set("Vary","Origin");}
+  if(response.ok) await wakeOwner();
   return response;
 }

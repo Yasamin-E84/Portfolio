@@ -1,3 +1,4 @@
+import {wakeOwner} from "@/lib/owner-push";
 import { getBoundDatabase, getDatabaseServices } from "@/lib/db";
 import { hashRateKey } from "@/lib/contact";
 import {
@@ -20,5 +21,7 @@ export async function POST(request: Request) {
     services = await getDatabaseServices();
   if (!db || !services?.salt) return error(503);
   const hash = await hashRateKey("project:" + parsed.data.key, services.salt);
-  return respondChat(db, parsed.data, headers, { author: "client", hash });
+  const response=await respondChat(db, parsed.data, headers, { author: "client", hash });
+  if (response.ok && parsed.data.message) await wakeOwner();
+  return response;
 }

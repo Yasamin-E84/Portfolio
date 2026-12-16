@@ -15,6 +15,35 @@ function OrderEditor({
     [status, setStatus] = useState("");
   const currency = o.locale === "fa" ? "IRR" : "USD";
 
+  const [replacement, setReplacement] = useState("");
+  const [cents, setCents] = useState(o.usdtCents || 0);
+  const [rate, setRate] = useState("");
+  const [manual, setManual] = useState(
+    o.usdtCents ? String(o.usdtCents / 100) : "",
+  );
+  async function replaceCode() {
+    if (
+      !confirm(
+        "Verify the requester through the original email. This immediately revokes their current code. Continue?",
+      )
+    )
+      return;
+    try {
+      const response = await fetch("/api/admin/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "replace",
+          id: o.id,
+          version: o.version,
+        }),
+      });
+      if (!response.ok) throw Error();
+      setReplacement((await response.json()).code);
+    } catch {
+      setStatus("Refresh this order and try again.");
+    }
+  }
   const locked = o.payment === "paid" || o.payment === "checking";
   async function save(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -25,8 +54,8 @@ function OrderEditor({
       decision !== "keep" &&
       !confirm(
         decision === "approve"
-          ? "Confirm you verified the deposit in your own bank or Yekpay account. This will mark it paid and remove any receipt."
-          : "Reject and remove this receipt?",
+          ? "Confirm you verified the deposit in your bank, Yekpay or wallet. For crypto, verify the confirmed BEP20 token, destination and full amount in Trust Wallet. This will mark it paid and remove any receipt."
+          : "Reject this payment proof?",
       )
     )
       return;
@@ -39,6 +68,7 @@ function OrderEditor({
           id: o.id,
           version: o.version,
           amount,
+          usdtCents: cents,
           decision,
           destination: data.get("destination") || "",
           stage: data.get("stage"),
@@ -67,6 +97,38 @@ function OrderEditor({
         {o.stage} / {o.payment} · {currency}{" "}
         {o.lastAuthor === "client" && <b> · Client replied</b>}
       </summary>
+      {replacement ? (
+        <div role="status">
+          <p>
+            Old code revoked. Send only to {o.email}, then refresh this order.
+          </p>
+          <code>{replacement}</code>{" "}
+          <a
+            href={
+              "mailto:" +
+              encodeURIComponent(o.email) +
+              "?subject=Portfolio%20project&body=" +
+              encodeURIComponent(
+                (o.locale === "fa"
+                  ? "کد خصوصی جدید شما را در جای امن نگه دارید."
+                  : "Save your replacement project code privately.") +
+                  "\n" +
+                  replacement +
+                  "\nhttps://yasamin-soraghi.pages.dev/" +
+                  o.locale +
+                  "/client/",
+              )
+            }
+          >
+            Email replacement
+          </a>{" "}
+          <button onClick={reload}>Done</button>
+        </div>
+      ) : (
+        <button type="button" onClick={replaceCode}>
+          Replace lost code
+        </button>
+      )}
       <form className="desk-admin" onSubmit={save}>
         <a href={"mailto:" + o.email}>{o.email}</a>
         <small>
@@ -91,7 +153,12 @@ function OrderEditor({
             max={1e12}
             value={amount || ""}
             readOnly={locked}
-            onChange={(e) => setAmount(Number(e.target.value))}
+            onChange={(e) => {
+              setAmount(Number(e.target.value));
+              setRate("");
+              setCents(0);
+              setManual("");
+            }}
           />
         </label>
         <strong>
@@ -115,8 +182,12 @@ function OrderEditor({
           </label>
         ) : locked ? (
           <>
-            <input type="hidden" name="destination" value="yekpay" />
-            <small>Yekpay payment confirmed</small>
+            <input
+              type="hidden"
+              name="destination"
+              value={o.destination ? "yekpay" : ""}
+            />
+            <small>Payment details locked</small>
           </>
         ) : (
           <label>
@@ -125,7 +196,7 @@ function OrderEditor({
               name="destination"
               defaultValue={o.destination ? "yekpay" : ""}
             >
-              <option value="">No payment requested</option>
+              <option value="">No Yekpay link</option>
               <option value="yekpay">Request payment via Yekpay</option>
             </select>
             <small>
@@ -134,6 +205,55 @@ function OrderEditor({
             </small>
           </label>
         )}
+        <label>
+          Optional USDT · BNB Smart Chain (BEP20)
+          <small>
+            Enter the agreed {currency} per USDT to convert the discounted
+            total, or enter the final USDT amount below. Leave blank to disable.
+            This stays fixed until you revise the quote.
+          </small>
+          <input
+            type="number"
+            min="0"
+            step="any"
+            disabled={locked}
+            value={rate}
+            placeholder={currency + " per USDT"}
+            onChange={(e) => {
+              const v = e.target.value;
+              setRate(v);
+              setManual("");
+              setCents(
+                +v > 0 ? Math.round((100 * net(amount, o.discount)) / +v) : 0,
+              );
+            }}
+          />
+        </label>
+        <label>
+          Final USDT amount
+          <input
+            type="number"
+            min="0"
+            max="1000000"
+            step="0.01"
+            disabled={locked}
+            value={rate ? cents / 100 : manual}
+            onChange={(e) => {
+              setRate("");
+              setManual(e.target.value);
+              setCents(Math.round(Number(e.target.value) * 100));
+            }}
+          />
+          {o.txHash && (
+            <a
+              target="_blank"
+              rel="noreferrer"
+              href={"https://bscscan.com/tx/" + o.txHash}
+            >
+              Review transaction on BscScan ↗
+            </a>
+          )}
+        </label>
         <label>
           Client update, agreed scope and delivery dates
           <textarea
@@ -144,7 +264,7 @@ function OrderEditor({
             maxLength={1200}
           />
         </label>
-        {o.payment === "checking" && (
+        {o.payment === "checking" && !o.txHash && (
           <img
             src={"/api/admin/orders?receipt=" + o.id}
             alt="Private receipt"
@@ -156,11 +276,11 @@ function OrderEditor({
             Save update
           </button>
           {(o.payment === "checking" ||
-            (o.payment === "due" && o.locale === "en")) && (
+            (o.payment === "due" && o.destination && o.locale === "en")) && (
             <button value="approve">Confirm payment</button>
           )}
           {o.payment === "checking" && (
-            <button value="reject">Reject receipt</button>
+            <button value="reject">Reject proof</button>
           )}
         </div>
         <span role="status">{status}</span>

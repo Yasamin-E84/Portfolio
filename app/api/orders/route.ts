@@ -1,5 +1,10 @@
+import { wakeOwner } from "@/lib/owner-push";
 import { z } from "zod";
-import { getBoundDatabase, getDatabaseServices } from "@/lib/db";
+import {
+  getBoundDatabase,
+  getDatabaseServices,
+  getCloudflareEnv,
+} from "@/lib/db";
 import { hashRateKey, readLimitedJson } from "@/lib/contact";
 import {
   createOrder,
@@ -32,6 +37,16 @@ export function OPTIONS(request: Request) {
 }
 const operation = z.discriminatedUnion("action", [
   requestSchema,
+  z.object({
+    action: z.literal("transaction"),
+    key: z.uuidv4(),
+    version: z.number().int().positive(),
+    tx: z
+      .string()
+      .trim()
+      .regex(/^0x[a-fA-F0-9]{64}$/)
+      .toLowerCase(),
+  }),
   z.object({ action: z.literal("track"), key: z.uuidv4() }),
   z.object({
     action: z.literal("receipt"),
@@ -55,7 +70,20 @@ export async function POST(request: Request) {
   const data = input.data;
   const now = Math.floor(Date.now() / 1000);
   const hash = await hashRateKey("project:" + data.key, services.salt);
-  if (data.action === "create") {
+  const wallet = String(
+    (await getCloudflareEnv())?.USDT_BSC_ADDRESS ?? "",
+  ).trim();
+  const configured = /^0x[0-9A-Fa-f]{40}$/.test(wallet);
+  if (data.action === "transaction") {
+    if (!configured) return reply({}, 503);
+    const changed = await db
+      .prepare(
+        "UPDATE OR IGNORE project_orders SET txHash=?,payment='checking',updated=?,version=version+1 WHERE access_hash=? AND version=? AND usdtCents>0 AND payment IN ('due','retry') AND stage!='closed' RETURNING id",
+      )
+      .bind(data.tx, now, hash, data.version)
+      .first();
+    if (!changed) return reply({ error: "refresh" }, 409);
+  } else if (data.action === "create") {
     const rate = await hashRateKey(
       "order:" + (request.headers.get("cf-connecting-ip") || "local"),
       services.salt,
@@ -68,7 +96,7 @@ export async function POST(request: Request) {
     if (!bytes) return reply({ error: "invalid" }, 400);
     const changed = await db
       .prepare(
-        "UPDATE project_orders SET receipt=?,payment='checking',updated=?,version=version+1 WHERE access_hash=? AND version=? AND locale='fa' AND payment IN ('due','retry') AND stage!='closed' RETURNING id",
+        "UPDATE project_orders SET receipt=?,txHash='',payment='checking',updated=?,version=version+1 WHERE access_hash=? AND version=? AND locale='fa' AND destination!='' AND payment IN ('due','retry') AND stage!='closed' RETURNING id",
       )
       .bind(bytes, now, hash, data.version)
       .first();
@@ -84,8 +112,13 @@ export async function POST(request: Request) {
     return data.action === "create"
       ? reply({ error: "referral" }, 422)
       : reply({ error: "unknown" }, 404);
+  if (data.action !== "track") await wakeOwner();
   return reply({
     ...item,
+    wallet:
+      configured && item.usdtCents && ["due", "retry"].includes(item.payment)
+        ? wallet
+        : undefined,
     destination: ["due", "retry"].includes(item.payment)
       ? item.destination
       : "",

@@ -275,6 +275,9 @@ export function PaperVideoPlayer({
         <i />
       </div>
       <video
+        controlsList="nodownload noremoteplayback"
+        onContextMenu={e=>e.preventDefault()}
+        draggable={false}
         ref={videoRef}
         playsInline
         preload="metadata"

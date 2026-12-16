@@ -103,3 +103,13 @@ The automation system cannot publish. It accepts validated drafts, forces draft 
 ## Creative work and licenses
 
 The visual work is Yasamin's selected educational and personal portfolio material. Brand names and trademarks belong to their owners. Inclusion in this repository does not grant redistribution rights. Self-hosted fonts retain their license notices under `public/fonts/`.
+
+## Payment options and project access
+
+Apply the D1 migrations through 0010. Configure YEKPAY_PAYLINK and USDT_BSC_ADDRESS on the Worker. Keep receiving details out of static builds. In Orders, enter the agreed project total and choose the PayLink or domestic card as applicable. To offer USDT alongside either method, enter the agreed USD or IRR price of one USDT or the final USDT amount. The calculator applies the referral discount before conversion. Recheck the amount when editing a quote.
+
+Only accept the quoted token on BNB Smart Chain. Review the actual transfer in your receiving wallet, including the contract, amount, destination and confirmations. A hash or image alone is insufficient. Reject incorrect evidence or confirm the deposit in Orders. Never ask for a seed phrase.
+
+Lost-code requests go to the private contact inbox. Verify ownership through the email already on the order, open the correct project and select Replace lost code. The old code stops working immediately. Send the replacement only to the original address and dismiss the one-time display.
+
+See [Android alerts](android/portfolio-alerts/README.md) for private push setup.

@@ -102,6 +102,10 @@ export const defaultPortfolioConfig: PortfolioConfig = {
     { id:"dastresi", name:"Dastresi / Next.js", imageUrl:media("projects/dastresi-desktop.webp"), desktopImageUrl:media("projects/dastresi-desktop.webp"), mobileImageUrl:media("projects/dastresi-mobile.webp"), repoUrl:"https://github.com/Yasamin-E84/Dastresi-NextJS", liveUrl:"https://yasamin-e84.github.io/Dastresi-NextJS/", assetUrl:"", summary:b("A full storefront rebuilt from structured data.","بازسازی یک فروشگاه کامل با داده‌های ساختاریافته."), description:b("A responsive RTL commerce interface whose reusable Next.js sections read the hero, navigation, deals, products, brands and editorial content from a local JSON data source at build time.","رابط فروشگاهی راست‌به‌چپ و واکنش‌گرا با بخش‌های قابل‌استفاده مجدد در Next.js که بنرها، ناوبری، پیشنهادها، محصولات، برندها و محتوای مجله را هنگام ساخت از داده‌های JSON می‌خواند."), status:b("Educational interface study · live demo","تمرین آموزشی رابط کاربری · دموی آنلاین"), role:b("Frontend architecture and responsive UI","معماری فرانت‌اند و رابط واکنش‌گرا"), result:b("Data-driven static storefront for GitHub Pages","فروشگاه استاتیک داده‌محور برای GitHub Pages"), tags:["Next.js","React","Tailwind CSS","JSON","RTL"], featured:false, visible:true },
   ],
   artworks: [
+    ["ys-orbit","YS · Orbit","YS · مدار","3D · identity study","اتود هویت بصری سه‌بعدی","3D"],
+    ["ys-medallion","YS · Medallion","YS · مدال","3D · identity study","اتود هویت بصری سه‌بعدی","3D"],
+    ["ys-orrery","YS · Orrery","YS · منظومه","3D · identity study","اتود هویت بصری سه‌بعدی","3D"],
+    ["brew-studio","Brew Hub · Studio","Brew Hub · استودیو","3D · identity study","اتود هویت بصری سه‌بعدی","3D"],
     ["illustrator-final","A world of my own","جهانی از آنِ من","Illustrator · final course project","ایلاستریتور · پروژه نهایی دوره","Illustrator"],
     ["vector-fox","In good company","همراهی کوچک","Illustrator · vector study","ایلاستریتور · تمرین وکتور","Illustrator"],
     ["vector-dragon","A little imagination","کمی خیال","Illustrator · character study","ایلاستریتور · تمرین شخصیت","Illustrator"],
@@ -116,6 +120,10 @@ export const defaultPortfolioConfig: PortfolioConfig = {
     ["vector-panda","Panda character","شخصیت پاندا","Illustrator · vector character","ایلاستریتور · شخصیت وکتور","Illustrator"],
   ].map(([id,en,fa,nEn,nFa,category]) => ({ id, imageUrl:media(`${plainArtworkFiles.get(id) ?? id}.webp`), title:b(en,fa), note:b(nEn,nFa), category, visible:true })),
   motion: [
+    ["ys-orrery","YS · Orrery","YS · منظومه","3D logo animation","انیمیشن سه‌بعدی نشان",false],
+    ["ys-transit","YS · Transit","YS · گذر","3D logo animation","انیمیشن سه‌بعدی نشان",false],
+    ["brew-1","Brew Hub · Olive Relief","Brew Hub · Olive Relief","Brand motion concept","اتود موشن برند",false],
+    ["brew-2","Brew Hub · Brass Orbit","Brew Hub · Brass Orbit","Brand motion concept","اتود موشن برند",false],
     ["social-network","Social Network","Social Network","After Effects · 8 sec · motion study","افتر افکتس · ۸ ثانیه · تمرین موشن",false],
     ["digikala","Digikala","Digikala","After Effects · promotional motion","افتر افکتس · موشن تبلیغاتی",false],
     ["bank-mellat","Bank Mellat","بانک ملت","After Effects · logo motion","افتر افکتس · لوگوموشن",true],
@@ -125,6 +133,14 @@ export const defaultPortfolioConfig: PortfolioConfig = {
     ["snapp-food","Snapp Food","Snapp Food","After Effects · brand study","افتر افکتس · تمرین برند",false],
     ["watch","Watch","Watch","After Effects · product animation","افتر افکتس · انیمیشن محصول",false],
     ["milky-way","Milky Way","Milky Way","After Effects · visual experiment","افتر افکتس · تجربه بصری",false],
+    ["brew-3","Brew Hub · House Seal","Brew Hub · House Seal","Brand motion concept","اتود موشن برند",false],
+    ["brew-4","Brew Hub · First Pour","Brew Hub · First Pour","Brand motion concept","اتود موشن برند",false],
+    ["brew-5","Brew Hub · Bean Bloom","Brew Hub · Bean Bloom","Brand motion concept","اتود موشن برند",false],
+    ["brew-reel-1","Brew Hub · Coffee Garden","Brew Hub · Coffee Garden","Vertical motion concept","طرح موشن عمودی",true],
+    ["brew-reel-2","Brew Hub · Roast Eclipse","Brew Hub · Roast Eclipse","Vertical motion concept","طرح موشن عمودی",true],
+    ["brew-reel-3","Brew Hub · Crema","Brew Hub · Crema","Vertical motion concept","طرح موشن عمودی",true],
+    ["brew-reel-4","Brew Hub · First Pour","Brew Hub · First Pour","Vertical motion concept","طرح موشن عمودی",true],
+    ["brew-reel-5","Brew Hub · Bean Bloom","Brew Hub · Bean Bloom","Vertical motion concept","طرح موشن عمودی",true],
   ].map(([id,en,fa,nEn,nFa,portrait]) => ({ id:id as string, videoUrl:media(`video/${id}.mp4`), posterUrl:media(`video/${id}.webp`), title:b(en as string,fa as string), note:b(nEn as string,nFa as string), portrait:portrait as boolean, visible:true })),
   settings: {
     openToWork:true,
@@ -142,14 +158,20 @@ export function resolvePortfolioUrl(value: string, basePath = "") {
   return `${basePath}${normalized}`;
 }
 
-export const artworkCollectionVersion = "2";
+export const artworkCollectionVersion = "3";
 
 export function addMissingArtworkEditions(content: PortfolioConfig): PortfolioConfig {
   const newIds = new Set([
     "illustrator-banner-mockup", "illustrator-flyer-mockup", "scalp-yasamin-logo",
-    "vector-panda",
+    "vector-panda","ys-orbit","ys-medallion","ys-orrery","brew-studio",
   ]);
   const existing = new Set(content.artworks.map(({ id }) => id));
   const additions = defaultPortfolioConfig.artworks.filter(({ id }) => newIds.has(id) && !existing.has(id));
-  return { ...content, artworks: [...content.artworks, ...additions] };
+  return { ...content, artworks: [...additions,...content.artworks] };
+}
+
+export function addStudioClips(content:PortfolioConfig){
+  const existing=new Set(content.motion.map(item=>item.id));
+  const clips=defaultPortfolioConfig.motion.filter(({id})=>/^(ys-|brew-)/.test(id)&&!existing.has(id));
+  return {...content,motion:[...clips,...content.motion]};
 }

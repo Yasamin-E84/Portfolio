@@ -227,6 +227,9 @@ export type OrderView = {
   stage: (typeof stages)[number];
   payment: "none" | "due" | "checking" | "paid" | "retry";
   destination: string;
+  usdtCents?: number;
+  txHash?: string;
+  wallet?: string;
   amount: number;
   discount: number;
   note: string;

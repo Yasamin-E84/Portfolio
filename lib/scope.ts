@@ -29,6 +29,7 @@ function item(
 export type ScopeItem = ReturnType<typeof item>;
 
 export const scopeItems = [
+  item("repair-form","student","Fix one contact form and verify delivery","رفع یک ایراد فرم و تست دریافت پیام",58,21_000_000,2),
   item(
     "responsive",
     "student",
@@ -41,8 +42,8 @@ export const scopeItems = [
   item(
     "widget",
     "student",
-    "One JavaScript interaction, such as a quiz or calculator",
-    "یک ابزار جاوااسکریپت مثل آزمون یا ماشین‌حساب",
+    "One interactive price or booking calculator",
+    "محاسبه‌گر قیمت یا رزرو",
     28,
     10_000_000,
     1,
@@ -242,6 +243,7 @@ export const scopeItems = [
 
 const presets: Record<string, Scope> = {
   custom: {},
+  repair: { "repair-form": 1 },
   pageDemo: { responsive: 1 },
   interactive: { widget: 1 },
   directory: { list: 1, json: 1 },
@@ -276,7 +278,7 @@ function isWeb(entry: ScopeItem) {
   return (
     entry.group === "web" ||
     entry.group === "app" ||
-    ["react-home", "responsive", "list", "widget"].includes(entry.id)
+    ["repair-form", "react-home", "responsive", "list", "widget"].includes(entry.id)
   );
 }
 

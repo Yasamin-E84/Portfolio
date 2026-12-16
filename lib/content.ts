@@ -133,11 +133,11 @@ export const copy = {
     visualEyebrow: "02 / THE SKETCHBOOK",
     visualTitle: "Away from the code editor.",
     visualIntro:
-      "From a single ink line to a printed flyer. Selected Illustrator projects.",
+      "Logo studies, 3D renders and print designs, from first lines to finished artwork.",
     motionEyebrow: "03 / IN MOTION",
     motionTitle: "A still image is just the beginning.",
     motionIntro:
-      "Selected After Effects studies, presented in a player drawn especially for this notebook.",
+      "Logo reveals, product animation and independent concepts for Brew Hub in landscape and vertical formats.",
     editingTitle: "Cut to the story.",
     editingIntro:
       "Social edits for CodeOceans and Dr. Soraghi. My role: video editing, pacing and captions.",
@@ -216,11 +216,11 @@ export const copy = {
     visualEyebrow: "۰۲ / دفتر طراحی",
     visualTitle: "بیرون از ویرایشگر کد.",
     visualIntro:
-      "از طراحی خطی تا فلایر چاپی، منتخبی از پروژه‌های ایلاستریتور.",
+      "مجموعه‌ای از طراحی نشان، رندر سه‌بعدی و آثار چاپی.",
     motionEyebrow: "۰۳ / در حرکت",
     motionTitle: "یک تصویر ثابت، فقط آغاز ماجراست.",
     motionIntro:
-      "منتخب تمرین‌های افتر افکتس؛ با پخش‌کننده‌ای که مخصوص همین دفتر طراحی شده است.",
+      "لوگوموشن، انیمیشن محصول و طرح‌های مستقل برای Brew Hub در قالب افقی و عمودی.",
     editingTitle: "روایت، در چند برش.",
     editingIntro:
       "تدوین محتوای اجتماعی برای CodeOceans و دکتر سراقی؛ نقش من: تدوین ویدئو، تنظیم ریتم و زیرنویس.",

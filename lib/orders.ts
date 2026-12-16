@@ -63,13 +63,14 @@ export const updateSchema = z
     version: z.number().int().positive(),
     stage: z.enum(stages),
     amount: z.number().int().min(0).max(1e12),
+    usdtCents: z.number().int().min(0).max(100000000).optional(),
     destination: z.string().trim().max(400),
     note: z.string().trim().max(1200),
     decision: z.enum(["keep", "approve", "reject"]),
   })
   .strict();
 export const orderFields =
-  "id,locale,service,extra,scope,stage,payment,destination,amount,discount,note,created,updated,CASE WHEN payment='paid' AND stage='delivered' THEN referral ELSE '' END as referral, version";
+  "id,usdtCents,txHash,locale,service,extra,scope,stage,payment,destination,amount,discount,note,created,updated,CASE WHEN payment='paid' AND stage='delivered' THEN referral ELSE '' END as referral, version";
 export const createSql = `INSERT INTO project_orders(id,access_hash,name,email,locale,service,extra,brief,referral,invited,discount,created,updated,scope)
  SELECT ?,?,?,?,?,?,?,?,?,?,CASE WHEN ?='' THEN 0 ELSE 5 END,?,?,?
  WHERE ?='' OR (EXISTS (SELECT 1 FROM project_orders WHERE referral=? AND email<>? AND stage='delivered' AND payment='paid')
@@ -137,7 +138,14 @@ export function transition(
 ) {
   const { decision, stage, amount, destination } = input;
   const locked = old.payment === "paid" || old.payment === "checking";
-  if (locked && (amount !== old.amount || destination !== old.destination))
+  const usdt = input.usdtCents ?? old.usdtCents ?? 0;
+  if (usdt && (!amount || stage === "request")) return null;
+  if (
+    locked &&
+    (usdt !== (old.usdtCents ?? 0) ||
+      amount !== old.amount ||
+      destination !== old.destination)
+  )
     return null;
   if (
     destination &&
@@ -152,13 +160,19 @@ export function transition(
     (stage === "quote" && !amount)
   )
     return null;
-  let payment = locked ? old.payment : destination ? "due" : "none";
+  let payment = locked ? old.payment : destination || usdt ? "due" : "none";
   if (decision === "approve") {
     if (
-      old.locale === "fa" ? old.payment !== "checking" : old.payment !== "due"
+      old.payment !== "checking" &&
+      !(old.locale === "en" && old.destination && old.payment === "due")
     )
       return null;
-    if (destination !== old.destination || amount !== old.amount) return null;
+    if (
+      usdt !== (old.usdtCents ?? 0) ||
+      destination !== old.destination ||
+      amount !== old.amount
+    )
+      return null;
     payment = "paid";
   }
   if (decision === "reject") {

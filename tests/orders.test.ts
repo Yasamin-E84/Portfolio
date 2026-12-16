@@ -201,3 +201,31 @@ test("a custom order requires a valid selection or a written request", () => {
     false,
   );
 });
+
+test("USDT quotes require manual proof and the review locks the amount", () => {
+  for (const locale of ["en", "fa"] as const) {
+    const old = {
+      locale,
+      amount: 200,
+      usdtCents: 18500,
+      destination: "",
+      payment: "due",
+    } as AdminOrder;
+    const quote = {
+      id: "",
+      version: 1,
+      stage: "quote",
+      note: "",
+      destination: "",
+      amount: 200,
+      usdtCents: 18500,
+      decision: "approve",
+    } as const;
+    assert.equal(transition(old, quote), null);
+    assert.equal(transition(old, { ...quote, decision: "keep" }), "due");
+    const review = { ...old, payment: "checking" } as const;
+    assert.equal(transition(review, quote), "paid");
+    assert.equal(transition(review, { ...quote, usdtCents: 18501 }), null);
+    assert.equal(transition(review, { ...quote, decision: "reject" }), "retry");
+  }
+});

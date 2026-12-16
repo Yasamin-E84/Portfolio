@@ -4365,3 +4365,9 @@ body:before {
 .brief-hint{border-top:1px dashed var(--line);margin-top:2rem;padding-top:1.5rem}
 .brief-hint h3{margin:0 0 .6rem}
 @media(max-width:550px){.start-paths .quick-list button{display:grid;gap:.25rem}}
+
+.recover-key,.transfer-box{margin-block:1.6rem;padding:1.2rem;border-block:1px dashed currentColor;overflow-wrap:anywhere}
+.recover-key summary{cursor:pointer;font-weight:600}
+.recover-key form,.transfer-box{display:grid;gap:1rem;min-width:0}
+.transfer-box code{white-space:normal;font-size:clamp(.78rem,2.6vw,1rem);line-height:1.7}
+.desk-single .text-link{margin-inline-end:1rem}

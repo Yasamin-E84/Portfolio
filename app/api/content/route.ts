@@ -1,5 +1,5 @@
 import { getBoundDatabase } from "@/lib/db";
-import { addMissingArtworkEditions, artworkCollectionVersion, defaultPortfolioConfig, isPortfolioConfig, withPlainArtwork } from "@/lib/portfolio-config";
+import { addStudioClips, addMissingArtworkEditions, artworkCollectionVersion, defaultPortfolioConfig, isPortfolioConfig, withPlainArtwork } from "@/lib/portfolio-config";
 
 function cors(request: Request): Record<string, string> {
   const origin = request.headers.get("origin") || "";
@@ -22,6 +22,7 @@ export async function GET(request: Request) {
     const projectParts=new Map<string,Record<string,unknown>>();
     for(const row of fields){const [,section,key]=row.id.split(":");if(key==="_managed")continue;try{const parsed=JSON.parse(row.data);if(section==="profile"||section==="about"||section==="settings")(value[section] as unknown as Record<string,unknown>)[key]=parsed;else if(section==="projects"&&key.includes("__")){const group=key.split("__")[0];projectParts.set(group,{...(projectParts.get(group)||{}),...parsed});}else if(section==="projects"||section==="artworks"||section==="motion")value[section].push(parsed);}catch{}}
     value.projects.push(...Array.from(projectParts.entries()).sort(([a],[b])=>a.localeCompare(b)).map(([,item])=>item as (typeof value.projects)[number]));
+    if(fields.find(row=>row.id==="field:motion:_managed")?.data !== JSON.stringify("studio-1")) value=addStudioClips(value);
     const marker = fields.find((row) => row.id === "field:artworks:_managed");
     if (marker?.data !== JSON.stringify(artworkCollectionVersion)) {
       value = addMissingArtworkEditions(value);

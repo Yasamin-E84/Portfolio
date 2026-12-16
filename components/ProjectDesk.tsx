@@ -80,32 +80,32 @@ export function ProjectDesk({
   const choices = scopeOptions(items);
   const examples = [
     [
-      "check",
-      "Test an existing project",
-      "تست پروژه موجود",
-      "One user journey, tested on phone and desktop with steps to reproduce each bug.",
-      "بررسی یک مسیر کاربر روی گوشی و دسکتاپ، با گزارش مراحل بازتولید خطاها.",
+      "repair",
+      "Fix a broken enquiry form",
+      "رفع مشکل فرم تماس",
+      "Trace one failed submission, fix the form and verify delivery on mobile and desktop.",
+      "بررسی علت نرسیدن پیام، رفع یک ایراد فرم و تست ارسال در گوشی و دسکتاپ.",
     ],
     [
       "interactive",
-      "Quiz or calculator",
-      "آزمون یا ماشین‌حساب",
-      "One interactive widget with input checks and a result.",
-      "یک ابزار تعاملی با اعتبارسنجی ورودی و نمایش نتیجه.",
+      "Let visitors estimate a price",
+      "محاسبه هزینه برای مشتری",
+      "Turn your rate sheet into an interactive calculator for one service.",
+      "تبدیل تعرفه یک خدمت به محاسبه‌گر تعاملی برای سایت شما.",
     ],
     [
       "pageDemo",
-      "Club or event page",
-      "صفحه انجمن یا رویداد",
-      "One responsive HTML and CSS page with a mobile menu.",
-      "یک صفحه واکنش‌گرا با HTML و CSS و منوی موبایل.",
+      "Launch a campaign page",
+      "صفحه معرفی کمپین",
+      "One mobile-friendly page with your offer, social proof and a booking link.",
+      "یک صفحه واکنش‌گرا شامل پیشنهاد، تجربه مشتری و لینک رزرو.",
     ],
     [
       "directory",
-      "Searchable directory",
-      "فهرست قابل جست‌وجو",
-      "Filter a React list of books, contacts or products loaded from db.json.",
-      "فهرست کتاب، مخاطب یا محصول در React با فیلتر و داده‌های db.json.",
+      "Make your catalogue searchable",
+      "جست‌وجو در کاتالوگ",
+      "Search and filter an existing product list on mobile and desktop.",
+      "جست‌وجو و فیلتر محصولات فعلی در موبایل و دسکتاپ.",
     ],
     [
       "student",
@@ -162,9 +162,14 @@ export function ProjectDesk({
         !client &&
         id &&
         (services.some((s) => s.id === id) ||
-          ["student", "check", "interactive", "pageDemo", "directory"].includes(
-            id,
-          ) ||
+          [
+            "repair",
+            "student",
+            "check",
+            "interactive",
+            "pageDemo",
+            "directory",
+          ].includes(id) ||
           id === "custom")
       ) {
         const preset = presetScope(id);
@@ -217,7 +222,10 @@ export function ProjectDesk({
     }
     window.scrollTo({ top: 0, behavior: "instant" });
   }
-  async function send(action: "create" | "track" | "receipt", data?: FormData) {
+  async function send(
+    action: "create" | "track" | "receipt" | "transaction",
+    data?: FormData,
+  ) {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -238,12 +246,14 @@ export function ProjectDesk({
               scope: { items, custom, budget: data?.get("budget") || "" },
               extra,
             }
-          : action === "receipt"
-            ? {
-                image: await receipt(data?.get("receipt") as File),
-                version: item?.version,
-              }
-            : {};
+          : action === "transaction"
+            ? { tx: data?.get("tx"), version: item?.version }
+            : action === "receipt"
+              ? {
+                  image: await receipt(data?.get("receipt") as File),
+                  version: item?.version,
+                }
+              : {};
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -263,7 +273,7 @@ export function ProjectDesk({
                 )
               : response.status === 409
                 ? t(
-                    "The quote changed. Refresh the status first.",
+                    "Refresh the quote and check that this transaction hasn’t already been submitted.",
                     "وضعیت سفارش را دوباره بگیرید.",
                   )
                 : response.status === 404 || response.status === 400
@@ -409,7 +419,6 @@ export function ProjectDesk({
                   · {item.id.slice(0, 8)}
                 </p>
                 <h2>{stageLabels[locale][stages.indexOf(item.stage)]}</h2>
-
                 {item.stage !== "closed" && (
                   <progress
                     max={5}
@@ -424,6 +433,24 @@ export function ProjectDesk({
                   )}
                 </p>
                 <code dir="ltr">{key}</code>
+                <a
+                  className="text-link"
+                  download={"project-" + item.id.slice(0, 8) + ".txt"}
+                  href={
+                    "data:text/plain;charset=utf-8," +
+                    encodeURIComponent(
+                      "Private project code • " +
+                        item.id.slice(0, 8) +
+                        "\n" +
+                        key +
+                        "\n" +
+                        location.origin +
+                        location.pathname.replace(/pricing\/?$/, "client/"),
+                    )
+                  }
+                >
+                  {t("Save private code as a file", "ذخیره فایل کد خصوصی")} ↓
+                </a>{" "}
                 <button
                   className="text-link"
                   onClick={async () => {
@@ -474,12 +501,12 @@ export function ProjectDesk({
                         "فقط بعد از توافق کتبی پرداخت کنید.",
                       ),
                       checking: t(
-                        "Receipt awaiting my review.",
+                        "Payment proof awaiting my review.",
                         "رسید در انتظار بررسی من است.",
                       ),
                       retry: t(
-                        "Please check the transfer and upload a corrected receipt.",
-                        "انتقال وجه را بررسی و رسید درست را ارسال کنید.",
+                        "Check with me before sending new payment proof.",
+                        "قبل از ارسال دوباره رسید با من هماهنگ کنید.",
                       ),
                       paid: t("Payment confirmed.", "پرداخت تأیید شد."),
                     }[item.payment]
@@ -539,6 +566,77 @@ export function ProjectDesk({
                       </button>
                     </form>
                   ))}
+                {item.wallet && !!item.usdtCents && (
+                  <form
+                    className="transfer-box"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void send("transaction", new FormData(e.currentTarget));
+                    }}
+                  >
+                    <h3>
+                      {t("Pay with USDT", "پرداخت با تتر")} ·{" "}
+                      <bdi>{(item.usdtCents / 100).toFixed(2)} USDT</bdi>
+                    </h3>
+                    <p>
+                      {t(
+                        "Only BNB Smart Chain (BEP20). Confirm the amount with me before sending. Use one payment method only. I verify the transfer manually.",
+                        "فقط شبکه BNB Smart Chain (BEP20). قبل از انتقال مبلغ را با من تأیید کنید. فقط از یک روش پرداخت استفاده کنید. تأیید تراکنش دستی است.",
+                      )}
+                    </p>
+                    <a
+                      href="https://bscscan.com/token/0x55d398326f99059ff775485246999027b3197955"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {t("Check the token on BscScan", "بررسی توکن در BscScan")}{" "}
+                      ↗
+                    </a>
+                    <code
+                      dir="ltr"
+                      style={{ overflowWrap: "anywhere", userSelect: "all" }}
+                    >
+                      {item.wallet}
+                    </code>
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={async (e) => {
+                        const el = e.currentTarget;
+                        try {
+                          await navigator.clipboard.writeText(item.wallet!);
+                          el.textContent = t("Copied", "کپی شد");
+                        } catch {
+                          setError(
+                            t(
+                              "Select the address to copy it.",
+                              "آدرس را انتخاب و کپی کنید.",
+                            ),
+                          );
+                        }
+                      }}
+                    >
+                      {t("Copy receiving address", "کپی آدرس دریافت")}
+                    </button>
+                    <label>
+                      {t(
+                        "Transaction hash after payment",
+                        "هش تراکنش پس از پرداخت",
+                      )}
+                      <input
+                        name="tx"
+                        dir="ltr"
+                        pattern="0x[0-9a-fA-F]{64}"
+                        maxLength={66}
+                        required
+                        placeholder="0x…"
+                      />
+                    </label>
+                    <button className="button button-dark" disabled={busy}>
+                      {t("Submit for review", "ارسال برای بررسی")}
+                    </button>
+                  </form>
+                )}
                 {item.referral && (
                   <p>
                     {t(
@@ -581,6 +679,7 @@ export function ProjectDesk({
                 </button>
               </form>
             )}
+            {!item && <Recovery locale={locale} />}
             {status}
           </section>
         ) : (
@@ -699,7 +798,7 @@ export function ProjectDesk({
                     </div>
                   </article>
                   <article className="quick-list">
-                    <h2>{t("Just one thing?", "فقط یک بخش لازم دارید؟")}</h2>
+                    <h2>{t("What needs work?", "کدام بخش را بهتر کنیم؟")}</h2>
                     <p>
                       {t(
                         "Pick a starting point and change any part. Prices start at the amounts shown.",
@@ -911,6 +1010,12 @@ export function ProjectDesk({
                           {t("Privacy", "حریم خصوصی")}
                         </Link>
                       </p>
+                      <p>
+                        {t(
+                          "Save the private code on the next screen. You’ll need it to read my reply and reopen the project.",
+                          "کد خصوصی صفحه بعد را ذخیره کنید. برای خواندن پاسخ من و ورود دوباره به پروژه به آن نیاز دارید.",
+                        )}
+                      </p>
                       <button className="button button-dark" disabled={busy}>
                         {t("Request my quote", "ثبت درخواست")} ↗
                       </button>
@@ -980,8 +1085,8 @@ export function ProjectDesk({
                   )}
                   <small>
                     {t(
-                      "Final scope and price agreed in writing. No payment today.",
-                      "توافق نهایی کتبی است. اکنون پرداخت لازم نیست.",
+                      "We’ll agree on the scope and price first. Pay later via Yekpay or USDT on BNB Smart Chain.",
+                      "پس از توافق کتبی، کارت‌به‌کارت با ارسال رسید یا تتر روی شبکه BNB Smart Chain.",
                     )}
                   </small>
                   <button
@@ -1001,5 +1106,77 @@ export function ProjectDesk({
       </div>
       {(tracking || !step) && help}
     </div>
+  );
+}
+
+function Recovery({ locale }: { locale: Locale }) {
+  const t = (en: string, fa: string) => pick(locale, en, fa);
+  const [state, setState] = useState("idle");
+  return (
+    <details className="recover-key">
+      <summary>
+        {t("Lost your private code?", "کد خصوصی را گم کرده‌اید؟")}
+      </summary>
+      <p>
+        {t(
+          "Tell me which project you need. After verification I’ll send a new code only to the original order email. Never send a password.",
+          "مشخصات پروژه را بفرستید. پس از بررسی، کد جدید فقط به ایمیل ثبت سفارش ارسال می‌شود. رمز عبور نفرستید.",
+        )}
+      </p>
+      {state === "sent" ? (
+        <p role="status">
+          {t("Request sent for review.", "درخواست برای بررسی ارسال شد.")}
+        </p>
+      ) : (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const form = new FormData(e.currentTarget);
+            setState("sending");
+            try {
+              const r = await fetch(endpoint.replace(/orders$/, "contact"), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  locale,
+                  name: form.get("name"),
+                  email: form.get("email"),
+                  message:
+                    "[Project access recovery] " + form.get("description"),
+                  website: "",
+                }),
+              });
+              setState(r.ok ? "sent" : "error");
+            } catch {
+              setState("error");
+            }
+          }}
+        >
+          <label>
+            {t("Name", "نام")}
+            <input name="name" required minLength={2} maxLength={90} />
+          </label>
+          <label>
+            {t("Order email", "ایمیل سفارش")}
+            <input type="email" name="email" required maxLength={254} />
+          </label>
+          <label>
+            {t("Project and approximate date", "موضوع و تاریخ تقریبی سفارش")}
+            <input name="description" required minLength={5} maxLength={250} />
+          </label>
+          <button className="button button-dark" disabled={state === "sending"}>
+            {t("Request a new code", "درخواست کد جدید")}
+          </button>
+          {state === "error" && (
+            <p role="alert">
+              {t(
+                "Please retry later or email me.",
+                "بعداً تلاش کنید یا ایمیل بزنید.",
+              )}
+            </p>
+          )}
+        </form>
+      )}
+    </details>
   );
 }
