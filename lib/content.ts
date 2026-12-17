@@ -9,7 +9,7 @@ export const isLocale = (value: string): value is Locale =>
   value === "en" || value === "fa";
 export const pick = (locale: Locale, en: string, fa: string) =>
   locale === "fa" ? fa : en;
-export const planets = [
+export const workSubjects = [
   {
     id: "frontend",
     en: "Frontend",
@@ -148,6 +148,33 @@ export const planets = [
     )[service.id],
   })),
 ] as const;
+const worlds = [
+  ["Mercury", "عطارد", "frontend", "#b3aaa0"],
+  ["Venus", "زهره", "backend", "#e5ac62"],
+  ["Earth", "زمین", "database", "#347eaf"],
+  ["Mars", "مریخ", "visual", "#c56540"],
+  ["Jupiter", "مشتری", "logo", "#dbb183"],
+  ["Saturn", "زحل", "motion", "#d9bf83"],
+  ["Uranus", "اورانوس", "editing", "#84cdcf"],
+  ["Neptune", "نپتون", "3d", "#456db4"],
+] as const;
+
+export const threeD = {
+  id: "3d",
+  en: "3D art",
+  fa: "آثار سه‌بعدی",
+  enText:
+    "Explore the YS and Brew Hub identities in still renders and short animated reveals.",
+  faText:
+    "نشان‌های YS و برو هاب را در رندرهای ثابت و انیمیشن‌های کوتاه ببینید.",
+  tag: ["Blender", "Rendering", "Animation"],
+} as const;
+export const planets = worlds.map(([world, worldFa, id, color]) => {
+  const subject =
+    id === "3d" ? threeD : workSubjects.find((item) => item.id === id);
+  if (!subject) throw new Error("Missing work subject " + id);
+  return { ...subject, world, worldFa, color };
+});
 export const copy = {
   en: {
     name: "Yasamin Soraghi",
@@ -160,7 +187,7 @@ export const copy = {
       "I’m Yasamin, a frontend-focused developer exploring the space between thoughtful interfaces and visual storytelling.",
     explore: "Explore my work",
     contact: "Let’s talk",
-    solarNote: "Ten worlds. One curious mind.",
+    solarNote: "Eight worlds. One curious mind.",
     solarHint: "Choose a planet to explore",
     pause: "Pause",
     resume: "Resume",
@@ -243,7 +270,7 @@ export const copy = {
       "من یاسمینم؛ توسعه‌دهنده‌ای با تمرکز بر فرانت‌اند که میان رابط‌های فکرشده و روایت بصری، مسیر خودش را پیدا می‌کند.",
     explore: "دیدن کارهای من",
     contact: "گفت‌وگو کنیم",
-    solarNote: "ده جهان؛ یک ذهن کنجکاو.",
+    solarNote: "هشت جهان؛ یک ذهن کنجکاو.",
     solarHint: "یک سیاره را برای آشنایی بیشتر انتخاب کنید",
     pause: "توقف",
     resume: "ادامه",

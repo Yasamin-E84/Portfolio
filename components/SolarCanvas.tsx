@@ -4,7 +4,6 @@ import * as THREE from "three";
 import { planets } from "@/lib/content";
 import { makeChart, sunLayout, type SolarFrame } from "./solar-layout";
 import {
-  pigments,
   pigmentTexture,
   pencilShading,
   inkContours,
@@ -40,11 +39,17 @@ export default function SolarCanvas({
     const target = host.current;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("webgl2", {
         alpha: true,
         antialias: true,
         powerPreference: "low-power",
       });
+      if (!context) {
+        onFailure();
+        return;
+      }
+      renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
     } catch {
       onFailure();
       return;
@@ -59,8 +64,8 @@ export default function SolarCanvas({
       camera = new THREE.OrthographicCamera(-500, 500, 250, -250, 0.1, 2000);
     camera.position.z = 900;
     // Region: physical spheres with baked pigment and hand-drawn construction lines.
-    scene.add(new THREE.AmbientLight("#fff6e4", 0.48));
-    const light = new THREE.DirectionalLight("#fff8ed", 1.65);
+    scene.add(new THREE.AmbientLight("#fff6e4", 0.38));
+    const light = new THREE.DirectionalLight("#fff8ed", 2.0);
     light.position.set(-500, 300, 380);
     scene.add(light);
     const geometry = new THREE.SphereGeometry(1, 40, 28);
@@ -77,30 +82,31 @@ export default function SolarCanvas({
     const gradientMap = pencilShading();
     const surfaces: THREE.Mesh<THREE.SphereGeometry, THREE.MeshToonMaterial>[] =
       [];
-    const meshes = planets.map((_, i) => {
+    const meshes = planets.map((planet, i) => {
       const body = new THREE.Group();
       const surface = new THREE.Mesh(
         geometry,
         new THREE.MeshToonMaterial({
-          map: pigmentTexture(pigments[i], i + 1),
+          map: pigmentTexture(planet.color, i + 1, planet.world),
           gradientMap,
         }),
       );
+      surface.rotation.order = "ZXY";
+      surface.rotation.z = [0.03, -0.09, 0.28, -0.24, -0.1, -0.34, 1.28, 0.27][
+        i
+      ];
       surfaces.push(surface);
       body.add(surface, inkContours(i + 1));
       scene.add(body);
       return body;
     });
     meshes[5].add(sketchedRings());
-    const halo = sketchedRings();
-    halo.rotation.set(1.23, 0, 0.43, "ZXY");
-    halo.scale.setScalar(0.86);
-    meshes[9].add(halo);
+    meshes[6].add(sketchedRings(true));
     const sun = new THREE.Group();
     const sunSurface = new THREE.Mesh(
       geometry,
       new THREE.MeshToonMaterial({
-        map: pigmentTexture("#bc944f", 31, true),
+        map: pigmentTexture("#bc944f", 31),
         gradientMap,
       }),
     );
@@ -187,8 +193,16 @@ export default function SolarCanvas({
             ? destinationScale
             : mesh.scale.x + (destinationScale - mesh.scale.x) * 0.15,
         );
-        if (!reduced)
-          surfaces[i].rotation.y = elapsed * (0.00012 + i * 0.00001);
+        if (!reduced) {
+          // Keep coastlines and the two storm systems in view during the tour.
+          const turn = elapsed * 0.000075;
+          surfaces[i].rotation.y =
+            i === 2
+              ? 0.72 * Math.sin(turn)
+              : i === 4 || i === 7
+                ? 0.38 * Math.sin(turn)
+                : turn * (1 + i * 0.06);
+        }
       });
       onFrame({ points, width: w, height: h });
       renderer.render(scene, camera);

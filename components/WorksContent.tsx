@@ -3,7 +3,7 @@
 import { studioServices } from "@/lib/studio";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { pick, planets, type Locale } from "@/lib/content";
+import { pick, workSubjects, threeD, type Locale } from "@/lib/content";
 import { DevelopmentWork, MotionWork, VisualWork } from "./WorkSections";
 import { EditingWork, PortfolioStudy } from "./WorkNotes";
 
@@ -23,7 +23,10 @@ export function WorksHeading({
     if (url.href !== window.location.href)
       window.history.pushState(null, "", url);
   }
-  const selected = planets.find((item) => item.id === category);
+  const selected =
+    category === "3d"
+      ? threeD
+      : workSubjects.find((item) => item.id === category);
   return (
     <header className="page-heading section-shell">
       <p className="eyebrow">
@@ -54,24 +57,26 @@ export function WorksHeading({
         >
           {pick(locale, "All", "همه")}
         </Link>
-        {planets.map((planet) => (
-          <Link
-            key={planet.id}
-            href={`/${locale}/works?category=${planet.id}`}
-            scroll={false}
-            prefetch={false}
-            onNavigate={(e) => filter(e, planet.id)}
-            aria-current={category === planet.id ? "page" : undefined}
-          >
-            {planet.id === "seo"
-              ? pick(
-                  locale,
-                  "Technical SEO · AEO · GEO",
-                  "بخش فنی SEO، AEO و GEO",
-                )
-              : pick(locale, planet.en, planet.fa)}
-          </Link>
-        ))}
+        {(category === "3d" ? [...workSubjects, threeD] : workSubjects).map(
+          (planet) => (
+            <Link
+              key={planet.id}
+              href={`/${locale}/works?category=${planet.id}`}
+              scroll={false}
+              prefetch={false}
+              onNavigate={(e) => filter(e, planet.id)}
+              aria-current={category === planet.id ? "page" : undefined}
+            >
+              {planet.id === "seo"
+                ? pick(
+                    locale,
+                    "Technical SEO · AEO · GEO",
+                    "بخش فنی SEO، AEO و GEO",
+                  )
+                : pick(locale, planet.en, planet.fa)}
+            </Link>
+          ),
+        )}
       </nav>
       <p className="filter-summary" role="status">
         {pick(locale, "Showing: ", "نمایش: ")}
@@ -85,13 +90,38 @@ export function WorksHeading({
 export function WorksContent({ locale }: { locale: Locale }) {
   const searchParams = useSearchParams();
   const category =
-    planets.find((item) => item.id === searchParams.get("category"))?.id ||
-    "all";
+    [...workSubjects, threeD].find(
+      (item) => item.id === searchParams.get("category"),
+    )?.id || "all";
   const show = (id: string) => category === "all" || category === id;
   const studio = studioServices.find((service) => service.id === category);
   return (
     <main id="main" className="works-page">
       <WorksHeading locale={locale} category={category} />
+      {category === "3d" && (
+        <>
+          <nav
+            className="section-shell studio-quote chart-choices"
+            aria-label={threeD[locale]}
+          >
+            {studioServices
+              .filter((s) => s.id.startsWith("3d-"))
+              .map((service) => (
+                <Link
+                  key={service.id}
+                  className="text-link"
+                  prefetch={false}
+                  href={`/${locale}/pricing?service=${service.id}`}
+                >
+                  {pick(locale, "Estimate for ", "برآورد هزینهٔ ")}
+                  {service[locale]} ↗
+                </Link>
+              ))}
+          </nav>
+          <VisualWork locale={locale} subject="3d-render" />
+          <MotionWork locale={locale} subject="3d-animation" />
+        </>
+      )}
       {studio && (
         <div className="section-shell studio-quote">
           <Link

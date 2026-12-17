@@ -1,13 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { makeChart, sunLayout } from "../components/solar-layout";
-import { planets } from "../lib/content";
+import { planets, workSubjects } from "../lib/content";
 import { studioServices } from "../lib/studio";
 
-test("ten distinct planet destinations include every studio service", () => {
+test("eight worlds in solar order retain all studio filters", () => {
   const ids = new Set(planets.map((p) => p.id));
-  assert.equal(ids.size, 10);
-  for (const { id } of studioServices) assert.ok(ids.has(id));
+  assert.equal(ids.size, 8);
+  assert.deepEqual(
+    planets.map((p) => p.world),
+    [
+      "Mercury",
+      "Venus",
+      "Earth",
+      "Mars",
+      "Jupiter",
+      "Saturn",
+      "Uranus",
+      "Neptune",
+    ],
+  );
+  assert.ok(ids.has("3d") && !ids.has("seo"));
+  for (const { id } of studioServices)
+    assert.ok(workSubjects.some((s) => s.id === id));
   for (const p of planets) assert.ok(p.en && p.fa && p.enText && p.faText);
 });
 
@@ -42,8 +57,8 @@ test("planet disks, rings and hit targets keep their clearance throughout each o
           radius *
             (planets[i].id === "motion"
               ? 2.12
-              : planets[i].id === "3d-animation"
-                ? 1.84
+              : planets[i].world === "Uranus"
+                ? 1.55
                 : 1.32),
         ),
       );

@@ -1,18 +1,6 @@
 import * as THREE from "three";
 
-// Muted pencil pigments on warm paper, independent of the brighter UI category chips.
-export const pigments = [
-  "#a3b4bd",
-  "#bea8c4",
-  "#abbc91",
-  "#d0b47d",
-  "#d0a29b",
-  "#b3abcb",
-  "#96bdb1",
-  "#dda46f",
-  "#78b7d5",
-  "#cf817d",
-];
+import { paintSurface } from "./planet-surfaces";
 
 function randomGenerator(seed: number) {
   let value = seed * 7919;
@@ -23,9 +11,10 @@ function randomGenerator(seed: number) {
 }
 
 /** Baked pigment, paper tooth, and crossed pencil marks; no work per animation frame. */
-export function pigmentTexture(color: string, seed: number, solar = false) {
+function pigmentCanvas(color: string, seed: number, world: string) {
+  const solar = world === "Sun";
   const canvas = document.createElement("canvas");
-  const scale = solar ? 1 : 0.5;
+  const scale = solar || world === "Earth" ? 1 : 0.75;
   canvas.width = 512 * scale;
   canvas.height = 256 * scale;
   const ctx = canvas.getContext("2d")!;
@@ -34,24 +23,7 @@ export function pigmentTexture(color: string, seed: number, solar = false) {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, 512, 256);
 
-  // Broad pigment bands make each world readable even at phone size.
-  if (!solar) {
-    for (let i = 0; i < 8; i++) {
-      const y = (i * 34 + seed * 11) % 256;
-      ctx.beginPath();
-      for (let x = 0; x <= 512; x += 4) {
-        ctx.lineTo(
-          x,
-          y +
-            9 * Math.sin((x * Math.PI) / 128 + seed) +
-            3 * Math.sin((x * Math.PI) / 32 + i),
-        );
-      }
-      ctx.strokeStyle = i % 2 ? "rgba(255,245,213,.19)" : "rgba(55,33,39,.13)";
-      ctx.lineWidth = 3 + ((seed * i * 7) % 18);
-      ctx.stroke();
-    }
-  }
+  if (!solar) paintSurface(ctx, world, random);
   // Uneven, translucent patches imitate a lightly worked colored-pencil surface.
   for (let i = 0; i < 180; i++) {
     const x = random() * 512,
@@ -116,7 +88,43 @@ export function pigmentTexture(color: string, seed: number, solar = false) {
       0.4 + random(),
     );
   }
-  const map = new THREE.CanvasTexture(canvas);
+  return canvas;
+}
+
+// Orthographic projection of the same painted hemisphere for devices without WebGL.
+export function drawStill(
+  canvas: HTMLCanvasElement,
+  color: string,
+  seed: number,
+  world: string,
+) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const texture = pigmentCanvas(color, seed, world);
+  const { width: w, height: h } = texture;
+  const source = texture.getContext("2d")!.getImageData(0, 0, w, h).data;
+  const size = canvas.width,
+    out = ctx.createImageData(size, size);
+  for (let j = 0; j < size; j++)
+    for (let i = 0; i < size; i++) {
+      const x = (2 * i + 1) / size - 1,
+        y = (2 * j + 1) / size - 1;
+      const r2 = x * x + y * y;
+      if (r2 >= 1) continue;
+      const z = Math.sqrt(1 - r2);
+      const u = Math.floor(w * (0.25 + Math.atan2(x, z) / (2 * Math.PI)));
+      const v = Math.floor(h * (0.5 + Math.asin(y) / Math.PI));
+      const a = 4 * (v * w + u),
+        b = 4 * (j * size + i);
+      const shade = 0.65 + 0.4 * Math.max(0, 0.76 * z - 0.54 * x - 0.35 * y);
+      for (let k = 0; k < 3; k++) out.data[b + k] = source[a + k] * shade;
+      out.data[b + 3] = 255;
+    }
+  ctx.putImageData(out, 0, 0);
+}
+
+export function pigmentTexture(color: string, seed: number, world = "Sun") {
+  const map = new THREE.CanvasTexture(pigmentCanvas(color, seed, world));
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = THREE.RepeatWrapping;
   return map;
@@ -213,18 +221,23 @@ export function inkContours(seed: number, solar = false) {
   return group;
 }
 
-export function sketchedRings() {
+export function sketchedRings(ice = false) {
   const group = new THREE.Group();
   const material = new THREE.LineBasicMaterial({
-    color: "#d1c0a0",
+    color: ice ? "#a5d3e3" : "#e5cda4",
     transparent: true,
-    opacity: 0.62,
+    opacity: ice ? 0.44 : 0.73,
     depthWrite: false,
   });
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < (ice ? 2 : 4); i++) {
     group.add(
       new THREE.Line(imperfectCircle(1.37 + i * 0.18, 12 + i), material),
     );
+  }
+  if (ice) {
+    group.rotation.set(1.38, 0, 1.28, "ZXY");
+    group.scale.setScalar(0.88);
+    return group;
   }
   const marks: THREE.Vector3[] = [];
   for (let i = 0; i < 95; i++) {

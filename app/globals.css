@@ -4402,6 +4402,10 @@ body:before {
   font:10px/1.1 "Courier New",monospace; color:#cbc8c1;letter-spacing:.14em;
   margin-bottom:3px;
 }
+.chart-choices {display:flex;flex-wrap:wrap;gap:1rem 2rem}
+.hero .planet-number {display:block;white-space:nowrap}
+.hero .planet-number span {text-transform:uppercase;letter-spacing:.08em}
+[data-locale="fa"] .hero .planet-number span {font-family:Vazirmatn,sans-serif;letter-spacing:0}
 .hero .selected .planet-number {color:#f5d39d}
 .hero .selected .planet-number:before,.hero .selected .planet-number:after {
   content:"";display:inline-block;vertical-align:middle;width:11px;
@@ -4409,6 +4413,16 @@ body:before {
 }
 .hero .fallback-sphere {
   position:absolute; width:var(--diameter);height:var(--diameter);margin:0;
+}
+.hero .fallback-sphere canvas {width:100%;height:100%;border-radius:50%}
+.hero [data-world="Saturn"] .fallback-sphere:after,
+.hero [data-world="Uranus"] .fallback-sphere:after {
+  content:"";position:absolute;left:-44%;top:16%;width:188%;height:68%;
+  border:3px double #e6d2ab;border-radius:50%;transform:rotate(18deg);
+  clip-path:polygon(0 0,22% 0,22% 50%,78% 50%,78% 0,100% 0,100% 100%,0 100%);
+}
+.hero [data-world="Uranus"] .fallback-sphere:after {
+  width:142%;left:-21%;height:38%;top:31%;border:1px solid #abcdd3;transform:rotate(-73deg)
 }
 .hero .skill-orbits path {opacity:.145;stroke-width:.9}
 .hero .skill-orbits .active-orbit {opacity:.6;stroke-width:1.2;stroke-dasharray:4 5}
@@ -4473,7 +4487,8 @@ body:before {
 @media(max-width:569px){
   .hero .solar-stage {height:clamp(448px,111vw,570px)}
   .hero .planet-label {font-size:clamp(15px,4.3vw,18px);max-width:29vw;line-height:1.15;top:calc(100% + 8px)}
-  .hero .planet-number {display:none}
+  .hero .planet-number {display:block;font-size:9px;letter-spacing:.06em}
+  .hero .selected .planet-number:before,.hero .selected .planet-number:after {display:none}
   .hero .planet-button.selected:before {inset:-5px}
   .hero .planet-button.selected:after {inset:-2px}
   [data-locale="fa"] .hero .planet-label {font-size:clamp(11px,3.15vw,14px);line-height:1.52}

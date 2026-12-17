@@ -66,6 +66,14 @@ export function Solar({ locale }: { locale: Locale }) {
   useEffect(() => {
     const stage = stageRef.current;
     if (!fallback || !stage) return;
+    void import("./planet-ink").then(({ drawStill }) => {
+      stage
+        .querySelectorAll<HTMLCanvasElement>(".fallback-sphere canvas")
+        .forEach((el, index) => {
+          const { world, color } = planets[index];
+          drawStill(el, color, index + 1, world);
+        });
+    });
     const observer = new ResizeObserver(() => {
       const width = stage.clientWidth,
         height = stage.clientHeight;
@@ -169,6 +177,12 @@ export function Solar({ locale }: { locale: Locale }) {
                 buttonRefs.current[i] = node;
               }}
               data-planet={p.id}
+              data-world={p.world}
+              aria-label={
+                locale === "en"
+                  ? p.world + " · " + p.en
+                  : p.worldFa + " · " + p.fa
+              }
               disabled={!ready}
               className={`planet-button ${active === i ? "selected" : ""}`}
               style={
@@ -216,13 +230,18 @@ export function Solar({ locale }: { locale: Locale }) {
                 buttonRefs.current[next]?.focus();
               }}
             >
-              <span className="fallback-sphere" />
+              {fallback && (
+                <span className="fallback-sphere" aria-hidden="true">
+                  <canvas width={144} height={144} />
+                </span>
+              )}
               <span
                 className="planet-label"
                 dir={locale === "fa" ? "rtl" : "ltr"}
               >
-                <span className="planet-number" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
+                <span className="planet-number" aria-hidden="true" dir="ltr">
+                  {String(i + 1).padStart(2, "0")}{" "}
+                  <span>{locale === "en" ? p.world : p.worldFa}</span>
                 </span>
                 {locale === "en" ? p.en : p.fa}
               </span>
@@ -252,7 +271,7 @@ export function Solar({ locale }: { locale: Locale }) {
               {String(active + 1).padStart(2, "0")}{" "}
               <span>/ {planets.length}</span>
             </span>
-            <p>{locale === "en" ? planet.levelEn : planet.levelFa}</p>
+            <p>{locale === "en" ? planet.world : planet.worldFa}</p>
             <div className="chart-actions" dir="ltr">
               <button
                 aria-label={locale === "en" ? "Previous planet" : "سیاره قبلی"}
