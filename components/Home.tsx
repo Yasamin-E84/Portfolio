@@ -1,8 +1,9 @@
 "use client";
 
+import {preload} from "react-dom";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { copy, pick, type Locale } from "@/lib/content";
+import { copy, pick, publicPath, type Locale } from "@/lib/content";
 import { homeAnswers } from "@/lib/home-answers";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
@@ -11,6 +12,7 @@ import { NotebookStudy } from "./NotebookStudy";
 import { ContactSection } from "./ContactSection";
 import { usePortfolioContent } from "./PortfolioContent";
 export function Home({ locale }: { locale: Locale }) {
+  preload(publicPath("/media/deep-space.webp"), {as:"image",fetchPriority:"high"});
   const c = copy[locale];
   const managed = usePortfolioContent();
   const hero = useRef<HTMLElement>(null);

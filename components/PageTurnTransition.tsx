@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { basePath } from "@/lib/content";
+import { usePathname } from "next/navigation";
 
 export function PageTurnTransition() {
-  const router = useRouter();
   const pathname = usePathname();
   const [turning, setTurning] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,22 +42,19 @@ export function PageTurnTransition() {
         window.matchMedia("(prefers-reduced-motion: reduce)").matches
       )
         return;
-      event.preventDefault();
       setTurning(true);
-      const routePath = `${basePath && url.pathname.startsWith(basePath) ? url.pathname.slice(basePath.length) : url.pathname}${url.search}${url.hash}`;
-      timer.current = setTimeout(() => router.push(routePath), 290);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     if (!turning) return;
-    timer.current = setTimeout(() => setTurning(false), 420);
+    timer.current = setTimeout(() => setTurning(false), 340);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [pathname, turning]);
+  }, [turning]);
 
   return (
     <div

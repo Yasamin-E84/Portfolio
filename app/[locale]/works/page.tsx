@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale, pick } from "@/lib/content";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { WorksContent } from "@/components/WorksContent";
+import { WorksContent, WorksHeading } from "@/components/WorksContent";
 
 export async function generateMetadata({
   params,
@@ -16,8 +16,8 @@ export async function generateMetadata({
     title: pick(locale, "All works", "همه نمونه‌کارها"),
     description: pick(
       locale,
-      "See Yasamin Soraghi’s websites, APIs, databases and technical SEO, AEO and GEO work alongside illustration, animation and video editing.",
-      "پروژه‌های وب، بک‌اند، دیتابیس و بخش فنی SEO، AEO و GEO یاسمین سراقی را در کنار تصویرسازی، موشن و تدوین ببینید.",
+      "See Yasamin Soraghi’s websites, APIs, databases and technical SEO, AEO and GEO work alongside logo design, 3D rendering, animation and video editing.",
+      "پروژه‌های وب، بک‌اند، دیتابیس و بخش فنی SEO، AEO و GEO یاسمین سراقی را در کنار طراحی لوگو، رندر و انیمیشن سه‌بعدی، موشن و تدوین ببینید.",
     ),
     alternates: {
       canonical: `/${locale}/works`,
@@ -37,9 +37,8 @@ export default async function WorksPage({
       <Header locale={locale} />
       <Suspense fallback={
         <main id="main" className="works-page">
-          <header className="page-heading section-shell">
-            <h1>{pick(locale, "All works", "همه نمونه‌کارها")}</h1>
-          </header>
+          <WorksHeading locale={locale} category="all" />
+          <div className="work-loading" aria-hidden="true"/>
         </main>
       }>
         <WorksContent locale={locale} />

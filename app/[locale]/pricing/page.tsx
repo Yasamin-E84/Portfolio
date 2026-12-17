@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: Props) {
   );
   const description = pick(
     locale,
-    "Estimate the time and budget for your website, illustration, animation or video, then request a written quote from Yasamin.",
-    "هزینه و زمان ساخت سایت، تصویرسازی، موشن یا تدوین را برآورد کنید و از یاسمین پیشنهاد کتبی بگیرید.",
+    "Estimate the time and budget for your website, logo, illustration, 3D render, animation or video, then request a written quote from Yasamin.",
+    "هزینه و زمان ساخت سایت، لوگو، تصویرسازی، رندر و انیمیشن سه‌بعدی، موشن یا تدوین را برآورد کنید و از یاسمین پیشنهاد کتبی بگیرید.",
   );
   return {
     title,

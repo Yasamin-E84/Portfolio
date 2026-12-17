@@ -22,9 +22,11 @@ function randomGenerator(seed: number) {
 /** Baked pigment, paper tooth, and crossed pencil marks; no work per animation frame. */
 export function pigmentTexture(color: string, seed: number, solar = false) {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 256;
+  const scale = solar ? 1 : 0.5;
+  canvas.width = 512 * scale;
+  canvas.height = 256 * scale;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(scale, scale);
   const random = randomGenerator(seed);
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, 512, 256);
@@ -84,7 +86,7 @@ export function pigmentTexture(color: string, seed: number, solar = false) {
     ctx.stroke();
   }
 
-  for (let i = 0; i < 9000; i++) {
+  for (let i = 0; i < 9000 * scale; i++) {
     ctx.fillStyle = i % 3 ? "rgba(250,239,214,.19)" : "rgba(55,45,32,.12)";
     ctx.fillRect(
       random() * 512,

@@ -1,74 +1,108 @@
 "use client";
 
+import { studioServices } from "@/lib/studio";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { pick, planets, type Locale } from "@/lib/content";
 import { DevelopmentWork, MotionWork, VisualWork } from "./WorkSections";
 import { EditingWork, PortfolioStudy } from "./WorkNotes";
 
+const subjects = [...planets, ...studioServices];
+export function WorksHeading({
+  locale,
+  category,
+}: {
+  locale: Locale;
+  category: string;
+}) {
+  const selected = subjects.find((item) => item.id === category);
+  return (
+    <header className="page-heading section-shell">
+      <p className="eyebrow">
+        {pick(locale, "THE WORK NOTEBOOK", "دفتر نمونه‌کارها")}
+      </p>
+      <h1>{pick(locale, "All works", "همه نمونه‌کارها")}</h1>
+      <p>
+        {pick(
+          locale,
+          "Different tools, the same curiosity. Choose a subject to explore.",
+          "ابزارهای متفاوت، همان کنجکاوی؛ یک موضوع را انتخاب کنید.",
+        )}
+      </p>
+      <nav
+        className="work-filters"
+        aria-label={pick(
+          locale,
+          "Filter works by subject",
+          "فیلتر نمونه‌کارها بر اساس موضوع",
+        )}
+      >
+        <Link
+          href={`/${locale}/works`}
+          scroll={false}
+          aria-current={category === "all" ? "page" : undefined}
+        >
+          {pick(locale, "All", "همه")}
+        </Link>
+        {subjects.map((planet) => (
+          <Link
+            key={planet.id}
+            href={`/${locale}/works?category=${planet.id}`}
+            scroll={false}
+            prefetch={false}
+            aria-current={category === planet.id ? "page" : undefined}
+          >
+            {planet.id === "seo"
+              ? pick(
+                  locale,
+                  "Technical SEO · AEO · GEO",
+                  "بخش فنی SEO، AEO و GEO",
+                )
+              : pick(locale, planet.en, planet.fa)}
+          </Link>
+        ))}
+      </nav>
+      <p className="filter-summary" role="status">
+        {pick(locale, "Showing: ", "نمایش: ")}
+        {selected
+          ? pick(locale, selected.en, selected.fa)
+          : pick(locale, "all subjects", "همه موضوع‌ها")}
+      </p>
+    </header>
+  );
+}
 export function WorksContent({ locale }: { locale: Locale }) {
   const searchParams = useSearchParams();
-  const selected = planets.find(
-    (planet) => planet.id === searchParams.get("category"),
-  );
-  const category = selected?.id || "all";
+  const category =
+    subjects.find((item) => item.id === searchParams.get("category"))?.id ||
+    "all";
   const show = (id: string) => category === "all" || category === id;
-
+  const studio = studioServices.find((service) => service.id === category);
   return (
     <main id="main" className="works-page">
-      <header className="page-heading section-shell">
-        <p className="eyebrow">
-          {pick(locale, "THE WORK NOTEBOOK", "دفتر نمونه‌کارها")}
-        </p>
-        <h1>{pick(locale, "All works", "همه نمونه‌کارها")}</h1>
-        <p>
-          {pick(
-            locale,
-            "Different tools, the same curiosity. Choose a subject to explore.",
-            "ابزارهای متفاوت، همان کنجکاوی؛ یک موضوع را انتخاب کنید.",
-          )}
-        </p>
-        <nav
-          className="work-filters"
-          aria-label={pick(
-            locale,
-            "Filter works by subject",
-            "فیلتر نمونه‌کارها بر اساس موضوع",
-          )}
-        >
+      <WorksHeading locale={locale} category={category} />
+      {studio && (
+        <div className="section-shell studio-quote">
           <Link
-            href={`/${locale}/works`}
-            scroll={false}
-            aria-current={category === "all" ? "page" : undefined}
+            prefetch={false}
+            className="text-link"
+            href={"/" + locale + "/pricing?service=" + category}
           >
-            {pick(locale, "All", "همه")}
+            {pick(locale, "Get an estimate", "برآورد هزینه")} ↗
           </Link>
-          {planets.map((planet) => (
-            <Link
-              key={planet.id}
-              href={`/${locale}/works?category=${planet.id}`}
-              scroll={false}
-              prefetch={false}
-              aria-current={category === planet.id ? "page" : undefined}
-            >
-              {planet.id==="seo"?pick(locale,"Technical SEO · AEO · GEO","بخش فنی SEO، AEO و GEO"):pick(locale, planet.en, planet.fa)}
-            </Link>
-          ))}
-        </nav>
-        <p className="filter-summary" role="status">
-          {pick(locale, "Showing: ", "نمایش: ")}
-          {selected
-            ? pick(locale, selected.en, selected.fa)
-            : pick(locale, "all subjects", "همه موضوع‌ها")}
-        </p>
-      </header>
+        </div>
+      )}
       {show("frontend") && <DevelopmentWork locale={locale} />}
       {(category === "all" ||
         ["backend", "database", "seo"].includes(category)) && (
         <PortfolioStudy locale={locale} category={category} />
       )}
-      {show("visual") && <VisualWork locale={locale} />}
-      {show("motion") && <MotionWork locale={locale} />}
+      {(show("visual") || category === "logo" || category === "3d-render") && (
+        <VisualWork key={category} locale={locale} subject={category} />
+      )}
+      {(show("motion") || category === "3d-animation") && (
+        <MotionWork key={category} locale={locale} subject={category} />
+      )}
       {show("editing") && <EditingWork locale={locale} />}
       <aside className="more-work section-shell">
         <p className="hand-note">

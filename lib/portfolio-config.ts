@@ -30,7 +30,7 @@ export const portfolioConfigSchema = z.object({
   })).max(100),
   motion: z.array(z.object({
     id: z.string().min(1).max(80), videoUrl: url, posterUrl: url, title: bilingual,
-    note: bilingual, portrait: z.boolean(), visible: z.boolean(),
+    note: bilingual, category:z.enum(["3d-animation","motion"]).optional(), portrait: z.boolean(), visible: z.boolean(),
   })).max(100),
   settings: z.object({
     openToWork: z.boolean(), githubUrl: url, linkedinUrl: url, instagramUrl: url,

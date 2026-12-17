@@ -43,13 +43,13 @@ export function ThemeSwitch({
       }
     >
       <img
-        className="theme-day"
-        src={publicPath("/media/theme/lightYasi.svg")}
+        className="theme-day" loading={large?"lazy":"eager"}
+        src={publicPath(large ? "/media/theme/lightYasi.svg" : "/media/thumbs/lightYasi.webp")}
         alt=""
       />
       <img
-        className="theme-night"
-        src={publicPath("/media/theme/darkYasi.svg")}
+        className="theme-night" loading={large?"lazy":"eager"}
+        src={publicPath(large ? "/media/theme/darkYasi.svg" : "/media/thumbs/darkYasi.webp")}
         alt=""
       />
       <span className="theme-thumb">
@@ -91,7 +91,7 @@ export function Header({
       <header className={`site-header${cosmic ? " cosmic-header" : ""}`}>
         <Link className="identity" href={`/${locale}`} aria-label={c.name}>
           <img
-            src={publicPath("/media/ys-logo.png")}
+            src={publicPath("/media/thumbs/ys-logo.webp")}
             width="46"
             height="46"
             alt="YS"

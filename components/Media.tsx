@@ -1,5 +1,6 @@
 "use client";
 
+import { previewUrl } from "@/lib/preview-url";
 import { copy, publicPath, type Locale } from "@/lib/content";
 
 export function Video({
@@ -29,7 +30,7 @@ export function Video({
           onClick={onOpen}
           aria-label={`${c.play}: ${title}`}
         >
-          <img draggable={false} onContextMenu={(e) => e.preventDefault()} src={poster || publicPath(`/media/video/${file}.webp`)} alt="" loading="lazy" />
+          <img draggable={false} onContextMenu={(e) => e.preventDefault()} src={previewUrl(poster || publicPath(`/media/video/${file}.webp`))} decoding="async" alt="" loading="lazy" />
           <span className="video-poster-play" aria-hidden="true">▶</span>
           <small>{locale === "fa" ? "نمایش و پخش" : "open & play"}</small>
         </button>
@@ -82,7 +83,8 @@ export function Artwork({
         <img
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}
-          src={src || publicPath(`/media/${file}.webp`)}
+          src={previewUrl(src || publicPath(`/media/${file}.webp`))}
+          decoding="async"
           alt={title}
           loading="lazy"
           width="700"

@@ -1,5 +1,7 @@
 "use client";
 
+import {previewUrl} from "@/lib/preview-url";
+import {artworkSubject,motionSubject,studioServices} from "@/lib/studio";
 import { useState } from "react";
 import { copy, pick, type Locale } from "@/lib/content";
 import { Artwork, Video } from "./Media";
@@ -33,12 +35,12 @@ function ProjectDevicePreview({ project, locale }: {
   return <span className="project-device-stage">
     <span className="desktop-device" aria-hidden="true">
       <span className="desktop-device-bar"><i/><i/><i/><small>{host}</small></span>
-      <span className="desktop-device-screen">{desktop ? <img draggable={false} onContextMenu={(e) => e.preventDefault()} src={desktop} alt="" loading="lazy"/> : fallback}</span>
+      <span className="desktop-device-screen">{desktop ? <img draggable={false} onContextMenu={(e) => e.preventDefault()} src={previewUrl(desktop)} decoding="async" alt="" loading="lazy"/> : fallback}</span>
       <span className="desktop-device-foot"/>
     </span>
     <span className="mobile-device" aria-hidden="true">
       <span className="mobile-device-speaker"/>
-      <span className="mobile-device-screen">{mobile ? <img draggable={false} onContextMenu={(e) => e.preventDefault()} src={mobile} alt="" loading="lazy"/> : fallback}</span>
+      <span className="mobile-device-screen">{mobile ? <img draggable={false} onContextMenu={(e) => e.preventDefault()} src={previewUrl(mobile)} decoding="async" alt="" loading="lazy"/> : fallback}</span>
       <span className="mobile-device-home"/>
     </span>
     <span className="sr-only">{`${project.name} — ${pick(locale, "interface preview", "پیش‌نمایش رابط کاربری")}`}</span>
@@ -194,10 +196,11 @@ export function DevelopmentWork({ locale }: { locale: Locale }) {
     </section>
   );
 }
-export function VisualWork({ locale }: { locale: Locale }) {
+export function VisualWork({ locale,subject="all" }: { locale: Locale;subject?:string }) {
   const c = copy[locale];
   const managed = usePortfolioContent();
-  const works = managed.artworks.filter((item) => item.visible);
+  const works = managed.artworks.filter((item) => item.visible && (subject==="all" || artworkSubject(item.category)===subject));
+  const studio=studioServices.find(service=>service.id===subject);
   const [activeArtwork, setActiveArtwork] = useState<string | null>(null);
   const activeIndex = works.findIndex(({ id }) => id === activeArtwork);
   const gallery: GalleryItem[] = works.map((item) => ({
@@ -210,20 +213,21 @@ export function VisualWork({ locale }: { locale: Locale }) {
     title={item.title[locale]} note={item.note[locale]} locale={locale} wide={wide}
     onOpen={() => {setActiveArtwork(item.id);trackPortfolioEvent("artwork_view",item.id,locale)}} />;
   return <section className="visual-section section-shell" id="visual">
-    <header className="section-heading"><p className="eyebrow">{c.visualEyebrow}</p><h2>{c.visualTitle}</h2><p>{c.visualIntro}</p></header>
-    {works.length > 0 && <div className="art-layout">{card(works[0],0,true)}<div className="art-side"><div className="art-annotation"><span>✳</span><p className="hand-note">{pick(locale,"Different tools.\nThe same curiosity.","ابزارهای متفاوت؛\nهمان کنجکاوی.")}</p></div>{works.slice(1,3).map((item,index)=>card(item,index+1))}</div></div>}
-    <div className="art-strip art-strip-more">{works.slice(3).map((item,index)=>card(item,index+3))}</div>
+    <header className="section-heading"><p className="eyebrow">{c.visualEyebrow}</p><h2>{studio?.[locale] ?? (subject==="visual"?pick(locale,"Illustration & print","تصویرسازی و چاپ"):c.visualTitle)}</h2><p>{studio?.scope[locale==="fa"?1:0] ?? (subject==="visual"?pick(locale,"Vector illustrations, posters and print layouts.","تصویرسازی وکتور، پوستر و طرح‌های چاپی."):c.visualIntro)}</p></header>
+    {studio ? <div className="studio-stills">{works.map((item,index)=>card(item,index))}</div> : works.length > 0 && <div className="art-layout">{card(works[0],0,true)}<div className="art-side"><div className="art-annotation"><span>✳</span><p className="hand-note">{pick(locale,"Different tools.\nThe same curiosity.","ابزارهای متفاوت؛\nهمان کنجکاوی.")}</p></div>{works.slice(1,3).map((item,index)=>card(item,index+1))}</div></div>}
+    {!studio && <div className="art-strip art-strip-more">{works.slice(3).map((item,index)=>card(item,index+3))}</div>}
     {activeIndex >= 0 && <ProjectModal items={gallery} activeIndex={activeIndex} setActiveIndex={(index)=>{const target=works[index];if(target){setActiveArtwork(target.id);trackPortfolioEvent("artwork_view",target.id,locale)}}} onClose={()=>setActiveArtwork(null)} locale={locale} showPhotoArrows/>}
   </section>;
 }
-export function MotionWork({ locale }: { locale: Locale }) {
+export function MotionWork({ locale,subject="all" }: { locale: Locale;subject?:string }) {
   const c = copy[locale];
   const managed = usePortfolioContent();
-  const works = managed.motion.filter((item) => item.visible);
+  const works = managed.motion.filter((item) => item.visible && (subject==="all" || motionSubject(item)===subject));
+  const studio=studioServices.find(service=>service.id===subject);
   const [activeMotion, setActiveMotion] = useState<number | null>(null);
   const gallery: GalleryItem[] = works.map((item) => ({ kind:"video", src:resolvePortfolioUrl(item.videoUrl, process.env.NEXT_PUBLIC_BASE_PATH || ""), poster:resolvePortfolioUrl(item.posterUrl, process.env.NEXT_PUBLIC_BASE_PATH || ""), title:item.title[locale], note:item.note[locale], portrait:item.portrait }));
   return <section className="motion-section" id="motion"><div className="section-shell">
-    <header className="section-heading"><p className="eyebrow">{c.motionEyebrow}</p><h2>{c.motionTitle}</h2><p>{c.motionIntro}</p></header>
+    <header className="section-heading"><p className="eyebrow">{c.motionEyebrow}</p><h2>{studio?.[locale] ?? c.motionTitle}</h2><p>{studio?.scope[locale==="fa"?1:0] ?? c.motionIntro}</p></header>
     <div className="motion-grid">{works.map((item,index)=><Video key={item.id} file={item.id} poster={resolvePortfolioUrl(item.posterUrl, process.env.NEXT_PUBLIC_BASE_PATH || "")} title={item.title[locale]} note={item.note[locale]} locale={locale} portrait={item.portrait} onOpen={()=>{setActiveMotion(index);trackPortfolioEvent("video_view",item.id,locale)}}/>)}</div>
     {activeMotion !== null && <ProjectModal items={gallery} activeIndex={activeMotion} setActiveIndex={(index)=>{setActiveMotion(index);trackPortfolioEvent("video_view",works[index]?.id||"unknown",locale)}} onClose={()=>setActiveMotion(null)} locale={locale}/>}
     <p className="attribution-note">{pick(locale,"Personal learning studies. Featured brands retain their respective trademarks; these are not presented as commissioned campaigns.","تمرین‌های شخصی و آموزشی. نام‌ها و نشان‌های تجاری متعلق به صاحبانشان هستند؛ این آثار به‌عنوان کمپین سفارش‌داده‌شده معرفی نمی‌شوند.")}</p>

@@ -71,8 +71,7 @@ export function Solar({ locale }: { locale: Locale }) {
     points.forEach((point, index) => {
       const button = buttonRefs.current[index];
       if (button) {
-        button.style.left = `${point.x}px`;
-        button.style.top = `${point.y}px`;
+        button.style.transform = `translate3d(${point.x}px,${point.y}px,0) translate(-50%,-50%)`;
       }
     });
     const note = noteRef.current;
@@ -232,7 +231,7 @@ export function Solar({ locale }: { locale: Locale }) {
               className={`planet-button ${active === i ? "selected" : ""}`}
               style={
                 {
-                  "--planet-color": p.color,
+                  left: 0, top: 0, "--planet-color": p.color,
                 } as CSSProperties
               }
               aria-pressed={active === i}

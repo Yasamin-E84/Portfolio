@@ -1,3 +1,4 @@
+import { studioServices } from "./studio";
 import type { Locale } from "./content";
 import { optionCost, options } from "./enquiry";
 
@@ -10,6 +11,7 @@ export const scopeGroups = [
   },
   { id: "web", en: "Website features", fa: "امکانات سایت" },
   { id: "app", en: "Store & dashboard", fa: "فروشگاه و داشبورد" },
+  { id:"studio",en:"Logo & 3D",fa:"لوگو و سه‌بعدی" },
   { id: "art", en: "Illustration & print", fa: "تصویرسازی و چاپ" },
   { id: "video", en: "Motion & editing", fa: "موشن و تدوین" },
 ] as const;
@@ -179,6 +181,7 @@ export const scopeItems = [
     3,
     10,
   ),
+  ...studioServices.map(s => item(s.id,"studio",s.en+" — "+s.scope[0],s.fa+" — "+s.scope[1],s.usd,s.irr,s.days,s.id==="logo"?1:10)),
   item(
     "artwork",
     "art",
@@ -253,6 +256,7 @@ const presets: Record<string, Scope> = {
   business: { section: 6, contact: 1, page: 4, editor: 1 },
   store: { catalogue: 1, product: 1, cart: 1, api: 1 },
   dashboard: { screen: 4, api: 1 },
+  ...Object.fromEntries(studioServices.map(({id}) => [id,{[id]:1}])),
   illustration: { artwork: 1, print: 1 },
   motion: { animation: 1, extension: 1 },
   edit: { cut: 1, titles: 1 },

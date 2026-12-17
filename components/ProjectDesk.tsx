@@ -834,7 +834,7 @@ export function ProjectDesk({
                     <section key={index} className="package-group">
                       <h2>
                         {index
-                          ? t("Visual & motion", "طراحی و ویدئو")
+                          ? t("Design, 3D & motion", "طراحی، سه‌بعدی و موشن")
                           : t("Web development", "توسعه وب")}
                       </h2>
                       <div className="packages">
@@ -846,7 +846,7 @@ export function ProjectDesk({
                                 className="package-index"
                                 aria-hidden="true"
                               >
-                                0{i + 1 + 4 * index}
+                                {String(i + 1 + 4 * index).padStart(2, "0")}
                               </span>
                               <h3>{pkg[locale]}</h3>
                               <p>{pkg.scope[locale === "fa" ? 1 : 0]}</p>
@@ -859,6 +859,11 @@ export function ProjectDesk({
                                 </bdi>{" "}
                                 {label}
                               </small>
+                              {["logo","3d-render","3d-animation"].includes(pkg.id) && (
+                                <Link className="text-link sample-link" prefetch={false} href={"/"+locale+"/works?category="+pkg.id}>
+                                  {t("View samples", "دیدن نمونه‌ها")} ↗
+                                </Link>
+                              )}
                               <button
                                 type="button"
                                 data-package={pkg.id}

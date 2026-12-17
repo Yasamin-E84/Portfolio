@@ -1,3 +1,4 @@
+import { studioServices } from "./studio";
 import type { Locale } from "./content";
 export const contactDraft = (locale: Locale) =>
   locale === "fa"
@@ -67,6 +68,7 @@ export const services = [
     irr: 360_000_000,
     days: 15,
   },
+  ...studioServices,
   {
     id: "illustration",
     en: "Illustration or print",
