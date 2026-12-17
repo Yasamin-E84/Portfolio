@@ -92,9 +92,28 @@ try {
   // Full-resolution films are hosted once on the GitHub mirror.
   if (isRootExport) {
     // Restrict capture requests initiated by this document and embedded demos.
-    await writeFile(path.join(outputRoot, "_headers"), "/*\n  Permissions-Policy: display-capture=()\n");
+    await writeFile(path.join(outputRoot, "_headers"), "/*\n  Permissions-Policy: display-capture=()\n/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n/media/thumbs/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n/fonts/*\n  Cache-Control: public, max-age=604800\n");
     for (const file of await walk(path.join(outputRoot, "media", "video", "rwby"))) {
       if (file.endsWith(".mp4")) await rm(file);
+    }
+  }
+  // The canvas is client-only. Start downloading its script alongside the
+  // homepage HTML instead of waiting for React to hydrate and request it.
+  const chunks = path.join(outputRoot, "_next", "static", "chunks");
+  const solarScripts = [];
+  for (const file of await readdir(chunks)) {
+    if (!file.endsWith(".js")) continue;
+    const source = await readFile(path.join(chunks, file), "utf8");
+    if (source.includes("solar-canvas") && source.includes("WebGLRenderer")) {
+      solarScripts.push(file);
+    }
+  }
+  if (solarScripts.length === 1) {
+    const link = `<link rel="preload" as="script" href="${exportBasePath}/_next/static/chunks/${solarScripts[0]}"/>`;
+    for (const locale of ["en", "fa"]) {
+      const page = path.join(outputRoot, locale, "index.html");
+      const html = await readFile(page, "utf8");
+      await writeFile(page,html.replace("</head>",link + "</head>"));
     }
   }
   const textExtensions = new Set([

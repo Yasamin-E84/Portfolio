@@ -224,12 +224,17 @@ export function MotionWork({ locale,subject="all" }: { locale: Locale;subject?:s
   const managed = usePortfolioContent();
   const works = managed.motion.filter((item) => item.visible && (subject==="all" || motionSubject(item)===subject));
   const studio=studioServices.find(service=>service.id===subject);
-  const [activeMotion, setActiveMotion] = useState<number | null>(null);
+  const [activeClip, setActiveClip] = useState<string | null>(null);
+  const activeMotion = works.findIndex(item => item.id === activeClip);
+  function openClip(id: string) {
+    setActiveClip(id);
+    trackPortfolioEvent("video_view",id,locale);
+  }
   const gallery: GalleryItem[] = works.map((item) => ({ kind:"video", src:resolvePortfolioUrl(item.videoUrl, process.env.NEXT_PUBLIC_BASE_PATH || ""), poster:resolvePortfolioUrl(item.posterUrl, process.env.NEXT_PUBLIC_BASE_PATH || ""), title:item.title[locale], note:item.note[locale], portrait:item.portrait }));
   return <section className="motion-section" id="motion"><div className="section-shell">
     <header className="section-heading"><p className="eyebrow">{c.motionEyebrow}</p><h2>{studio?.[locale] ?? c.motionTitle}</h2><p>{studio?.scope[locale==="fa"?1:0] ?? c.motionIntro}</p></header>
-    <div className="motion-grid">{works.map((item,index)=><Video key={item.id} file={item.id} poster={resolvePortfolioUrl(item.posterUrl, process.env.NEXT_PUBLIC_BASE_PATH || "")} title={item.title[locale]} note={item.note[locale]} locale={locale} portrait={item.portrait} onOpen={()=>{setActiveMotion(index);trackPortfolioEvent("video_view",item.id,locale)}}/>)}</div>
-    {activeMotion !== null && <ProjectModal items={gallery} activeIndex={activeMotion} setActiveIndex={(index)=>{setActiveMotion(index);trackPortfolioEvent("video_view",works[index]?.id||"unknown",locale)}} onClose={()=>setActiveMotion(null)} locale={locale}/>}
+    <div className="motion-grid">{works.map((item)=><Video key={item.id} file={item.id} poster={resolvePortfolioUrl(item.posterUrl, process.env.NEXT_PUBLIC_BASE_PATH || "")} title={item.title[locale]} note={item.note[locale]} locale={locale} portrait={item.portrait} onOpen={()=>openClip(item.id)}/>)}</div>
+    {activeMotion >= 0 && <ProjectModal items={gallery} activeIndex={activeMotion} setActiveIndex={(index)=>{if (works[index]) openClip(works[index].id)}} onClose={()=>setActiveClip(null)} locale={locale}/>}
     <p className="attribution-note">{pick(locale,"Personal learning studies. Featured brands retain their respective trademarks; these are not presented as commissioned campaigns.","تمرین‌های شخصی و آموزشی. نام‌ها و نشان‌های تجاری متعلق به صاحبانشان هستند؛ این آثار به‌عنوان کمپین سفارش‌داده‌شده معرفی نمی‌شوند.")}</p>
   </div></section>;
 }
