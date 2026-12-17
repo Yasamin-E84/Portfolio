@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { makeChart, sunLayout } from "../components/solar-layout";
+import {
+  makeChart,
+  placePlanetNote,
+  sunLayout,
+} from "../components/solar-layout";
 import { planets, workSubjects } from "../lib/content";
 import { studioServices } from "../lib/studio";
 
@@ -37,6 +41,8 @@ test("planet disks, rings and hit targets keep their clearance throughout each o
     [768, 482],
     [1029, 680],
     [1030, 616],
+    [1030, 686],
+    [1366, 686],
     [1280, 616],
     [1366, 645],
     [1600, 733],
@@ -82,5 +88,42 @@ test("planet disks, rings and hit targets keep their clearance throughout each o
           );
       });
     }
+  }
+});
+
+test("the taped note moves with the selection and leaves the planets accessible", () => {
+  for (const [width, height] of [
+    [1030, 686],
+    [1366, 686],
+    [1600, 733],
+    [1920, 913],
+  ]) {
+    const points = makeChart(width, height).points(0, true);
+    const labels = points.map(() => ({ width: 110, height: 39 }));
+    const w = Math.min(354, Math.max(340, width * 0.31)),
+      h = 269;
+    const positions = new Set<number>();
+    for (let i = 0; i < points.length; i++) {
+      const { x, y } = placePlanetNote(
+        { points, width, height },
+        i,
+        w,
+        h,
+        labels,
+      );
+      positions.add(x);
+      assert.ok(x > 0 && y > 0 && x + w < width && y + h < height);
+      for (const [index, p] of points.entries()) {
+        const rx = Math.max(55, p.radius * (index === 5 ? 2.14 : 1.25));
+        assert.ok(
+          x + w < p.x - rx ||
+            x > p.x + rx ||
+            y + h < p.y - p.radius - 8 ||
+            y > p.y + p.radius + 49,
+          `${width} note ${i} near ${index}`,
+        );
+      }
+    }
+    assert.ok(positions.size > 2);
   }
 });

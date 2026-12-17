@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useState,
   useRef,
   useSyncExternalStore,
   type CSSProperties,
 } from "react";
 import { planets, copy, type Locale } from "@/lib/content";
-import { makeChart, type SolarFrame } from "./solar-layout";
+import { SkyDetails, Moons } from "./SkyDetails";
+import { placePlanetNote, makeChart, type SolarFrame } from "./solar-layout";
 const Canvas = dynamic(() => import("./SolarCanvas"), { ssr: false });
 function subscribeMotion(cb: () => void) {
   const query = matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,6 +35,41 @@ export function Solar({ locale }: { locale: Locale }) {
     [hover, setHover] = useState(false),
     [focus, setFocus] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  const noteRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<SVGPathElement>(null);
+  const lastFrame = useRef<SolarFrame | null>(null);
+  const placement = useRef<{
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    index: number;
+  } | null>(null);
+  const drawLine = useCallback(() => {
+    const box = placement.current,
+      frame = lastFrame.current,
+      line = lineRef.current;
+    if (!box || !frame || !line) return;
+    const p = frame.points[box.index];
+    const x = Math.max(box.x + 12, Math.min(p.x, box.x + box.w - 12));
+    const y = Math.max(box.y + 12, Math.min(p.y, box.y + box.h - 12));
+    const dx = x - p.x,
+      dy = y - p.y;
+    // When a note sits underneath a planet, start the leader below its caption.
+    const underLabel = dy > 0 && Math.abs(dx) < dy;
+    const start = underLabel ? p.radius + 56 : p.radius + 12;
+    const fraction = Math.min(1, start / Math.max(1, Math.hypot(dx, dy)));
+    if (fraction === 1) {
+      line.removeAttribute("d");
+      return;
+    }
+    const sx = p.x + dx * fraction,
+      sy = p.y + dy * fraction;
+    line.setAttribute(
+      "d",
+      `M${sx},${sy} Q${(sx + x) / 2 + 11},${(sy + y) / 2 - 9} ${x},${y}`,
+    );
+  }, []);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const orbitRefs = useRef<(SVGPathElement | null)[]>([]);
   const orbitsSvgRef = useRef<SVGSVGElement>(null);
@@ -41,28 +78,33 @@ export function Solar({ locale }: { locale: Locale }) {
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // One animation clock drives spheres, hit targets, labels, and the orbit drawings.
-  const onFrame = useCallback(({ points, width, height }: SolarFrame) => {
-    const resized =
-      dimensions.current.width !== width ||
-      dimensions.current.height !== height;
-    if (resized) {
-      dimensions.current = { width, height };
-      const chart = makeChart(width, height);
-      orbitsSvgRef.current?.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  const onFrame = useCallback(
+    ({ points, width, height }: SolarFrame) => {
+      lastFrame.current = { points, width, height };
+      drawLine();
+      const resized =
+        dimensions.current.width !== width ||
+        dimensions.current.height !== height;
+      if (resized) {
+        dimensions.current = { width, height };
+        const chart = makeChart(width, height);
+        orbitsSvgRef.current?.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
-      orbitRefs.current.forEach((path, index) =>
-        path?.setAttribute("d", chart.path(index)),
-      );
-    }
-    points.forEach((point, index) => {
-      const button = buttonRefs.current[index];
-      if (button) {
-        if (resized)
-          button.style.setProperty("--diameter", point.radius * 2 + "px");
-        button.style.transform = `translate3d(${point.x}px,${point.y}px,0) translate(-50%,-50%)`;
+        orbitRefs.current.forEach((path, index) =>
+          path?.setAttribute("d", chart.path(index)),
+        );
       }
-    });
-  }, []);
+      points.forEach((point, index) => {
+        const button = buttonRefs.current[index];
+        if (button) {
+          if (resized)
+            button.style.setProperty("--diameter", point.radius * 2 + "px");
+          button.style.transform = `translate3d(${point.x}px,${point.y}px,0) translate(-50%,-50%)`;
+        }
+      });
+    },
+    [drawLine],
+  );
   useEffect(() => {
     const stage = stageRef.current;
     if (!fallback || !stage) return;
@@ -121,6 +163,48 @@ export function Solar({ locale }: { locale: Locale }) {
     observer.observe(slot, { childList: true });
     return () => observer.disconnect();
   }, []);
+  useLayoutEffect(() => {
+    const stage = stageRef.current,
+      card = noteRef.current;
+    if (!stage || !card || !noteVisible || privacyOpen) return;
+    const position = () => {
+      const width = stage.clientWidth,
+        height = stage.clientHeight;
+      if (width < 1030) {
+        placement.current = null;
+        return;
+      }
+      const w = card.offsetWidth,
+        h = card.offsetHeight;
+      const points = makeChart(width, height).points(0, true);
+      const labels = buttonRefs.current.map((b) => {
+        const label = b!.querySelector<HTMLElement>(".planet-label")!;
+        return { width: label.offsetWidth, height: label.offsetHeight };
+      });
+      const { x, y } = placePlanetNote(
+        { width, height, points },
+        active,
+        w,
+        h,
+        labels,
+      );
+      placement.current = { x, y, w, h, index: active };
+      card.style.setProperty("--note-x", x + "px");
+      card.style.setProperty("--note-y", y + "px");
+      drawLine();
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(stage);
+    observer.observe(card);
+    buttonRefs.current.forEach((button) => {
+      if (button) observer.observe(button.querySelector(".planet-label")!);
+    });
+    return () => {
+      observer.disconnect();
+      placement.current = null;
+    };
+  }, [active, noteVisible, privacyOpen, drawLine]);
   const paused = manualPause || hover || focus || reduced || privacyOpen;
   useEffect(() => {
     if (!noteVisible || paused) return;
@@ -152,6 +236,12 @@ export function Solar({ locale }: { locale: Locale }) {
             />
           ))}
         </svg>
+        {ready && <SkyDetails paused={paused} />}
+        {noteVisible && !privacyOpen && (
+          <svg className="planet-connector" aria-hidden="true">
+            <path ref={lineRef} />
+          </svg>
+        )}
         {!fallback && (
           <Canvas
             active={active}
@@ -230,6 +320,7 @@ export function Solar({ locale }: { locale: Locale }) {
                 buttonRefs.current[next]?.focus();
               }}
             >
+              <Moons world={p.world} />
               {fallback && (
                 <span className="fallback-sphere" aria-hidden="true">
                   <canvas width={144} height={144} />
@@ -252,6 +343,7 @@ export function Solar({ locale }: { locale: Locale }) {
       <div className="chart-notes">
         <div id="chart-privacy" />
         <div
+          ref={noteRef}
           hidden={!noteVisible || privacyOpen}
           className="planet-info is-positioned"
           id="planet-card"
@@ -269,9 +361,9 @@ export function Solar({ locale }: { locale: Locale }) {
           <div className="planet-info-header">
             <span className="planet-index" dir="ltr">
               {String(active + 1).padStart(2, "0")}{" "}
-              <span>/ {planets.length}</span>
+              <span>/ 0{planets.length}</span>
             </span>
-            <p>{locale === "en" ? planet.world : planet.worldFa}</p>
+            <p>{locale === "en" ? planet.levelEn : planet.levelFa}</p>
             <div className="chart-actions" dir="ltr">
               <button
                 aria-label={locale === "en" ? "Previous planet" : "سیاره قبلی"}
@@ -289,6 +381,7 @@ export function Solar({ locale }: { locale: Locale }) {
                   title={manualPause ? c.resume : c.pause}
                 >
                   {manualPause ? "▷" : "Ⅱ"}
+                  <span>{manualPause ? c.resume : c.pause}</span>
                 </button>
               )}
               <button

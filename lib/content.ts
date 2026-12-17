@@ -162,6 +162,8 @@ const worlds = [
 export const threeD = {
   id: "3d",
   en: "3D art",
+  levelEn:"Still life & brand films",
+  levelFa:"رندر و ویدئوهای برند",
   fa: "آثار سه‌بعدی",
   enText:
     "Explore the YS and Brew Hub identities in still renders and short animated reveals.",

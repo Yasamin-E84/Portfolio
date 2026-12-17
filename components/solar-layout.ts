@@ -6,23 +6,23 @@ export type SolarFrame = {
 };
 
 // Each anchor has space for a sphere, its largest selection ring and a caption.
-// The lower left of the wide chart is reserved for the notebook.
+// Keep an open belt between the inner and outer planets for the moving note.
 const wide = [
-  [21, 26],
-  [40, 14],
-  [58, 22],
-  [79, 13],
-  [42, 54],
-  [69, 54],
-  [89, 48],
-  [53, 81],
+  [27, 42],
+  [40, 11],
+  [60, 12],
+  [82, 12],
+  [31, 77],
+  [66, 80],
+  [87, 46],
+  [89, 80],
 ];
 const medium = [
-  [15, 14],
+  [19, 14],
   [38, 16],
   [64, 15],
   [87, 17],
-  [34, 48],
+  [39, 48],
   [70, 48],
   [24, 80],
   [80, 80],
@@ -31,29 +31,25 @@ const narrow = [
   [18, 14],
   [49, 12],
   [81, 15],
-  [32, 43],
+  [37, 43],
   [71, 46],
-  [20, 75],
+  [24, 76],
   [52, 77],
   [83, 74],
 ];
 const radii = [30, 41, 50, 34, 61, 48, 41, 40];
 
 export function sunLayout(width: number, height: number) {
-  if (width < 570)
-    return {
-      x: -width * 0.18,
-      y: height * 0.39,
-      radius: Math.min(width * 0.237, height * 0.24),
-    };
-  if (width < 1030)
-    return {
-      x: -width * 0.13,
-      y: height * 0.46,
-      radius: Math.min(width * 0.212, height * 0.288),
-    };
-  const radius = Math.min(height * 0.218, width * 0.17, 290);
-  return { x: -radius * 0.38, y: height * 0.228, radius };
+  if (width < 570) {
+    const radius = Math.min(width * 0.293, height * 0.298);
+    return { x: -radius * 0.67, y: height * 0.43, radius };
+  }
+  if (width < 1030) {
+    const radius = Math.min(width * 0.268, height * 0.39);
+    return { x: -radius * 0.61, y: height * 0.46, radius };
+  }
+  const radius = Math.min(height * 0.43, width * 0.252, 300);
+  return { x: -radius * 0.52, y: height * 0.47, radius };
 }
 
 function orbit(width: number, height: number, index: number) {
@@ -125,4 +121,78 @@ export function makeChart(width: number, height: number) {
       }).join(" ");
     },
   };
+}
+
+export type Bounds = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};
+
+// Test the edges of free space as well as the four sides of the active planet.
+// Work from fixed anchors so a slowly drifting planet can't make the note jump.
+export function placePlanetNote(
+  frame: SolarFrame,
+  active: number,
+  w: number,
+  h: number,
+  labels: { width: number; height: number }[],
+) {
+  const { points, width, height } = frame;
+  const sun = sunLayout(width, height);
+  const keepOut: Bounds[] = points.map(({ x, y, radius: r }, i) => {
+    const half = Math.max(22, r);
+    const dx =
+      Math.max(half + 9, r * (i === 5 ? 2.14 : 1.25), labels[i].width / 2) +
+      width * 0.011 +
+      6;
+    return {
+      left: x - dx,
+      right: x + dx,
+      top:
+        y -
+        Math.max(half + 8, r * (i === 6 ? 1.55 : i === 4 ? 1.44 : 1.17)) -
+        height * 0.017 -
+        7,
+      bottom: y + half + labels[i].height + height * 0.017 + 18,
+    };
+  });
+  const p = points[active],
+    gap = p.radius + 50;
+  const xs = [
+    p.x + gap,
+    p.x - w - gap,
+    p.x - w / 2,
+    p.x - w * 0.7,
+    p.x - w * 0.3,
+    ...keepOut.flatMap((r) => [r.left - w, r.right]),
+  ];
+  const ys = [
+    p.y - h * 0.4,
+    p.y - h - gap,
+    p.y + gap,
+    ...keepOut.flatMap((r) => [r.top - h, r.bottom]),
+  ];
+  let score = Infinity,
+    best = { x: 0, y: 0 };
+  for (const left of xs)
+    for (const top of ys) {
+      const x = Math.max(
+        sun.x + sun.radius * 1.09,
+        Math.min(left, width - w - 18),
+      );
+      const y = Math.max(24, Math.min(top, height - h - 17));
+      let cost = Math.hypot(p.x - x - w / 2, p.y - y - h / 2);
+      for (const r of keepOut) {
+        const dx = Math.min(x + w, r.right) - Math.max(x, r.left),
+          dy = Math.min(y + h, r.bottom) - Math.max(y, r.top);
+        if (dx > 0.01 && dy > 0.01) cost += 1000 + dx * dy;
+      }
+      if (cost < score) {
+        score = cost;
+        best = { x, y };
+      }
+    }
+  return best;
 }
