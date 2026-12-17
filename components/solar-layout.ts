@@ -5,140 +5,132 @@ export type SolarFrame = {
   height: number;
 };
 
-const desktop = [
-  [27, 47],
-  [42, 20],
-  [54, 74],
-  [62, 34],
-  [77, 62],
-  [86, 19],
-  [89, 87],
+// Each anchor has space for a sphere, its largest selection ring and a caption.
+// The lower left of the wide chart is reserved for the notebook.
+const wide = [
+  [24, 23],
+  [45, 12],
+  [66, 21],
+  [87, 14],
+  [44, 44],
+  [60, 51],
+  [83, 46],
+  [46, 77],
+  [69, 79],
+  [90, 75],
 ];
-const mobile = [
-  [32, 16],
-  [68, 13],
-  [85, 42],
-  [34, 38],
-  [61, 56],
-  [31, 82],
-  [78, 78],
+const medium = [
+  [15, 16],
+  [38, 12],
+  [63, 18],
+  [86, 13],
+  [31, 46],
+  [55, 48],
+  [82, 45],
+  [17, 77],
+  [47, 78],
+  [77, 77],
 ];
-const radii = [39, 35, 46, 29, 43, 39, 34];
+const narrow = [
+  [19, 11],
+  [50, 10],
+  [82, 13],
+  [34, 34],
+  [72, 36],
+  [18, 59],
+  [50, 57],
+  [83, 59],
+  [30, 82],
+  [71, 81],
+];
+const radii = [40, 31, 43, 27, 36, 34, 31, 29, 41, 34];
 
 export function sunLayout(width: number, height: number) {
-  const small = width < 700;
-  const region = small ? height * 0.56 : height;
-  return {
-    radius: small ? Math.min(170, width * 0.43) : Math.min(300, height * 0.43),
-    x: -width * (small ? 0.28 : 0.115),
-    y: region * 0.47,
-  };
+  if (width < 570)
+    return {
+      x: -width * 0.18,
+      y: height * 0.322,
+      radius: Math.min(width * 0.237, height * 0.24),
+    };
+  if (width < 1030)
+    return {
+      x: -width * 0.13,
+      y: height * 0.46,
+      radius: Math.min(width * 0.212, height * 0.288),
+    };
+  const radius = Math.min(height * 0.218, width * 0.17, 290);
+  return { x: -radius * 0.38, y: height * 0.215, radius };
 }
 
 function orbit(width: number, height: number, index: number) {
-  const small = width < 700;
-  const [px, py] = (small ? mobile : desktop)[index];
-  const region = small ? height * 0.56 : height;
+  const phone = width < 570,
+    desktop = width >= 1030;
+  const [px, py] = (phone ? narrow : desktop ? wide : medium)[index];
   const sun = sunLayout(width, height);
-  const tilt = [-0.08, 0.12, -0.16, 0.18, -0.12, 0.08, -0.2][index];
-  const dx = (width * px) / 100 - sun.x,
-    dy = (region * py) / 100 - sun.y;
-  const localX = dx * Math.cos(tilt) + dy * Math.sin(tilt);
-  const localY = -dx * Math.sin(tilt) + dy * Math.cos(tilt);
+  const dx = (px * width) / 100 - sun.x,
+    dy = (py * height) / 100 - sun.y;
+  const tilt = [-0.08, 0.12, -0.16, 0.18, -0.12, 0.08, -0.2, 0.06, -0.04, 0.15][
+    index
+  ];
+  const c = Math.cos(tilt),
+    s = Math.sin(tilt);
+  const u = dx * c + dy * s,
+    v = -dx * s + dy * c;
   const ry = Math.max(
-    Math.abs(localY) + region * 0.12,
-    region * (0.24 + index * 0.045),
+    Math.abs(v) + height * 0.16,
+    height * (0.31 + index * 0.045),
   );
-  const angle = Math.asin(localY / ry);
+  const angle = Math.asin(v / ry),
+    rx = u / Math.cos(angle);
+  const scale = phone
+    ? Math.min(width / 595, height / 840)
+    : desktop
+      ? Math.min(1.17, width / 1310, height / 697)
+      : Math.min(0.89, width / 921, height / 665);
+  // A bound on arc length keeps even the outermost planet inside its lane.
+  const drift = Math.min(
+    0.035,
+    Math.min(width * 0.011, height * 0.017, 16) / Math.max(rx, ry),
+  );
   return {
     cx: sun.x,
     cy: sun.y,
-    rx: localX / Math.cos(angle),
+    c,
+    s,
+    rx,
     ry,
     angle,
-    tilt,
+    drift,
+    radius: radii[index] * scale,
   };
 }
-
 function onOrbit(shape: ReturnType<typeof orbit>, angle: number) {
   const x = Math.cos(angle) * shape.rx,
     y = Math.sin(angle) * shape.ry;
   return {
-    x: shape.cx + x * Math.cos(shape.tilt) - y * Math.sin(shape.tilt),
-    y: shape.cy + x * Math.sin(shape.tilt) + y * Math.cos(shape.tilt),
+    x: shape.cx + x * shape.c - y * shape.s,
+    y: shape.cy + x * shape.s + y * shape.c,
+    radius: shape.radius,
   };
 }
-
-export function planetLayout(
-  width: number,
-  height: number,
-  time = 0,
-  reduced = false,
-): SolarPoint[] {
-  return radii.map((radius, index) => {
-    const shape = orbit(width, height, index);
-    // A small, reversible journey along each actual ellipse, never a racing orbit.
-    const drift = reduced
-      ? 0
-      : Math.sin(time / (8200 + index * 1000) + index) * 0.026;
-    return {
-      ...onOrbit(shape, shape.angle + drift),
-      radius: width < 700 ? radius * 0.66 : radius,
-    };
-  });
-}
-
-export function orbitPath(width: number, height: number, index: number) {
-  const shape = orbit(width, height, index);
-  return Array.from({ length: 121 }, (_, i) => {
-    const p = onOrbit(shape, (Math.PI * 2 * i) / 120);
-    return `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-  }).join(" ");
-}
-
-export function placePlanetNote(
-  points: SolarPoint[],
-  active: number,
-  width: number,
-  height: number,
-  cardWidth: number,
-  cardHeight: number,
-) {
-  const margin = 16,
-    p = points[active],
-    gap = p.radius + 43;
-  if (width < 700)
-    return { x: margin, y: Math.max(margin, height - cardHeight - 18) };
-  const clamp = (value: number, low: number, high: number) =>
-    Math.max(low, Math.min(value, high));
-  const candidates = [
-    [p.x + gap, p.y - cardHeight * 0.35],
-    [p.x - cardWidth - gap, p.y - cardHeight * 0.35],
-    [p.x - cardWidth * 0.5, p.y + gap + 22],
-    [p.x - cardWidth * 0.5, p.y - cardHeight - gap],
-    [p.x + gap, p.y - cardHeight + 35],
-    [p.x - cardWidth - gap, p.y - cardHeight + 35],
-  ];
-  const ranked = candidates.map(([left, top]) => {
-    const x = clamp(left, margin, width - cardWidth - margin);
-    const y = clamp(top, margin, height - cardHeight - margin);
-    let score =
-      Math.hypot(x + cardWidth / 2 - p.x, y + cardHeight / 2 - p.y) * 0.05;
-    points.forEach((other, index) => {
-      const overlapX = Math.max(
-        0,
-        Math.min(x + cardWidth, other.x + 85) - Math.max(x, other.x - 85),
+export function makeChart(width: number, height: number) {
+  const paths = radii.map((_, i) => orbit(width, height, i));
+  return {
+    points(time: number, reduced = false) {
+      return paths.map((p, i) =>
+        onOrbit(
+          p,
+          p.angle +
+            (reduced ? 0 : Math.sin(time / (5100 + i * 610) + i) * p.drift),
+        ),
       );
-      const overlapY = Math.max(
-        0,
-        Math.min(y + cardHeight, other.y + other.radius + 64) -
-          Math.max(y, other.y - other.radius - 10),
-      );
-      score += overlapX * overlapY * (index === active ? 12 : 2);
-    });
-    score += Math.max(0, width * 0.14 - x) * cardHeight * 3;
-    return { x, y, score };
-  });
-  ranked.sort((a, b) => a.score - b.score);
-  return ranked[0];
+    },
+    path(index: number) {
+      const p = paths[index];
+      return Array.from({ length: 161 }, (_, i) => {
+        const pt = onOrbit(p, (Math.PI * i) / 80);
+        return `${i ? "L" : "M"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+      }).join(" ");
+    },
+  };
 }

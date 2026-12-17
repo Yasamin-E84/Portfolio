@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { planets } from "@/lib/content";
-import { planetLayout, sunLayout, type SolarFrame } from "./solar-layout";
+import { makeChart, sunLayout, type SolarFrame } from "./solar-layout";
 import {
   pigments,
   pigmentTexture,
@@ -13,17 +13,23 @@ import {
 
 export default function SolarCanvas({
   active,
+  paused,
   reduced,
   onReady,
   onFailure,
   onFrame,
 }: {
   active: number;
+  paused: boolean;
   reduced: boolean;
   onReady: () => void;
   onFailure: () => void;
   onFrame: (frame: SolarFrame) => void;
 }) {
+  const stopped = useRef(paused);
+  useEffect(() => {
+    stopped.current = paused;
+  }, [paused]);
   const host = useRef<HTMLDivElement>(null),
     selected = useRef(active);
   useEffect(() => {
@@ -43,7 +49,9 @@ export default function SolarCanvas({
       onFailure();
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.35 : 1.6));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.35 : 1.6),
+    );
     renderer.setClearColor(0, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     target.appendChild(renderer.domElement);
@@ -83,7 +91,11 @@ export default function SolarCanvas({
       scene.add(body);
       return body;
     });
-    surfaces[5].add(sketchedRings());
+    meshes[5].add(sketchedRings());
+    const halo = sketchedRings();
+    halo.rotation.set(1.23, 0, 0.43, "ZXY");
+    halo.scale.setScalar(0.86);
+    meshes[9].add(halo);
     const sun = new THREE.Group();
     const sunSurface = new THREE.Mesh(
       geometry,
@@ -94,16 +106,21 @@ export default function SolarCanvas({
     );
     sun.add(sunSurface, inkContours(31, true));
     scene.add(sun);
-    const start = performance.now();
+    let elapsed = 0,
+      chart: ReturnType<typeof makeChart>;
     let w = 1000,
       h = 490,
       frame = 0,
       visible = true,
       last = 0,
       completed = false;
+    let forceDraw = true,
+      drawnSelection = -1;
     function resize() {
+      forceDraw = true;
       w = target.clientWidth;
       h = target.clientHeight;
+      chart = makeChart(w, h);
       renderer.setSize(w, h);
       camera.left = -w / 2;
       camera.right = w / 2;
@@ -125,10 +142,24 @@ export default function SolarCanvas({
       frame = requestAnimationFrame(draw);
       if (!visible || document.hidden || time - last < (reduced ? 150 : 32))
         return;
+      if (
+        completed &&
+        (reduced || stopped.current) &&
+        drawnSelection === selected.current &&
+        !forceDraw
+      ) {
+        last = time;
+        return;
+      }
+      drawnSelection = selected.current;
+      forceDraw = false;
+      if (!completed || !stopped.current)
+        elapsed += Math.min(90, time - (last || time));
       last = time;
-      const points = planetLayout(w, h, time - start, reduced);
-      const progress = reduced ? 1 : Math.min(1, (time - start) / 1450);
-      const ease = progress * progress * (3 - 2 * progress);
+      const points = chart.points(elapsed, reduced);
+      const progress = reduced || completed ? 1 : Math.min(1, elapsed / 1450);
+      const travel = Math.min(1, progress / 0.74);
+      const ease = travel * travel * (3 - 2 * travel);
       const solar = sunLayout(w, h);
       sun.position.set(
         THREE.MathUtils.lerp(0, solar.x - w / 2, ease),
@@ -136,24 +167,28 @@ export default function SolarCanvas({
         70,
       );
       sun.scale.setScalar(solar.radius);
-      if (!reduced) sunSurface.rotation.y = time * 0.000105;
+      if (!reduced) sunSurface.rotation.y = elapsed * 0.000105;
       meshes.forEach((mesh, i) => {
         const point = points[i];
-        // The whole system begins physically behind the centered sun and opens together.
-        // Tiny initial offsets keep the planets distinct without revealing them early.
-        mesh.position.set(
-          THREE.MathUtils.lerp((i - 3) * 8, point.x - w / 2, ease),
-          THREE.MathUtils.lerp(Math.sin(i) * 10, h / 2 - point.y, ease),
-          0,
+        // The sun clears the field before the planets appear in their own lanes.
+        const reveal = Math.min(
+          1,
+          Math.max(0, (progress - 0.74 - i * 0.012) / 0.15),
         );
+        mesh.visible = reveal > 0;
+        mesh.position.set(point.x - w / 2, h / 2 - point.y, 0);
         const destinationScale =
-          point.radius * (selected.current === i ? 1.1 : 1);
+          reveal * point.radius * (selected.current === i ? 1.1 : 1);
         mesh.scale.setScalar(
-          reduced || progress < 1
+          reduced ||
+            stopped.current ||
+            progress < 1 ||
+            mesh.scale.x > point.radius * 1.11
             ? destinationScale
             : mesh.scale.x + (destinationScale - mesh.scale.x) * 0.15,
         );
-        if (!reduced) surfaces[i].rotation.y = time * (0.00012 + i * 0.00001);
+        if (!reduced)
+          surfaces[i].rotation.y = elapsed * (0.00012 + i * 0.00001);
       });
       onFrame({ points, width: w, height: h });
       renderer.render(scene, camera);

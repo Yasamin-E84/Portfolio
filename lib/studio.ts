@@ -1,7 +1,7 @@
 // Keep the quote, feature list, portfolio filters and service metadata in sync.
 export const studioServices = [
   {
-    id: "logo",
+    id: "logo" as const,
     en: "Logo design",
     fa: "طراحی لوگو",
     scope: [
@@ -13,7 +13,7 @@ export const studioServices = [
     days: 4,
   },
   {
-    id: "3d-render",
+    id: "3d-render" as const,
     en: "3D render",
     fa: "رندر سه‌بعدی",
     scope: [
@@ -25,7 +25,7 @@ export const studioServices = [
     days: 3,
   },
   {
-    id: "3d-animation",
+    id: "3d-animation" as const,
     en: "3D animation",
     fa: "انیمیشن سه‌بعدی",
     scope: [

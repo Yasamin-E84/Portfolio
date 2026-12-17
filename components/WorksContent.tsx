@@ -7,7 +7,6 @@ import { pick, planets, type Locale } from "@/lib/content";
 import { DevelopmentWork, MotionWork, VisualWork } from "./WorkSections";
 import { EditingWork, PortfolioStudy } from "./WorkNotes";
 
-const subjects = [...planets, ...studioServices];
 export function WorksHeading({
   locale,
   category,
@@ -24,7 +23,7 @@ export function WorksHeading({
     if (url.href !== window.location.href)
       window.history.pushState(null, "", url);
   }
-  const selected = subjects.find((item) => item.id === category);
+  const selected = planets.find((item) => item.id === category);
   return (
     <header className="page-heading section-shell">
       <p className="eyebrow">
@@ -55,7 +54,7 @@ export function WorksHeading({
         >
           {pick(locale, "All", "همه")}
         </Link>
-        {subjects.map((planet) => (
+        {planets.map((planet) => (
           <Link
             key={planet.id}
             href={`/${locale}/works?category=${planet.id}`}
@@ -86,7 +85,7 @@ export function WorksHeading({
 export function WorksContent({ locale }: { locale: Locale }) {
   const searchParams = useSearchParams();
   const category =
-    subjects.find((item) => item.id === searchParams.get("category"))?.id ||
+    planets.find((item) => item.id === searchParams.get("category"))?.id ||
     "all";
   const show = (id: string) => category === "all" || category === id;
   const studio = studioServices.find((service) => service.id === category);

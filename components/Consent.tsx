@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,9 +10,11 @@ export function Consent({ locale }: { locale: Locale }) {
     [open, setOpen] = useState(false),
     pathname = usePathname(),
     c = copy[locale];
+  const [slot, setSlot] = useState<Element | null>(null);
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
+        setSlot(document.querySelector(".hero[data-in-view] #chart-privacy"));
         const saved = localStorage.getItem("ys-analytics");
         setChoice(saved);
         setOpen(!saved);
@@ -21,6 +24,7 @@ export function Consent({ locale }: { locale: Locale }) {
       }
     }, 2000);
     function show() {
+      setSlot(null);
       setOpen(true);
     }
     window.addEventListener("ys-consent", show);
@@ -41,7 +45,7 @@ export function Consent({ locale }: { locale: Locale }) {
     setOpen(false);
   }
   if (!open) return null;
-  return (
+  const note = (
     <aside className="cookie-note" aria-labelledby="cookie-title">
       <span className="paper-pin" aria-hidden="true" />
       <button
@@ -68,6 +72,7 @@ export function Consent({ locale }: { locale: Locale }) {
       </div>
     </aside>
   );
+  return slot ? createPortal(note, slot) : note;
 }
 export function CookiePreferences({ locale }: { locale: Locale }) {
   return (

@@ -35,8 +35,8 @@ export function Home({ locale }: { locale: Locale }) {
             {c.name} —{" "}
             {pick(
               locale,
-              "Developer & Visual Creator: seven worlds of work",
-              "توسعه‌دهنده و خالق آثار بصری: هفت جهان کاری",
+              "Developer & Visual Creator: ten worlds of work",
+              "توسعه‌دهنده و خالق آثار بصری: ده جهان کاری",
             )}
           </h1>
           <Solar locale={locale} />

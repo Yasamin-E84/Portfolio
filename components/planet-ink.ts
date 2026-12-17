@@ -9,6 +9,9 @@ export const pigments = [
   "#d0a29b",
   "#b3abcb",
   "#96bdb1",
+  "#dda46f",
+  "#78b7d5",
+  "#cf817d",
 ];
 
 function randomGenerator(seed: number) {
@@ -31,6 +34,24 @@ export function pigmentTexture(color: string, seed: number, solar = false) {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, 512, 256);
 
+  // Broad pigment bands make each world readable even at phone size.
+  if (!solar) {
+    for (let i = 0; i < 8; i++) {
+      const y = (i * 34 + seed * 11) % 256;
+      ctx.beginPath();
+      for (let x = 0; x <= 512; x += 4) {
+        ctx.lineTo(
+          x,
+          y +
+            9 * Math.sin((x * Math.PI) / 128 + seed) +
+            3 * Math.sin((x * Math.PI) / 32 + i),
+        );
+      }
+      ctx.strokeStyle = i % 2 ? "rgba(255,245,213,.19)" : "rgba(55,33,39,.13)";
+      ctx.lineWidth = 3 + ((seed * i * 7) % 18);
+      ctx.stroke();
+    }
+  }
   // Uneven, translucent patches imitate a lightly worked colored-pencil surface.
   for (let i = 0; i < 180; i++) {
     const x = random() * 512,
@@ -223,7 +244,6 @@ export function sketchedRings() {
       material,
     ),
   );
-  group.rotation.x = 1.08;
-  group.rotation.z = -0.34;
+  group.rotation.set(1.08, 0, -0.34, "ZXY");
   return group;
 }

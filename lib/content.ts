@@ -1,3 +1,4 @@
+import { studioServices } from "./studio";
 export type Locale = "en" | "fa";
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const publicPath = (path: string) =>
@@ -107,6 +108,45 @@ export const planets = [
     levelFa: "محتوای کوتاه و اجتماعی",
     target: "editing",
   },
+  ...studioServices.map((service) => ({
+    id: service.id,
+    en: service.en,
+    fa: service.fa,
+    ...(
+      {
+        logo: {
+          color: "#e9b882",
+          tag: ["Illustrator", "SVG", "Brand identity"],
+          levelEn: "Visual identity",
+          levelFa: "هویت بصری",
+          enText:
+            "The Scalp Yasamin logo pairs a hair follicle with a leaf. For Glam Touch, I used a monogram and a fine line drawing.",
+          faText:
+            "در نشان اسکالپ یاسمین، ریشهٔ مو به برگ تبدیل می‌شود. این ترکیب، مراقبت از مو را با فرم‌های گیاهی پیوند می‌دهد.",
+        },
+        "3d-render": {
+          color: "#7dbfda",
+          tag: ["Blender", "Materials", "Lighting"],
+          levelEn: "Still life",
+          levelFa: "تصویر سه‌بعدی",
+          enText:
+            "The same YS monogram, cast as a medallion or set in orbit. See how light and surface texture change its character.",
+          faText:
+            "نشان YS را یک بار روی مدال و بار دیگر میان مدارها ببینید. نور و بافت سطح، هر بار حس متفاوتی به آن می‌دهند.",
+        },
+        "3d-animation": {
+          color: "#e89989",
+          tag: ["Blender", "Camera", "Motion"],
+          levelEn: "Brand films",
+          levelFa: "ویدئوهای برند",
+          enText:
+            "In these short YS and Brew Hub films, camera moves and shifting light reveal the shape of a logo one detail at a time.",
+          faText:
+            "در این ویدئوهای کوتاه برای YS و برو هاب، حرکت دوربین و تغییر نور، جزئیات لوگو را به‌تدریج آشکار می‌کنند.",
+        },
+      } as const
+    )[service.id],
+  })),
 ] as const;
 export const copy = {
   en: {
@@ -120,10 +160,10 @@ export const copy = {
       "I’m Yasamin, a frontend-focused developer exploring the space between thoughtful interfaces and visual storytelling.",
     explore: "Explore my work",
     contact: "Let’s talk",
-    solarNote: "Seven worlds. One curious mind.",
+    solarNote: "Ten worlds. One curious mind.",
     solarHint: "Choose a planet to explore",
-    pause: "Pause orbit",
-    resume: "Resume orbit",
+    pause: "Pause",
+    resume: "Resume",
     workEyebrow: "01 / THE WORKBENCH",
     workTitle: "Ideas, brought into the world.",
     workIntro:
@@ -203,10 +243,10 @@ export const copy = {
       "من یاسمینم؛ توسعه‌دهنده‌ای با تمرکز بر فرانت‌اند که میان رابط‌های فکرشده و روایت بصری، مسیر خودش را پیدا می‌کند.",
     explore: "دیدن کارهای من",
     contact: "گفت‌وگو کنیم",
-    solarNote: "هفت جهان؛ یک ذهن کنجکاو.",
+    solarNote: "ده جهان؛ یک ذهن کنجکاو.",
     solarHint: "یک سیاره را برای آشنایی بیشتر انتخاب کنید",
-    pause: "توقف گردش",
-    resume: "ادامه گردش",
+    pause: "توقف",
+    resume: "ادامه",
     workEyebrow: "۰۱ / میز کار",
     workTitle: "ایده‌هایی که شکل گرفته‌اند.",
     workIntro:
@@ -215,8 +255,7 @@ export const copy = {
     demo: "دیدن پروژه",
     visualEyebrow: "۰۲ / دفتر طراحی",
     visualTitle: "بیرون از ویرایشگر کد.",
-    visualIntro:
-      "مجموعه‌ای از طراحی نشان، رندر سه‌بعدی و آثار چاپی.",
+    visualIntro: "مجموعه‌ای از طراحی نشان، رندر سه‌بعدی و آثار چاپی.",
     motionEyebrow: "۰۳ / در حرکت",
     motionTitle: "یک تصویر ثابت، فقط آغاز ماجراست.",
     motionIntro:
