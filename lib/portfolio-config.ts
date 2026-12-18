@@ -121,7 +121,7 @@ export const defaultPortfolioConfig: PortfolioConfig = {
   ].map(([id,en,fa,nEn,nFa,category]) => ({ id, imageUrl:media(`${plainArtworkFiles.get(id) ?? id}.webp`), title:b(en,fa), note:b(nEn,nFa), category, visible:true })),
   motion: [
     ["ys-orrery","YS · Orrery","YS · منظومه","3D logo animation","انیمیشن سه‌بعدی نشان",false],
-    ["ys-transit","YS · Transit","YS · گذر","3D logo animation","انیمیشن سه‌بعدی نشان",false],
+    ["ys-transit","YS · Transit","YS · گذر","2D logo animation","انیمیشن دوبعدی نشان",false],
     ["brew-1","Brew Hub · Olive Relief","Brew Hub · Olive Relief","Brand motion concept","اتود موشن برند",false],
     ["brew-2","Brew Hub · Brass Orbit","Brew Hub · Brass Orbit","Brand motion concept","اتود موشن برند",false],
     ["social-network","Social Network","Social Network","After Effects · 8 sec · motion study","افتر افکتس · ۸ ثانیه · تمرین موشن",false],

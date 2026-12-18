@@ -13,7 +13,7 @@ import {
 } from "react";
 import { planets, copy, type Locale } from "@/lib/content";
 import { SkyDetails, Moons } from "./SkyDetails";
-import { placePlanetNote, makeChart, type SolarFrame } from "./solar-layout";
+import { makeChart, type OrbitTarget, type SolarFrame } from "./solar-layout";
 const Canvas = dynamic(() => import("./SolarCanvas"), { ssr: false });
 function subscribeMotion(cb: () => void) {
   const query = matchMedia("(prefers-reduced-motion: reduce)");
@@ -37,6 +37,7 @@ export function Solar({ locale }: { locale: Locale }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const noteRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<SVGPathElement>(null);
+  const destination = useRef<OrbitTarget | null>(null);
   const lastFrame = useRef<SolarFrame | null>(null);
   const placement = useRef<{
     x: number;
@@ -79,7 +80,8 @@ export function Solar({ locale }: { locale: Locale }) {
 
   // One animation clock drives spheres, hit targets, labels, and the orbit drawings.
   const onFrame = useCallback(
-    ({ points, width, height }: SolarFrame) => {
+    ({ points, width, height, moving = false }: SolarFrame) => {
+      stageRef.current?.parentElement?.toggleAttribute("data-shifting", moving);
       lastFrame.current = { points, width, height };
       drawLine();
       const resized =
@@ -120,7 +122,11 @@ export function Solar({ locale }: { locale: Locale }) {
       const width = stage.clientWidth,
         height = stage.clientHeight;
       onFrame({
-        points: makeChart(width, height).points(0, true),
+        points: makeChart(width, height).points(
+          0,
+          true,
+          destination.current?.angles,
+        ),
         width,
         height,
       });
@@ -165,30 +171,52 @@ export function Solar({ locale }: { locale: Locale }) {
   }, []);
   useLayoutEffect(() => {
     const stage = stageRef.current,
-      card = noteRef.current;
-    if (!stage || !card || !noteVisible || privacyOpen) return;
+      card = privacyOpen
+        ? document.querySelector<HTMLElement>("#chart-privacy .cookie-note")
+        : noteRef.current;
+    if (!stage || !card || (!noteVisible && !privacyOpen)) return;
+    let lastSize = "";
     const position = () => {
       const width = stage.clientWidth,
         height = stage.clientHeight;
       if (width < 1030) {
+        stage.parentElement?.removeAttribute("data-docked");
+        destination.current = null;
+        stage.parentElement?.removeAttribute("data-shifting");
         placement.current = null;
         return;
       }
       const w = card.offsetWidth,
         h = card.offsetHeight;
-      const points = makeChart(width, height).points(0, true);
+      const chart = makeChart(width, height);
       const labels = buttonRefs.current.map((b) => {
         const label = b!.querySelector<HTMLElement>(".planet-label")!;
         return { width: label.offsetWidth, height: label.offsetHeight };
       });
-      const { x, y } = placePlanetNote(
-        { width, height, points },
+      const key = JSON.stringify([width, height, w, h, labels]);
+      if (key === lastSize) return;
+      lastSize = key;
+      const { x, y, angles, dock } = chart.arrange(
         active,
-        w,
-        h,
+        { width: w, height: h },
         labels,
+        privacyOpen,
       );
-      placement.current = { x, y, w, h, index: active };
+      stage.parentElement?.toggleAttribute("data-docked", !!dock);
+      const old = destination.current;
+      const animate =
+        !fallback && !reduced && old?.width === width && old.height === height;
+      destination.current = { width, height, angles };
+      stage.parentElement?.toggleAttribute(
+        "data-shifting",
+        !fallback &&
+          (!animate ||
+            angles.some((a, i) => Math.abs(a - old.angles[i]) > 0.001)),
+      );
+      if (fallback)
+        onFrame({ width, height, points: chart.points(0, true, angles) });
+      placement.current =
+        privacyOpen || dock ? null : { x, y, w, h, index: active };
       card.style.setProperty("--note-x", x + "px");
       card.style.setProperty("--note-y", y + "px");
       drawLine();
@@ -204,7 +232,7 @@ export function Solar({ locale }: { locale: Locale }) {
       observer.disconnect();
       placement.current = null;
     };
-  }, [active, noteVisible, privacyOpen, drawLine]);
+  }, [active, noteVisible, privacyOpen, drawLine, fallback, reduced, onFrame]);
   const paused = manualPause || hover || focus || reduced || privacyOpen;
   useEffect(() => {
     if (!noteVisible || paused) return;
@@ -245,6 +273,7 @@ export function Solar({ locale }: { locale: Locale }) {
         {!fallback && (
           <Canvas
             active={active}
+            destination={destination}
             reduced={reduced}
             paused={paused}
             onReady={onReady}

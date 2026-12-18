@@ -36,3 +36,14 @@ test("a mixed design order supports multiple stills and both currencies", () => 
   assert.equal(scopeEstimate(items, "fa").subtotal, 190_000_000);
   assert.ok(!validScope({ ...items, logo: 2 }));
 });
+
+test("YS Transit is a 2D motion graphic while Orrery is a 3D animation", () => {
+  const transit = defaultPortfolioConfig.motion.find(
+    (item) => item.id === "ys-transit",
+  );
+  assert.ok(transit);
+  assert.equal(motionSubject(transit), "motion");
+  assert.match(transit.note.en, /2D/);
+  assert.match(transit.note.fa, /دوبعدی/);
+  assert.equal(motionSubject({ id: "ys-orrery" }), "3d-animation");
+});

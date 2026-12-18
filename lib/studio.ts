@@ -51,7 +51,7 @@ export function artworkSubject(category: string) {
 export function motionSubject(item: { id: string; category?: string }) {
   return (
     item.category ??
-    (/^(ys-(orrery|transit)|brew-(reel-)?[123])$/.test(item.id)
+    (/^(ys-orrery|brew-(reel-)?[123])$/.test(item.id)
       ? "3d-animation"
       : "motion")
   );

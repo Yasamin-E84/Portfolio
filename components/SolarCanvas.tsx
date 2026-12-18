@@ -2,7 +2,12 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { planets } from "@/lib/content";
-import { makeChart, sunLayout, type SolarFrame } from "./solar-layout";
+import {
+  makeChart,
+  sunLayout,
+  type OrbitTarget,
+  type SolarFrame,
+} from "./solar-layout";
 import {
   pigmentTexture,
   pencilShading,
@@ -12,6 +17,7 @@ import {
 
 export default function SolarCanvas({
   active,
+  destination,
   paused,
   reduced,
   onReady,
@@ -19,6 +25,7 @@ export default function SolarCanvas({
   onFrame,
 }: {
   active: number;
+  destination: React.RefObject<OrbitTarget | null>;
   paused: boolean;
   reduced: boolean;
   onReady: () => void;
@@ -112,6 +119,12 @@ export default function SolarCanvas({
     );
     sun.add(sunSurface, inkContours(31, true));
     scene.add(sun);
+    let targetPlan: OrbitTarget | null = null;
+    let current: number[] = [],
+      from: number[] = [],
+      to: number[] = [];
+    let motionStart = 0,
+      moving = false;
     let elapsed = 0,
       chart: ReturnType<typeof makeChart>;
     let w = 1000,
@@ -127,6 +140,10 @@ export default function SolarCanvas({
       w = target.clientWidth;
       h = target.clientHeight;
       chart = makeChart(w, h);
+      current = chart.angles;
+      to = current;
+      moving = false;
+      targetPlan = null;
       renderer.setSize(w, h);
       camera.left = -w / 2;
       camera.right = w / 2;
@@ -146,10 +163,24 @@ export default function SolarCanvas({
     intersection.observe(target);
     function draw(time: number) {
       frame = requestAnimationFrame(draw);
-      if (!visible || document.hidden || time - last < (reduced ? 150 : 32))
+      if (!visible || document.hidden || time - last < (reduced ? 0 : 32))
         return;
+      const desired = destination.current;
+      const plan =
+        desired?.width === w && desired.height === h ? desired : null;
+      const changed = targetPlan !== plan;
+      if (changed) {
+        targetPlan = plan;
+        from = current;
+        to = plan?.angles ?? chart.angles;
+        motionStart = time;
+        moving = !reduced && from.some((a, i) => Math.abs(a - to[i]) > 0.001);
+        if (!moving) current = to;
+      }
       if (
         completed &&
+        !changed &&
+        !moving &&
         (reduced || stopped.current) &&
         drawnSelection === selected.current &&
         !forceDraw
@@ -162,7 +193,14 @@ export default function SolarCanvas({
       if (!completed || !stopped.current)
         elapsed += Math.min(90, time - (last || time));
       last = time;
-      const points = chart.points(elapsed, reduced);
+      // Interpolate angles, keeping meshes and accessible hit targets on the same arcs.
+      if (moving) {
+        const t = Math.min(1, (time - motionStart) / 520);
+        const mix = t * t * (3 - 2 * t);
+        current = from.map((a, i) => a + (to[i] - a) * mix);
+        moving = t < 1;
+      }
+      const points = chart.points(elapsed, reduced, current);
       const progress = reduced || completed ? 1 : Math.min(1, elapsed / 1450);
       const travel = Math.min(1, progress / 0.74);
       const ease = travel * travel * (3 - 2 * travel);
@@ -204,7 +242,7 @@ export default function SolarCanvas({
                 : turn * (1 + i * 0.06);
         }
       });
-      onFrame({ points, width: w, height: h });
+      onFrame({ points, width: w, height: h, moving });
       renderer.render(scene, camera);
       if (progress === 1 && !completed) {
         completed = true;
@@ -245,6 +283,6 @@ export default function SolarCanvas({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [reduced, onReady, onFailure, onFrame]);
+  }, [reduced, onReady, onFailure, onFrame, destination]);
   return <div ref={host} className="solar-canvas" aria-hidden="true" />;
 }

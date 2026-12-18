@@ -4389,8 +4389,8 @@ body:before {
 @keyframes space-drift {to {transform:translate(3px,-5px) rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){.sky-details svg{animation:none}}
 .sky-details .sky-relay {width:clamp(46px,4.8vw,84px);left:13%;top:10%}
-.sky-details .sky-probe {width:clamp(33px,3vw,56px);left:70%;top:28%;rotate:52deg;animation-delay:-5s}
-.sky-details .sky-traveller {width:clamp(100px,9.5vw,160px);right:-.5%;top:60%;animation-delay:-8s}
+.sky-details .sky-probe {width:clamp(33px,3vw,56px);left:43%;top:11%;rotate:52deg;animation-delay:-5s}
+.sky-details .sky-traveller {width:clamp(100px,9.5vw,160px);right:-.5%;top:9%;animation-delay:-8s}
 .sky-details .sky-stones {width:15%;left:11%;top:79%;opacity:.8;animation-duration:31s}
 .hero .planet-button .sky-moons {width:200%;height:200%;inset:-50%;overflow:visible}
 .planet-connector {z-index:3;fill:none;stroke:#ddcda7;stroke-width:1;opacity:.78}
@@ -4404,7 +4404,7 @@ body:before {
 @media(max-width:569px){
  .sky-details .sky-traveller {width:clamp(58px,16vw,73px);right:-2%;top:32%}
  .sky-details .sky-relay {width:8%;left:28%;top:26%}
- .sky-details .sky-stones {width:19%;left:43%;top:63%}
+ .sky-details .sky-stones {width:16%;left:36%;top:63%}
 }
 
 .hero .solar-stage {height: max(660px, calc(100svh - 167px));}
@@ -4483,7 +4483,13 @@ body:before {
   .hero .chart-notes {position:absolute;inset:0;width:auto;pointer-events:none;z-index:4}
   .hero .chart-notes .planet-info,.hero .chart-notes .cookie-note {position:absolute;pointer-events:auto;width:clamp(340px,31vw,354px);transform:rotate(.35deg)}
   .hero .chart-notes .planet-info {left:var(--note-x);top:var(--note-y)}
-  .hero .chart-notes .cookie-note {left:50%;top:49%;transform:translate(-50%,-50%) rotate(-.6deg)}
+  .hero .chart-notes .cookie-note {left:var(--note-x,40%);top:var(--note-y,30%);transform:rotate(-.6deg)}
+  .hero .solar[data-docked] .chart-notes {position:relative;margin:26px auto 0}
+  .hero .solar[data-docked] .chart-notes :is(.planet-info,.cookie-note) {position:relative;inset:auto;margin:auto}
+  .hero .solar[data-docked] .planet-connector {display:none}
+  .hero .solar[data-shifting] .chart-notes, .hero .solar[data-shifting] .planet-connector {opacity:0}
+  .hero .solar[data-shifting] .chart-notes .planet-info,.hero .solar[data-shifting] .chart-notes .cookie-note {pointer-events:none}
+  .hero .solar:not([data-shifting]) .chart-notes {transition:opacity .15s ease-out}
   .hero .planet-info-body h2 {font-size:28px}
   .hero .solar-stage {height:auto;min-height:max(686px,calc(100svh - 167px));align-self:stretch}
   .hero .planet-info-body > p {font-size:14px;line-height:1.55}

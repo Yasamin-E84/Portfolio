@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  makeChart,
-  placePlanetNote,
-  sunLayout,
-} from "../components/solar-layout";
+import { makeChart, sunLayout } from "../components/solar-layout";
 import { planets, workSubjects } from "../lib/content";
 import { studioServices } from "../lib/studio";
 
@@ -69,6 +65,15 @@ test("planet disks, rings and hit targets keep their clearance throughout each o
         ),
       );
       positions.forEach(({ x, y }, i) => {
+        if (i > 0)
+          assert.ok(
+            Math.hypot(x - sun.x, y - sun.y) >
+              Math.hypot(
+                positions[i - 1].x - sun.x,
+                positions[i - 1].y - sun.y,
+              ),
+            "orbits must stay in solar order",
+          );
         assert.ok(
           x - sizes[i] > 0 &&
             x + sizes[i] < w &&
@@ -98,22 +103,22 @@ test("the taped note moves with the selection and leaves the planets accessible"
     [1600, 733],
     [1920, 913],
   ]) {
-    const points = makeChart(width, height).points(0, true);
+    const chart = makeChart(width, height);
+    const points = chart.points(0, true);
     const labels = points.map(() => ({ width: 110, height: 39 }));
     const w = Math.min(354, Math.max(340, width * 0.31)),
       h = 269;
     const positions = new Set<number>();
     for (let i = 0; i < points.length; i++) {
-      const { x, y } = placePlanetNote(
-        { points, width, height },
+      const { x, y, angles } = chart.arrange(
         i,
-        w,
-        h,
+        { width: w, height: h },
         labels,
       );
+      const arranged = chart.points(0, true, angles);
       positions.add(x);
       assert.ok(x > 0 && y > 0 && x + w < width && y + h < height);
-      for (const [index, p] of points.entries()) {
+      for (const [index, p] of arranged.entries()) {
         const rx = Math.max(55, p.radius * (index === 5 ? 2.14 : 1.25));
         assert.ok(
           x + w < p.x - rx ||
@@ -125,5 +130,56 @@ test("the taped note moves with the selection and leaves the planets accessible"
       }
     }
     assert.ok(positions.size > 2);
+  }
+});
+
+test("changing cards keeps each world on its own track, including mid-transition", () => {
+  for (const [width, height] of [
+    [1030, 686],
+    [1280, 686],
+    [1366, 686],
+    [1600, 733],
+    [1920, 913],
+  ]) {
+    const chart = makeChart(width, height),
+      sun = sunLayout(width, height);
+    const labels = [90, 87, 87, 93, 105, 154, 119, 89].map((width) => ({
+      width,
+      height: 43,
+    }));
+    const plans = [
+      chart.angles,
+      ...[271, 251, 235, 227, 235, 241, 245, 222, 265].map((h, i) => {
+        const plan = chart.arrange(
+          i % 8,
+          { width: Math.min(354, Math.max(340, width * 0.31)), height: h },
+          labels,
+          i === 8,
+        );
+        assert.ok(!plan.dock);
+        return plan.angles;
+      }),
+    ];
+    const distance = ({ x, y }: { x: number; y: number }) =>
+      Math.hypot(x - sun.x, y - sun.y);
+    const reference = chart.points(0, true).map(distance);
+    for (const start of plans)
+      for (const end of plans) {
+        for (const mix of [0, 0.25, 0.5, 0.75, 1]) {
+          const points = chart.points(
+            0,
+            true,
+            start.map((a, i) => a + (end[i] - a) * mix),
+          );
+          points.forEach((p, i) => {
+            assert.ok(Math.abs(distance(p) - reference[i]) < 0.001);
+            for (const q of points.slice(i + 1)) {
+              assert.ok(
+                Math.hypot(p.x - q.x, p.y - q.y) > p.radius + q.radius + 5,
+              );
+            }
+          });
+        }
+      }
   }
 });
