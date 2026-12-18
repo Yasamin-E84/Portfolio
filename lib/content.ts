@@ -175,7 +175,7 @@ export const planets = worlds.map(([world, worldFa, id, color]) => {
   const subject =
     id === "3d" ? threeD : workSubjects.find((item) => item.id === id);
   if (!subject) throw new Error("Missing work subject " + id);
-  return { ...subject, world, worldFa, color };
+  return { ...subject, id, world, worldFa, color };
 });
 export const copy = {
   en: {

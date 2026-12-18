@@ -15,10 +15,47 @@ import { planets, copy, type Locale } from "@/lib/content";
 import { SkyDetails, Moons } from "./SkyDetails";
 import {
   makeChart,
+  placeNote,
+  leader,
+  type Placement,
   captions,
   sunLayout,
   type SolarFrame,
 } from "./solar-layout";
+const descriptions = {
+  frontend: [
+    "Responsive React interfaces in English and Persian.",
+    "رابط‌های واکنش‌گرا با ری‌اکت، به فارسی و انگلیسی.",
+  ],
+  backend: [
+    "APIs and form validation for real projects.",
+    "ساخت API و اعتبارسنجی فرم‌ها در پروژه‌های وب.",
+  ],
+  database: [
+    "Data models for menus, orders and messages.",
+    "طراحی داده‌های منو، سفارش و پیام‌ها.",
+  ],
+  visual: [
+    "Vector illustrations, posters and print layouts.",
+    "تصویرسازی برداری و طراحی پوستر و اقلام چاپی.",
+  ],
+  logo: [
+    "Monograms and marks for beauty brands.",
+    "طراحی مونوگرام و نشان برای برندهای زیبایی.",
+  ],
+  motion: [
+    "Product and logo animation in After Effects.",
+    "انیمیشن محصول و لوگو با افترافکت.",
+  ],
+  editing: [
+    "Short films, social clips and fan edits.",
+    "تدوین ویدئوهای کوتاه، محتوای شبکه‌های اجتماعی و فن‌ادیت.",
+  ],
+  "3d": [
+    "Still renders and animated logos for YS and Brew Hub.",
+    "رندر و انیمیشن لوگو برای YS و برو هاب.",
+  ],
+};
 const Canvas = dynamic(() => import("./SolarCanvas"), { ssr: false });
 function subscribeMotion(cb: () => void) {
   const query = matchMedia("(prefers-reduced-motion: reduce)");
@@ -40,6 +77,13 @@ export function Solar({ locale }: { locale: Locale }) {
     [hover, setHover] = useState(false),
     [focus, setFocus] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  const noteRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<SVGPathElement>(null);
+  const paper = useRef({ width: 0, height: 0 });
+  const compact = useRef<{ width: number; height: number } | undefined>(
+    undefined,
+  );
+  const placement = useRef<Placement | undefined>(undefined);
   const selection = useRef(active);
   const sizes = useRef<{ width: number; height: number }[]>([]);
   const sides = useRef<number[]>([]);
@@ -59,6 +103,8 @@ export function Solar({ locale }: { locale: Locale }) {
       dimensions.current.width !== width ||
       dimensions.current.height !== height;
     if (resized) {
+      placement.current = undefined;
+      compact.current = undefined;
       dimensions.current = { width, height };
       const chart = makeChart(width, height);
       const sun = sunLayout(width, height);
@@ -75,25 +121,72 @@ export function Solar({ locale }: { locale: Locale }) {
         path?.setAttribute("d", chart.path(index)),
       );
     }
+    const card = noteRef.current;
+    if (card && paper.current.width) {
+      const active = selection.current;
+      if (placement.current?.index !== active) compact.current = undefined;
+      const p = points[active];
+      let note = placeNote(
+        frame,
+        active,
+        compact.current ?? paper.current,
+        placement.current,
+      );
+      // Only fold a note when its full description would put it across the chart.
+      const fold =
+        !!compact.current ||
+        !note ||
+        Math.hypot(
+          Math.max(0, Math.abs(note.x - p.x) - note.w),
+          Math.max(0, Math.abs(note.y - p.y) - note.h),
+        ) >
+          p.radius + 105;
+      card.classList.toggle("is-compact", fold);
+      if (fold && !compact.current) {
+        compact.current = {
+          width: card.offsetWidth,
+          height: card.offsetHeight,
+        };
+        note = placeNote(frame, active, compact.current, placement.current);
+      }
+      placement.current = note;
+      const left = note
+        ? note.x - note.w
+        : (width - (compact.current ?? paper.current).width) / 2;
+      const top = note ? note.y - note.h : height + 18;
+      card.style.transform =
+        "translate3d(" + left + "px," + top + "px,0) rotate(-.8deg)";
+      card.parentElement?.classList.toggle("docked", !note);
+      lineRef.current?.setAttribute(
+        "d",
+        note ? leader(points[selection.current], note) : "",
+      );
+    } else {
+      card?.parentElement?.classList.remove("docked");
+      placement.current = undefined;
+      lineRef.current?.removeAttribute("d");
+    }
     const positions =
       sizes.current.length === points.length
-        ? captions(frame, sizes.current, selection.current, sides.current)
+        ? captions(
+            frame,
+            sizes.current,
+            selection.current,
+            sides.current,
+            placement.current,
+          )
         : [];
     sides.current = positions.map((item) => item.side);
     points.forEach((point, index) => {
       const button = buttonRefs.current[index];
       if (button) {
-        button.style.opacity = String(point.opacity);
-        button.style.pointerEvents = point.opacity > 0.6 ? "" : "none";
-        button.tabIndex = point.opacity > 0.6 ? 0 : -1;
         button.style.setProperty("--diameter", point.radius * 2 + "px");
         const label = button.lastElementChild as HTMLElement;
         const pos = positions[index];
         if (pos && label) {
           label.style.transform = `translate(-50%, -50%) translate(${pos.x}px,${pos.y}px)`;
           label.style.opacity = pos.side === -1 ? "0" : "1";
-          label.style.pointerEvents =
-            pos.side === -1 || point.opacity <= 0.6 ? "none" : "auto";
+          label.style.pointerEvents = pos.side === -1 ? "none" : "auto";
         }
         button.style.transform = `translate3d(${point.x}px,${point.y}px,0) translate(-50%,-50%)`;
       }
@@ -192,7 +285,15 @@ export function Solar({ locale }: { locale: Locale }) {
     const labels = buttonRefs.current.map((b) =>
       b!.querySelector<HTMLElement>(".planet-label")!,
     );
+    const note = noteRef.current;
+    note?.classList.remove("is-compact");
+    compact.current = undefined;
     const measure = () => {
+      if (!note?.classList.contains("is-compact"))
+        paper.current = {
+          width: note?.offsetWidth || 0,
+          height: note?.offsetHeight || 0,
+        };
       sizes.current = labels.map((l) => ({
         width: l.offsetWidth,
         height: l.offsetHeight,
@@ -202,8 +303,9 @@ export function Solar({ locale }: { locale: Locale }) {
     measure();
     const observer = new ResizeObserver(measure);
     labels.forEach((label) => observer.observe(label));
+    if (note) observer.observe(note);
     return () => observer.disconnect();
-  }, [active, paused, onFrame]);
+  }, [active, paused, onFrame, noteVisible, privacyOpen]);
   const tourPaused = paused || hover || privacyOpen;
   useEffect(() => {
     if (!noteVisible || tourPaused) return;
@@ -256,6 +358,9 @@ export function Solar({ locale }: { locale: Locale }) {
               : "در حال آماده‌سازی منظومه…"}
           </span>
         )}
+        <svg className="planet-connector" aria-hidden="true">
+          <path ref={lineRef} />
+        </svg>
         <div className="planet-controls" role="group" aria-label={c.solarHint}>
           {planets.map((p, i) => (
             <button
@@ -313,15 +418,9 @@ export function Solar({ locale }: { locale: Locale }) {
                 const delta = ["ArrowRight", "ArrowDown"].includes(event.key)
                   ? 1
                   : -1;
-                for (let step = 1; step <= planets.length; step++) {
-                  const next =
-                    (i + step * delta + planets.length) % planets.length;
-                  const button = buttonRefs.current[next];
-                  if (button?.tabIndex === 0) {
-                    button.focus({ preventScroll: true });
-                    break;
-                  }
-                }
+                buttonRefs.current[
+                  (i + delta + planets.length) % planets.length
+                ]?.focus({ preventScroll: true });
               }}
             >
               <Moons world={p.world} />
@@ -347,6 +446,7 @@ export function Solar({ locale }: { locale: Locale }) {
       <div className="chart-notes">
         <div id="chart-privacy" />
         <div
+          ref={noteRef}
           hidden={!noteVisible || privacyOpen}
           className="planet-info is-positioned"
           id="planet-card"
@@ -395,50 +495,21 @@ export function Solar({ locale }: { locale: Locale }) {
               </button>
             </div>
           </div>
-          <div
-            className="planet-index-strip"
-            role="group"
-            dir="ltr"
-            aria-label={c.solarHint}
-          >
-            {planets.map((world, i) => (
-              <button
-                type="button"
-                key={world.id}
-                title={
-                  locale === "en"
-                    ? world.world + " · " + world.en
-                    : world.worldFa + " · " + world.fa
-                }
-                aria-label={
-                  locale === "en"
-                    ? "Show note for " + world.world + " · " + world.en
-                    : "نمایش یادداشت " + world.worldFa + " · " + world.fa
-                }
-                aria-controls="planet-card"
-                aria-pressed={i === active}
-                onClick={() => setActive(i)}
-              >
-                <span style={{ "--tint": world.color } as CSSProperties} />
-              </button>
-            ))}
-          </div>
           <div className="planet-info-body">
             <h2 aria-live={paused ? "polite" : "off"}>
               {locale === "en" ? planet.en : planet.fa}
             </h2>
-            <p>{locale === "en" ? planet.enText : planet.faText}</p>
-            <div className="planet-tags">
-              {planet.tag.map((t) => (
-                <span key={t}>{t}</span>
-              ))}
-            </div>
+            <p>{descriptions[planet.id][locale === "en" ? 0 : 1]}</p>
             <Link
               className="text-link"
               prefetch={false}
               href={`/${locale}/works?category=${planet.id}`}
             >
-              {c.viewWork} <span aria-hidden="true">↗</span>
+              <span className="full-link">{c.viewWork}</span>
+              <span className="short-link">
+                {locale === "en" ? planet.en : planet.fa}
+              </span>{" "}
+              <span aria-hidden="true">↗</span>
             </Link>
           </div>
           <div
