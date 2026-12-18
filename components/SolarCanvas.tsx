@@ -2,12 +2,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { planets } from "@/lib/content";
-import {
-  makeChart,
-  sunLayout,
-  type OrbitTarget,
-  type SolarFrame,
-} from "./solar-layout";
+import { makeChart, sunLayout, type SolarFrame } from "./solar-layout";
 import {
   pigmentTexture,
   pencilShading,
@@ -17,7 +12,6 @@ import {
 
 export default function SolarCanvas({
   active,
-  destination,
   paused,
   reduced,
   onReady,
@@ -25,7 +19,6 @@ export default function SolarCanvas({
   onFrame,
 }: {
   active: number;
-  destination: React.RefObject<OrbitTarget | null>;
   paused: boolean;
   reduced: boolean;
   onReady: () => void;
@@ -112,19 +105,31 @@ export default function SolarCanvas({
     const sun = new THREE.Group();
     const sunSurface = new THREE.Mesh(
       geometry,
-      new THREE.MeshToonMaterial({
-        map: pigmentTexture("#bc944f", 31),
-        gradientMap,
+      new THREE.ShaderMaterial({
+        uniforms: { pigment: { value: pigmentTexture("#e7a443", 31) } },
+        vertexShader: `
+          varying vec2 vMap;
+          varying float facing;
+          void main(){
+            vMap=uv;
+            facing=max(0.,normalize(normalMatrix*normal).z);
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          }`,
+        // Solar limb darkening keeps the centre luminous through the pencil marks.
+        fragmentShader: `
+          uniform sampler2D pigment;
+          varying vec2 vMap;
+          varying float facing;
+          void main(){
+            float limb=1.0-clamp(facing,0.,1.);
+            vec3 wash = texture2D(pigment,vMap).rgb;
+            gl_FragColor=vec4(wash*mix(vec3(1.09,1.14,1.03),vec3(.69,.24,.14),pow(limb,1.5)),1.0);
+            #include <colorspace_fragment>
+          }`,
       }),
     );
     sun.add(sunSurface, inkContours(31, true));
     scene.add(sun);
-    let targetPlan: OrbitTarget | null = null;
-    let current: number[] = [],
-      from: number[] = [],
-      to: number[] = [];
-    let motionStart = 0,
-      moving = false;
     let elapsed = 0,
       chart: ReturnType<typeof makeChart>;
     let w = 1000,
@@ -140,10 +145,6 @@ export default function SolarCanvas({
       w = target.clientWidth;
       h = target.clientHeight;
       chart = makeChart(w, h);
-      current = chart.angles;
-      to = current;
-      moving = false;
-      targetPlan = null;
       renderer.setSize(w, h);
       camera.left = -w / 2;
       camera.right = w / 2;
@@ -165,22 +166,8 @@ export default function SolarCanvas({
       frame = requestAnimationFrame(draw);
       if (!visible || document.hidden || time - last < (reduced ? 0 : 32))
         return;
-      const desired = destination.current;
-      const plan =
-        desired?.width === w && desired.height === h ? desired : null;
-      const changed = targetPlan !== plan;
-      if (changed) {
-        targetPlan = plan;
-        from = current;
-        to = plan?.angles ?? chart.angles;
-        motionStart = time;
-        moving = !reduced && from.some((a, i) => Math.abs(a - to[i]) > 0.001);
-        if (!moving) current = to;
-      }
       if (
         completed &&
-        !changed &&
-        !moving &&
         (reduced || stopped.current) &&
         drawnSelection === selected.current &&
         !forceDraw
@@ -193,16 +180,9 @@ export default function SolarCanvas({
       if (!completed || !stopped.current)
         elapsed += Math.min(90, time - (last || time));
       last = time;
-      // Interpolate angles, keeping meshes and accessible hit targets on the same arcs.
-      if (moving) {
-        const t = Math.min(1, (time - motionStart) / 520);
-        const mix = t * t * (3 - 2 * t);
-        current = from.map((a, i) => a + (to[i] - a) * mix);
-        moving = t < 1;
-      }
-      const points = chart.points(elapsed, reduced, current);
+      const points = chart.points(Math.max(0, elapsed - 1450), reduced);
       const progress = reduced || completed ? 1 : Math.min(1, elapsed / 1450);
-      const travel = Math.min(1, progress / 0.74);
+      const travel = Math.min(1, progress / 0.78);
       const ease = travel * travel * (3 - 2 * travel);
       const solar = sunLayout(w, h);
       sun.position.set(
@@ -210,7 +190,9 @@ export default function SolarCanvas({
         THREE.MathUtils.lerp(0, h / 2 - solar.y, ease),
         70,
       );
-      sun.scale.setScalar(solar.radius);
+      sun.scale.setScalar(
+        THREE.MathUtils.lerp(Math.min(w, h) * 0.34, solar.radius, ease),
+      );
       if (!reduced) sunSurface.rotation.y = elapsed * 0.000105;
       meshes.forEach((mesh, i) => {
         const point = points[i];
@@ -242,7 +224,7 @@ export default function SolarCanvas({
                 : turn * (1 + i * 0.06);
         }
       });
-      onFrame({ points, width: w, height: h, moving });
+      onFrame({ points, width: w, height: h });
       renderer.render(scene, camera);
       if (progress === 1 && !completed) {
         completed = true;
@@ -275,14 +257,19 @@ export default function SolarCanvas({
       });
       geometries.forEach((item) => item.dispose());
       materials.forEach((material) => {
-        if (material instanceof THREE.MeshToonMaterial) material.map?.dispose();
+        if (
+          material instanceof THREE.MeshToonMaterial ||
+          material instanceof THREE.MeshBasicMaterial
+        )
+          material.map?.dispose();
         material.dispose();
       });
+      sunSurface.material.uniforms.pigment.value.dispose();
       gradientMap.dispose();
       renderer.domElement.removeEventListener("webglcontextlost", lost);
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [reduced, onReady, onFailure, onFrame, destination]);
+  }, [reduced, onReady, onFailure, onFrame]);
   return <div ref={host} className="solar-canvas" aria-hidden="true" />;
 }

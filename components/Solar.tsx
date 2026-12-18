@@ -13,7 +13,12 @@ import {
 } from "react";
 import { planets, copy, type Locale } from "@/lib/content";
 import { SkyDetails, Moons } from "./SkyDetails";
-import { makeChart, type OrbitTarget, type SolarFrame } from "./solar-layout";
+import {
+  makeChart,
+  captions,
+  sunLayout,
+  type SolarFrame,
+} from "./solar-layout";
 const Canvas = dynamic(() => import("./SolarCanvas"), { ssr: false });
 function subscribeMotion(cb: () => void) {
   const query = matchMedia("(prefers-reduced-motion: reduce)");
@@ -35,42 +40,10 @@ export function Solar({ locale }: { locale: Locale }) {
     [hover, setHover] = useState(false),
     [focus, setFocus] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
-  const noteRef = useRef<HTMLDivElement>(null);
-  const lineRef = useRef<SVGPathElement>(null);
-  const destination = useRef<OrbitTarget | null>(null);
+  const selection = useRef(active);
+  const sizes = useRef<{ width: number; height: number }[]>([]);
+  const sides = useRef<number[]>([]);
   const lastFrame = useRef<SolarFrame | null>(null);
-  const placement = useRef<{
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-    index: number;
-  } | null>(null);
-  const drawLine = useCallback(() => {
-    const box = placement.current,
-      frame = lastFrame.current,
-      line = lineRef.current;
-    if (!box || !frame || !line) return;
-    const p = frame.points[box.index];
-    const x = Math.max(box.x + 12, Math.min(p.x, box.x + box.w - 12));
-    const y = Math.max(box.y + 12, Math.min(p.y, box.y + box.h - 12));
-    const dx = x - p.x,
-      dy = y - p.y;
-    // When a note sits underneath a planet, start the leader below its caption.
-    const underLabel = dy > 0 && Math.abs(dx) < dy;
-    const start = underLabel ? p.radius + 56 : p.radius + 12;
-    const fraction = Math.min(1, start / Math.max(1, Math.hypot(dx, dy)));
-    if (fraction === 1) {
-      line.removeAttribute("d");
-      return;
-    }
-    const sx = p.x + dx * fraction,
-      sy = p.y + dy * fraction;
-    line.setAttribute(
-      "d",
-      `M${sx},${sy} Q${(sx + x) / 2 + 11},${(sy + y) / 2 - 9} ${x},${y}`,
-    );
-  }, []);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const orbitRefs = useRef<(SVGPathElement | null)[]>([]);
   const orbitsSvgRef = useRef<SVGSVGElement>(null);
@@ -79,38 +52,56 @@ export function Solar({ locale }: { locale: Locale }) {
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // One animation clock drives spheres, hit targets, labels, and the orbit drawings.
-  const onFrame = useCallback(
-    ({ points, width, height, moving = false }: SolarFrame) => {
-      stageRef.current?.parentElement?.toggleAttribute("data-shifting", moving);
-      lastFrame.current = { points, width, height };
-      drawLine();
-      const resized =
-        dimensions.current.width !== width ||
-        dimensions.current.height !== height;
-      if (resized) {
-        dimensions.current = { width, height };
-        const chart = makeChart(width, height);
-        orbitsSvgRef.current?.setAttribute("viewBox", `0 0 ${width} ${height}`);
-
-        orbitRefs.current.forEach((path, index) =>
-          path?.setAttribute("d", chart.path(index)),
-        );
+  const onFrame = useCallback((frame: SolarFrame) => {
+    const { points, width, height } = frame;
+    lastFrame.current = frame;
+    const resized =
+      dimensions.current.width !== width ||
+      dimensions.current.height !== height;
+    if (resized) {
+      dimensions.current = { width, height };
+      const chart = makeChart(width, height);
+      const sun = sunLayout(width, height);
+      const disk = stageRef.current?.querySelector<HTMLElement>(".sun-study");
+      if (disk) {
+        disk.style.width = sun.radius * 2 + "px";
+        disk.style.height = sun.radius * 2 + "px";
+        disk.style.left = sun.x + "px";
+        disk.style.top = sun.y + "px";
       }
-      points.forEach((point, index) => {
-        const button = buttonRefs.current[index];
-        if (button) {
-          if (resized)
-            button.style.setProperty("--diameter", point.radius * 2 + "px");
-          button.style.transform = `translate3d(${point.x}px,${point.y}px,0) translate(-50%,-50%)`;
+      orbitsSvgRef.current?.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+      orbitRefs.current.forEach((path, index) =>
+        path?.setAttribute("d", chart.path(index)),
+      );
+    }
+    const positions =
+      sizes.current.length === points.length
+        ? captions(frame, sizes.current, selection.current, sides.current)
+        : [];
+    sides.current = positions.map((item) => item.side);
+    points.forEach((point, index) => {
+      const button = buttonRefs.current[index];
+      if (button) {
+        button.style.setProperty("--diameter", point.radius * 2 + "px");
+        const label = button.lastElementChild as HTMLElement;
+        const pos = positions[index];
+        if (pos && label) {
+          label.style.transform = `translate(-50%, -50%) translate(${pos.x}px,${pos.y}px)`;
+          label.style.opacity = pos.side === -1 ? "0" : "1";
+          label.style.pointerEvents = pos.side === -1 ? "none" : "auto";
         }
-      });
-    },
-    [drawLine],
-  );
+        button.style.transform = `translate3d(${point.x}px,${point.y}px,0) translate(-50%,-50%)`;
+      }
+    });
+  }, []);
+  const pauseRef = useRef(false);
   useEffect(() => {
     const stage = stageRef.current;
     if (!fallback || !stage) return;
     void import("./planet-ink").then(({ drawStill }) => {
+      const disk = stage.querySelector<HTMLCanvasElement>(".sun-study canvas");
+      if (disk) drawStill(disk, "#e7a443", 31, "Sun");
       stage
         .querySelectorAll<HTMLCanvasElement>(".fallback-sphere canvas")
         .forEach((el, index) => {
@@ -118,22 +109,43 @@ export function Solar({ locale }: { locale: Locale }) {
           drawStill(el, color, index + 1, world);
         });
     });
+    let width = 0,
+      height = 0,
+      chart: ReturnType<typeof makeChart>,
+      elapsed = 0,
+      last = 0,
+      frame = 0,
+      visible = true;
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    });
+    visibility.observe(stage);
+    const draw = (time: number) => {
+      frame = requestAnimationFrame(draw);
+      if (!width || !height || time - last < 32) return;
+      if (!visible || document.hidden || pauseRef.current) {
+        last = time;
+        return;
+      }
+      elapsed += Math.min(90, time - last);
+      last = time;
+      onFrame({ width, height, points: chart.points(elapsed, reduced) });
+    };
     const observer = new ResizeObserver(() => {
-      const width = stage.clientWidth,
-        height = stage.clientHeight;
-      onFrame({
-        points: makeChart(width, height).points(
-          0,
-          true,
-          destination.current?.angles,
-        ),
-        width,
-        height,
-      });
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      chart = makeChart(width, height);
+      dimensions.current.width = 0;
+      onFrame({ width, height, points: chart.points(elapsed, reduced) });
     });
     observer.observe(stage);
-    return () => observer.disconnect();
-  }, [fallback, onFrame]);
+    if (!reduced) frame = requestAnimationFrame(draw);
+    return () => {
+      observer.disconnect();
+      visibility.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [fallback, onFrame, reduced]);
   useEffect(
     () => () => {
       if (hoverTimer.current) clearTimeout(hoverTimer.current);
@@ -169,78 +181,33 @@ export function Solar({ locale }: { locale: Locale }) {
     observer.observe(slot, { childList: true });
     return () => observer.disconnect();
   }, []);
+  const paused = manualPause || focus || reduced;
   useLayoutEffect(() => {
-    const stage = stageRef.current,
-      card = privacyOpen
-        ? document.querySelector<HTMLElement>("#chart-privacy .cookie-note")
-        : noteRef.current;
-    if (!stage || !card || (!noteVisible && !privacyOpen)) return;
-    let lastSize = "";
-    const position = () => {
-      const width = stage.clientWidth,
-        height = stage.clientHeight;
-      if (width < 1030) {
-        stage.parentElement?.removeAttribute("data-docked");
-        destination.current = null;
-        stage.parentElement?.removeAttribute("data-shifting");
-        placement.current = null;
-        return;
-      }
-      const w = card.offsetWidth,
-        h = card.offsetHeight;
-      const chart = makeChart(width, height);
-      const labels = buttonRefs.current.map((b) => {
-        const label = b!.querySelector<HTMLElement>(".planet-label")!;
-        return { width: label.offsetWidth, height: label.offsetHeight };
-      });
-      const key = JSON.stringify([width, height, w, h, labels]);
-      if (key === lastSize) return;
-      lastSize = key;
-      const { x, y, angles, dock } = chart.arrange(
-        active,
-        { width: w, height: h },
-        labels,
-        privacyOpen,
-      );
-      stage.parentElement?.toggleAttribute("data-docked", !!dock);
-      const old = destination.current;
-      const animate =
-        !fallback && !reduced && old?.width === width && old.height === height;
-      destination.current = { width, height, angles };
-      stage.parentElement?.toggleAttribute(
-        "data-shifting",
-        !fallback &&
-          (!animate ||
-            angles.some((a, i) => Math.abs(a - old.angles[i]) > 0.001)),
-      );
-      if (fallback)
-        onFrame({ width, height, points: chart.points(0, true, angles) });
-      placement.current =
-        privacyOpen || dock ? null : { x, y, w, h, index: active };
-      card.style.setProperty("--note-x", x + "px");
-      card.style.setProperty("--note-y", y + "px");
-      drawLine();
+    pauseRef.current = paused;
+    selection.current = active;
+    const labels = buttonRefs.current.map((b) =>
+      b!.querySelector<HTMLElement>(".planet-label")!,
+    );
+    const measure = () => {
+      sizes.current = labels.map((l) => ({
+        width: l.offsetWidth,
+        height: l.offsetHeight,
+      }));
+      if (lastFrame.current) onFrame(lastFrame.current);
     };
-    position();
-    const observer = new ResizeObserver(position);
-    observer.observe(stage);
-    observer.observe(card);
-    buttonRefs.current.forEach((button) => {
-      if (button) observer.observe(button.querySelector(".planet-label")!);
-    });
-    return () => {
-      observer.disconnect();
-      placement.current = null;
-    };
-  }, [active, noteVisible, privacyOpen, drawLine, fallback, reduced, onFrame]);
-  const paused = manualPause || hover || focus || reduced || privacyOpen;
+    measure();
+    const observer = new ResizeObserver(measure);
+    labels.forEach((label) => observer.observe(label));
+    return () => observer.disconnect();
+  }, [active, paused, onFrame]);
+  const tourPaused = paused || hover || privacyOpen;
   useEffect(() => {
-    if (!noteVisible || paused) return;
+    if (!noteVisible || tourPaused) return;
     const interval = setInterval(() => {
       if (!document.hidden) setActive((i) => (i + 1) % planets.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, [noteVisible, paused, active]);
+  }, [noteVisible, tourPaused, active]);
   const c = copy[locale],
     planet = planets[active];
   return (
@@ -265,15 +232,12 @@ export function Solar({ locale }: { locale: Locale }) {
           ))}
         </svg>
         {ready && <SkyDetails paused={paused} />}
-        {noteVisible && !privacyOpen && (
-          <svg className="planet-connector" aria-hidden="true">
-            <path ref={lineRef} />
-          </svg>
-        )}
+        <div className="sun-study" aria-hidden="true">
+          {fallback && <canvas width={240} height={240} />}
+        </div>
         {!fallback && (
           <Canvas
             active={active}
-            destination={destination}
             reduced={reduced}
             paused={paused}
             onReady={onReady}
@@ -315,8 +279,8 @@ export function Solar({ locale }: { locale: Locale }) {
               aria-controls={
                 noteVisible && !privacyOpen ? "planet-card" : undefined
               }
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse") {
+              onPointerMove={(e) => {
+                if (e.pointerType === "mouse" && (e.movementX || e.movementY)) {
                   setActive(i);
                   enterHover();
                 }
@@ -331,7 +295,7 @@ export function Solar({ locale }: { locale: Locale }) {
               onBlur={() => setFocus(false)}
               onPointerDown={(e) => {
                 setFocus(false);
-                if (e.pointerType === "touch") setManualPause(true);
+                if (e.pointerType === "touch") setActive(i);
               }}
               onClick={() => router.push(`/${locale}/works?category=${p.id}`)}
               onKeyDown={(event) => {
@@ -372,7 +336,6 @@ export function Solar({ locale }: { locale: Locale }) {
       <div className="chart-notes">
         <div id="chart-privacy" />
         <div
-          ref={noteRef}
           hidden={!noteVisible || privacyOpen}
           className="planet-info is-positioned"
           id="planet-card"
@@ -392,7 +355,7 @@ export function Solar({ locale }: { locale: Locale }) {
               {String(active + 1).padStart(2, "0")}{" "}
               <span>/ 0{planets.length}</span>
             </span>
-            <p>{locale === "en" ? planet.levelEn : planet.levelFa}</p>
+            <p>{locale === "en" ? planet.world : planet.worldFa}</p>
             <div className="chart-actions" dir="ltr">
               <button
                 aria-label={locale === "en" ? "Previous planet" : "سیاره قبلی"}
@@ -445,7 +408,7 @@ export function Solar({ locale }: { locale: Locale }) {
             key={`${active}-${paused}-${noteVisible}`}
           >
             <span
-              style={{ animationPlayState: paused ? "paused" : "running" }}
+              style={{ animationPlayState: tourPaused ? "paused" : "running" }}
             />
           </div>
         </div>

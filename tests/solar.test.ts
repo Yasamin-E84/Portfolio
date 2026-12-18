@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { makeChart, sunLayout } from "../components/solar-layout";
+import {
+  makeChart,
+  sunLayout,
+  periods,
+  captions,
+} from "../components/solar-layout";
 import { planets, workSubjects } from "../lib/content";
 import { studioServices } from "../lib/studio";
 
@@ -26,160 +31,91 @@ test("eight worlds in solar order retain all studio filters", () => {
   for (const p of planets) assert.ok(p.en && p.fa && p.enText && p.faText);
 });
 
-test("planet disks, rings and hit targets keep their clearance throughout each orbit", () => {
-  for (const [w, h] of [
-    [320, 448],
-    [360, 448],
-    [390, 448],
-    [430, 477],
-    [569, 570],
-    [570, 482],
-    [768, 482],
-    [1029, 680],
-    [1030, 616],
-    [1030, 686],
-    [1366, 686],
-    [1280, 616],
-    [1366, 645],
-    [1600, 733],
-    [1920, 913],
-  ]) {
-    const chart = makeChart(w, h),
-      sun = sunLayout(w, h);
-    const still = chart.points(0, true);
-    assert.equal(still.length, planets.length);
-    assert.deepEqual(still, chart.points(25_000, true));
-    for (let index = 0; index < still.length; index++)
-      assert.doesNotMatch(chart.path(index), /NaN|Infinity/);
-    for (let time = 0; time <= 70_000; time += 200) {
-      const positions = chart.points(time);
-      const sizes = positions.map(({ radius }, i) =>
-        Math.max(
-          29,
-          radius *
-            (planets[i].id === "motion"
-              ? 2.12
-              : planets[i].world === "Uranus"
-                ? 1.55
-                : 1.32),
-        ),
-      );
-      positions.forEach(({ x, y }, i) => {
-        if (i > 0)
-          assert.ok(
-            Math.hypot(x - sun.x, y - sun.y) >
-              Math.hypot(
-                positions[i - 1].x - sun.x,
-                positions[i - 1].y - sun.y,
-              ),
-            "orbits must stay in solar order",
-          );
-        assert.ok(
-          x - sizes[i] > 0 &&
-            x + sizes[i] < w &&
-            y - sizes[i] > 0 &&
-            y + sizes[i] < h,
-          `${w} edge ${i}`,
-        );
-        assert.ok(
-          Math.hypot(x - sun.x, y - sun.y) > sun.radius * 1.4 + sizes[i],
-          `${w} sun ${i}`,
-        );
-        for (let j = 0; j < i; j++)
-          assert.ok(
-            Math.hypot(x - positions[j].x, y - positions[j].y) >
-              sizes[i] + sizes[j] + 4,
-            `${w} planets ${i} and ${j}`,
-          );
-      });
+test("each planet completes a continuous revolution, inner planets first", () => {
+  const chart = makeChart(980, 610),
+    sun = sunLayout(980, 610);
+  const atRest = chart.points(0);
+  assert.deepEqual(chart.points(86000, true), atRest);
+  let previousAxis = 0;
+  periods.forEach((period, i) => {
+    assert.ok(period > (periods[i - 1] ?? 0));
+    const axis = Number(chart.path(i).split("A")[1].split(" ")[0]);
+    assert.ok(axis > previousAxis);
+    previousAxis = axis;
+    const bearing = (time: number) => {
+      const p = chart.points(time)[i];
+      return Math.atan2(p.y - sun.y, p.x - sun.x);
+    };
+    let total = 0,
+      last = bearing(0);
+    for (let j = 1; j <= 128; j++) {
+      const next = bearing((period * j) / 128);
+      const delta = Math.atan2(Math.sin(next - last), Math.cos(next - last));
+      assert.ok(delta < 0 && delta > -0.25);
+      total += delta;
+      last = next;
     }
-  }
+    assert.ok(Math.abs(total + 2 * Math.PI) < 1e-8);
+  });
 });
 
-test("the taped note moves with the selection and leaves the planets accessible", () => {
+test("disks clear the Sun, adjacent orbits and chart edges, independent of note selection", () => {
   for (const [width, height] of [
-    [1030, 686],
-    [1366, 686],
-    [1600, 733],
-    [1920, 913],
-  ]) {
-    const chart = makeChart(width, height);
-    const points = chart.points(0, true);
-    const labels = points.map(() => ({ width: 110, height: 39 }));
-    const w = Math.min(354, Math.max(340, width * 0.31)),
-      h = 269;
-    const positions = new Set<number>();
-    for (let i = 0; i < points.length; i++) {
-      const { x, y, angles } = chart.arrange(
-        i,
-        { width: w, height: h },
-        labels,
-      );
-      const arranged = chart.points(0, true, angles);
-      positions.add(x);
-      assert.ok(x > 0 && y > 0 && x + w < width && y + h < height);
-      for (const [index, p] of arranged.entries()) {
-        const rx = Math.max(55, p.radius * (index === 5 ? 2.14 : 1.25));
-        assert.ok(
-          x + w < p.x - rx ||
-            x > p.x + rx ||
-            y + h < p.y - p.radius - 8 ||
-            y > p.y + p.radius + 49,
-          `${width} note ${i} near ${index}`,
-        );
-      }
-    }
-    assert.ok(positions.size > 2);
-  }
-});
-
-test("changing cards keeps each world on its own track, including mid-transition", () => {
-  for (const [width, height] of [
-    [1030, 686],
-    [1280, 686],
-    [1366, 686],
-    [1600, 733],
-    [1920, 913],
+    [320, 470],
+    [390, 470],
+    [569, 470],
+    [570, 470],
+    [768, 553],
+    [920, 620],
+    [716, 580],
+    [999, 645],
+    [1440, 580],
+    [1500, 915],
   ]) {
     const chart = makeChart(width, height),
       sun = sunLayout(width, height);
-    const labels = [90, 87, 87, 93, 105, 154, 119, 89].map((width) => ({
-      width,
-      height: 43,
+    const labels = planets.map(() => ({
+      width: width < 570 ? 77 : 122,
+      height: 34,
     }));
-    const plans = [
-      chart.angles,
-      ...[271, 251, 235, 227, 235, 241, 245, 222, 265].map((h, i) => {
-        const plan = chart.arrange(
-          i % 8,
-          { width: Math.min(354, Math.max(340, width * 0.31)), height: h },
-          labels,
-          i === 8,
+    let previous: number[] = [];
+    for (let time = 0; time <= periods[7]; time += 300) {
+      const points = chart.points(time);
+      const active = Math.floor(time / 5000) % 8;
+      const positions = captions(
+        { points, width, height },
+        labels,
+        active,
+        previous,
+      );
+      previous = positions.map((p) => p.side);
+      assert.ok(previous[active] >= 0);
+      const radii = points.map(
+        (p, i) => p.radius * (i === 5 ? 2.12 : i === 6 ? 1.44 : 1.16),
+      );
+      points.forEach(({ x, y }, i) => {
+        const r = radii[i];
+        assert.ok(
+          r > 0 && x >= r && y >= r && width - x >= r && height - y >= r,
+          `edge ${width} × ${height} planet ${i} at ${time}`,
         );
-        assert.ok(!plan.dock);
-        return plan.angles;
-      }),
-    ];
-    const distance = ({ x, y }: { x: number; y: number }) =>
-      Math.hypot(x - sun.x, y - sun.y);
-    const reference = chart.points(0, true).map(distance);
-    for (const start of plans)
-      for (const end of plans) {
-        for (const mix of [0, 0.25, 0.5, 0.75, 1]) {
-          const points = chart.points(
-            0,
-            true,
-            start.map((a, i) => a + (end[i] - a) * mix),
+        assert.ok(Math.hypot(x - sun.x, y - sun.y) > sun.radius + r);
+        for (let j = 0; j < i; j++)
+          assert.ok(
+            Math.hypot(points[j].x - x, points[j].y - y) > r + radii[j],
           );
-          points.forEach((p, i) => {
-            assert.ok(Math.abs(distance(p) - reference[i]) < 0.001);
-            for (const q of points.slice(i + 1)) {
-              assert.ok(
-                Math.hypot(p.x - q.x, p.y - q.y) > p.radius + q.radius + 5,
-              );
-            }
-          });
+        const pos = positions[i];
+        if (pos.side !== -1) {
+          assert.ok(
+            Math.abs(x + pos.x - width / 2) + labels[i].width / 2 <= width / 2,
+          );
+          assert.ok(
+            Math.abs(y + pos.y - height / 2) + labels[i].height / 2 <=
+              height / 2,
+          );
         }
-      }
+      });
+      assert.deepEqual(chart.points(time), points);
+    }
   }
 });

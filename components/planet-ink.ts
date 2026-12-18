@@ -10,11 +10,79 @@ function randomGenerator(seed: number) {
   };
 }
 
+// Dense ochre stippling with shorter, brighter marks over the magnetic filaments.
+function paintSun(ctx: CanvasRenderingContext2D, random: () => number) {
+  const turn = Math.PI * 2;
+  for (let i = 0; i < 9400; i++) {
+    const x = random() * 512,
+      y = random() * 256;
+    const angle =
+      Math.sin(y * 0.106 + Math.cos(x * 0.113)) * 1.6 +
+      Math.cos(x * 0.06 - y * 0.02);
+    const heat =
+      Math.sin(x * 0.075 + Math.cos(y * 0.122)) +
+      Math.sin(y * 0.18 + Math.sin(x * 0.132)) +
+      random() * 1.7;
+    ctx.fillStyle =
+      heat < 0 ? "#a0331970" : heat > 1.55 ? "#fff1a57d" : "#ee681634";
+    ctx.beginPath();
+    ctx.ellipse(x, y, 1 + random() * 5, 0.45 + random() * 1.5, angle, 0, turn);
+    ctx.fill();
+  }
+  for (let i = 0; i < 120; i++) {
+    const x = random() * 512,
+      y = random() * 220 + 18,
+      r = 3 + random() * 14;
+    const a = random() * turn;
+    for (let n = 0; n < 6; n++) {
+      ctx.strokeStyle = n < 2 ? "#9f391e88" : "#ffeda1a1";
+      ctx.lineWidth = 0.25 + random() * 0.65;
+      ctx.beginPath();
+      ctx.ellipse(
+        x,
+        y,
+        r + n * 0.6,
+        r * 0.47 + n * 0.43,
+        a,
+        a * 0.55,
+        a * 0.55 + random() * 2.9,
+      );
+      ctx.stroke();
+    }
+  }
+  for (const [x, y, r] of [
+    [108, 110, 4],
+    [114, 114, 1.8],
+    [154, 144, 2.4],
+    [87, 154, 2],
+    [235, 112, 4],
+    [360, 137, 3],
+    [455, 108, 3],
+  ]) {
+    for (let i = 0; i < 50; i++) {
+      const angle = random() * turn,
+        d = random() * r;
+      ctx.fillStyle = d < r * 0.62 ? "#663220bb" : "#aa4b22a8";
+      ctx.beginPath();
+      ctx.ellipse(
+        x + d * Math.cos(angle),
+        y + d * 0.72 * Math.sin(angle),
+        r * 0.5,
+        r * 0.22,
+        angle,
+        0,
+        turn,
+      );
+      ctx.fill();
+    }
+  }
+}
+
 /** Baked pigment, paper tooth, and crossed pencil marks; no work per animation frame. */
 function pigmentCanvas(color: string, seed: number, world: string) {
   const solar = world === "Sun";
   const canvas = document.createElement("canvas");
-  const scale = solar || world === "Earth" ? 1 : 0.75;
+  const scale = solar ? 2 : world === "Earth" ? 1 : 0.75;
   canvas.width = 512 * scale;
   canvas.height = 256 * scale;
   const ctx = canvas.getContext("2d")!;
@@ -23,7 +91,8 @@ function pigmentCanvas(color: string, seed: number, world: string) {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, 512, 256);
 
-  if (!solar) paintSurface(ctx, world, random);
+  if (solar) paintSun(ctx, random);
+  else paintSurface(ctx, world, random);
   // Uneven, translucent patches imitate a lightly worked colored-pencil surface.
   for (let i = 0; i < 180; i++) {
     const x = random() * 512,
@@ -56,7 +125,7 @@ function pigmentCanvas(color: string, seed: number, world: string) {
           px + length,
           py + length * (pass ? -0.65 : 0.72) + random() * 2,
         );
-        ctx.strokeStyle = `rgba(49,43,34,${0.13 + random() * (solar ? 0.17 : 0.23)})`;
+        ctx.strokeStyle = `rgba(49,43,34,${solar ? 0.065 + random() * 0.135 : 0.13 + random() * 0.23})`;
         ctx.lineWidth = 0.65 + random() * 0.65;
         ctx.stroke();
       }
@@ -116,7 +185,10 @@ export function drawStill(
       const v = Math.floor(h * (0.5 + Math.asin(y) / Math.PI));
       const a = 4 * (v * w + u),
         b = 4 * (j * size + i);
-      const shade = 0.65 + 0.4 * Math.max(0, 0.76 * z - 0.54 * x - 0.35 * y);
+      const shade =
+        world === "Sun"
+          ? 0.78 + 0.22 * z
+          : 0.65 + 0.4 * Math.max(0, 0.76 * z - 0.54 * x - 0.35 * y);
       for (let k = 0; k < 3; k++) out.data[b + k] = source[a + k] * shade;
       out.data[b + 3] = 255;
     }
@@ -193,11 +265,43 @@ export function inkContours(seed: number, solar = false) {
     group.add(construction);
   } else {
     const random = randomGenerator(seed);
+    // Curved pencil strokes rising above the limb, with uneven filament lengths.
+    const loops: THREE.Vector3[] = [];
+    for (const angle of [0.24, 1.2, 2.55, 3.55, 4.2, 5.48]) {
+      const size = 0.06 + random() * 0.16;
+      for (let j = 0; j < 8; j++) {
+        const span = size * (0.35 + random() * 0.4);
+        const length = size * (0.5 + random() * 0.65);
+        let last: THREE.Vector3 | undefined;
+        for (let k = 0; k <= 24; k++) {
+          const t = k / 24;
+          const a =
+            angle -
+            span * Math.cos(t * Math.PI) +
+            Math.sin(t * Math.PI) * 0.035;
+          const r = 1 + length * Math.sin(t * Math.PI) + random() * 0.009;
+          const v = new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, -0.025);
+          if (last) loops.push(last, v);
+          last = v;
+        }
+      }
+    }
+    group.add(
+      new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(loops),
+        new THREE.LineBasicMaterial({
+          color: "#f79946",
+          transparent: true,
+          opacity: 0.54,
+          depthWrite: false,
+        }),
+      ),
+    );
     const rays: THREE.Vector3[] = [];
     for (let i = 0; i < 82; i++) {
       const angle = (i / 82) * Math.PI * 2 + random() * 0.024;
-      const inner = 1.07 + random() * 0.04;
-      const outer = inner + (i % 3 ? 0.08 : 0.19) + random() * 0.1;
+      const inner = 1.025 + random() * 0.04;
+      const outer = inner + (i % 3 ? 0.032 : 0.095) + random() * 0.065;
       rays.push(
         new THREE.Vector3(
           Math.cos(angle) * inner,
