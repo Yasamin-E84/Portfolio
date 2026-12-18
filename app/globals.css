@@ -4388,10 +4388,10 @@ body:before {
 .sky-details[data-paused="true"] svg {animation-play-state:paused}
 @keyframes space-drift {to {transform:translate(3px,-5px) rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){.sky-details svg{animation:none}}
-.sky-details .sky-relay {width:clamp(46px,4.8vw,84px);left:4%;top:5%}
+.sky-details .sky-relay {width:clamp(46px,4.8vw,84px);left:22%;top:4%}
 .sky-details .sky-probe {width:clamp(33px,3vw,50px);left:88%;top:89%;rotate:52deg;animation-delay:-5s}
 .sky-details .sky-traveller {width:clamp(100px,9.5vw,160px);right:-.5%;top:1%;animation-delay:-8s}
-.sky-details .sky-stones {width:14%;left:3%;top:84%;opacity:.8;animation-duration:31s}
+.sky-details .sky-stones {width:14%;left:18%;top:86%;opacity:.8;animation-duration:31s}
 .hero .planet-button .sky-moons {width:200%;height:200%;inset:-50%;overflow:visible}
 .hero .chart-actions .orbit-toggle {justify-content:center}
 @media(max-width:1029px){
@@ -4407,7 +4407,7 @@ body:before {
 }
 
 .hero .solar-stage {height: max(660px, calc(100svh - 167px));}
-.hero .solar {max-width: 1940px; margin-inline:auto}
+.hero .solar {max-width:none;margin-inline:0}
 .hero .planet-button {
   width:max(44px,var(--diameter)); height:max(44px,var(--diameter));
   display:grid; place-items:center;
@@ -4479,7 +4479,7 @@ body:before {
 .hero .planet-tags span {font-size:11px}
 .hero .planet-info[hidden]{display:none}
 @media(min-width:1030px) {
-  .hero .solar {display:grid;grid-template-columns:minmax(0,1fr) clamp(265px,22vw,304px);align-items:center;gap:12px;padding-inline:1vw 3vw;direction:ltr}
+  .hero .solar {display:grid;grid-template-columns:minmax(0,1fr) clamp(265px,22vw,304px);align-items:center;gap:12px;padding-inline:0 3vw;direction:ltr}
   .hero .solar-stage {height:clamp(580px,calc(100svh - 167px),970px);min-height:0}
   .hero .chart-notes {position:relative;inset:auto;width:auto;z-index:4}
   .hero .chart-notes .planet-info,.hero .chart-notes .cookie-note {width:100%;margin:0;transform:rotate(-1deg)}
@@ -4533,7 +4533,16 @@ body:before {
   .hero .planet-info-body {padding:10px}
 }
 
-.hero .solar-stage {isolation:isolate}
+.hero .solar-stage {isolation:isolate;overflow:clip}
+.hero .planet-button:disabled {visibility:hidden}
+.hero .planet-index-strip {display:flex;align-items:center;margin:3px 10px 0;}
+.hero .planet-index-strip button {flex:1;display:grid;place-items:center;min-height:31px;position:relative;background:none;padding:0}
+.planet-index-strip button span {width:12px;height:12px;position:relative;border-radius:49% 53% 52% 47%;background:repeating-linear-gradient(130deg,#28231333 0 1px, transparent 1px 3px),var(--tint);box-shadow:inset -2px -2px 3px #20160d50;outline:1px solid #39281980}
+.planet-index-strip button:nth-child(1) span {width:9px;height:9px}
+.planet-index-strip button:nth-child(5) span {width:17px;height:17px}
+.planet-index-strip button:nth-child(6) span:before {content:"";position:absolute;inset:2px -5px;transform:rotate(-25deg);border:1px solid var(--ink);border-radius:50%}
+.planet-index-strip button:is(:hover,[aria-pressed=true]) span:after {content:"";position:absolute;inset:-5px;border:1px dashed var(--ink);border-radius:50%}
+@media (pointer:coarse){.hero .planet-index-strip button {min-height:40px}}
 .hero .skill-orbits {opacity:0;transition:opacity 1s}
 .hero .is-ready .skill-orbits {opacity:1}
 .hero .skill-orbits path {stroke:#e2d9bf;opacity:.29;stroke-width:.85}
@@ -4555,7 +4564,7 @@ body:before {
 .hero .planet-info-body .planet-tags {display:none}
 .hero .planet-info-body .text-link {margin-top:5px}
 @media(max-width:1029px){
-.hero .solar {max-width:920px;margin:auto}
+.hero .solar {max-width:none;margin:0}
 .hero .solar-stage {height:clamp(470px,72vw,620px)}
 .hero .chart-notes {margin-top:8px;min-height:235px;max-width:415px}
 .hero .planet-button .planet-label {font-size:16px}

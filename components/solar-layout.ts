@@ -1,4 +1,9 @@
-export type SolarPoint = { x: number; y: number; radius: number };
+export type SolarPoint = {
+  x: number;
+  y: number;
+  radius: number;
+  opacity: number;
+};
 export type SolarFrame = {
   points: SolarPoint[];
   width: number;
@@ -6,67 +11,60 @@ export type SolarFrame = {
 };
 type Size = { width: number; height: number };
 const tau = Math.PI * 2;
-const start = [155, -69, 8, -146, 104, -32, 45, -111];
-const sizes = [16, 23, 26, 19, 36, 28, 24, 23];
-// Relative axes for the illustrated model. The same projection and focus
-// are used for every path so the eight orbits can never cross.
-const axes = [0.39, 0.46, 0.535, 0.615, 0.71, 0.825, 0.918, 1];
-const eccentricity = 0.035;
-export const periods = axes.map((a) => 38000 * Math.pow(a / axes[0], 1.5));
+// Initial phases in degrees. The projected aphelia increase in solar order.
+// Spacing and time are compressed so one tour fits on a portfolio page.
+const start = [32, -43, 60, -4, 88, -69, 44, -20];
+const sizes = [19, 27, 32, 23, 42, 33, 29, 28];
+const axes = [0.263, 0.358, 0.458, 0.552, 0.656, 0.77, 0.867, 0.94];
+const eccentricity = 0.65;
+export const periods = axes.map(
+  (a) => 44000 * Math.pow((a + 0.15) / (axes[0] + 0.15), 1.5),
+);
 
-function geometry(width: number, height: number) {
-  const short = Math.min(width, height);
-  const mobile = width < 570;
-  const scale = Math.min(1.35, short / 640);
-  const x = width / 2,
-    y = height / 2;
-  const rx = width / 2 - Math.max(26, scale * 53);
-  const ry = height / 2 - Math.max(30, scale * 55);
-  const tilt = mobile ? 0.09 : -Math.min(0.115, (0.21 * ry) / rx);
-  const cos = Math.cos(tilt),
-    sin = Math.sin(tilt);
-  return {
-    x: x + eccentricity * rx * cos,
-    y: y + eccentricity * rx * sin,
-    rx,
-    ry,
-    scale,
-    cos,
-    sin,
-  };
-}
 export function sunLayout(width: number, height: number) {
-  const { x, y, rx, ry, scale } = geometry(width, height);
-  return { x, y, radius: Math.min(83 * scale, Math.min(rx, ry) * 0.265) };
+  if (width < 570) {
+    const radius = Math.min(width * 0.293, height * 0.298);
+    return { x: -radius * 0.67, y: height * 0.43, radius };
+  }
+  const radius = Math.min(height * 0.43, width * 0.326, 300);
+  return { x: -radius * 0.52, y: height * 0.47, radius };
 }
 export function makeChart(width: number, height: number) {
-  const { x, y, rx, ry, scale, cos, sin } = geometry(width, height);
-  const tracks = axes.map((a, i) => ({
-    a,
-    phase: (start[i] * Math.PI) / 180,
-    period: periods[i],
-    size: sizes[i] * scale,
-  }));
+  const sun = sunLayout(width, height);
+  const mobile = width < 570;
+  const scale = Math.min(1.35, width / 894, height / 624);
+  const tilt = -Math.min(0.044, (0.032 * height) / width);
+  const cos = Math.cos(tilt),
+    sin = Math.sin(tilt);
+  const outer = width * axes[7] - sun.x;
+  const tracks = axes.map((a, i) => {
+    const distance = width * a - sun.x;
+    const rx = distance / (1 + eccentricity);
+    const ry =
+      height * (mobile ? 0.358 : 0.386) * Math.pow(distance / outer, 0.39);
+    const phase = (start[i] * Math.PI) / 180;
+    return { rx, ry, phase, period: periods[i], size: sizes[i] * scale };
+  });
   function project(i: number, angle: number) {
     const t = tracks[i];
-    const u = rx * t.a * (Math.cos(angle) - eccentricity);
-    const v = ry * t.a * Math.sin(angle);
-    return {
-      x: x + cos * u - sin * v,
-      y: y + sin * u + cos * v,
-      radius: t.size,
-    };
+    const u = t.rx * (Math.cos(angle) + eccentricity),
+      v = t.ry * Math.sin(angle);
+    const x = sun.x + cos * u - sin * v,
+      y = sun.y + sin * u + cos * v;
+    const clearance = Math.min(x, Math.hypot(u, v) - sun.radius * 1.065);
+    const fade = Math.min(1, Math.max(0, clearance / (t.size * 1.32)));
+    return { x, y, radius: t.size, opacity: fade * fade * (3 - 2 * fade) };
   }
   function points(time: number, reduced = false) {
     const bodies = tracks.map((t, i) => {
       const mean =
         t.phase - (reduced ? 0 : ((time % t.period) / t.period) * tau);
-      // Solve Kepler's equation, with a lightly eccentric orbit and the Sun at one focus.
+      // Start at aphelion on the right, with quicker motion near perihelion.
       let angle = mean;
-      for (let j = 0; j < 3; j++)
+      for (let j = 0; j < 5; j++)
         angle -=
-          (angle - eccentricity * Math.sin(angle) - mean) /
-          (1 - eccentricity * Math.cos(angle));
+          (angle + eccentricity * Math.sin(angle) - mean) /
+          (1 + eccentricity * Math.cos(angle));
       return project(i, angle);
     });
     // At conjunctions foreshorten the symbols, never displace their centres.
@@ -88,7 +86,7 @@ export function makeChart(width: number, height: number) {
     const t = tracks[i],
       p = project(i, 0),
       q = project(i, Math.PI);
-    const arc = `A${rx * t.a} ${ry * t.a} ${(Math.atan2(sin, cos) * 180) / Math.PI} 0 1`;
+    const arc = `A${t.rx} ${t.ry} ${(Math.atan2(sin, cos) * 180) / Math.PI} 0 1`;
     return `M${p.x} ${p.y}${arc} ${q.x} ${q.y}${arc} ${p.x} ${p.y}Z`;
   }
   return { path, points };
@@ -129,6 +127,7 @@ export function captions(
     ...points.map((_, i) => i).filter((i) => i !== active),
   ];
   for (const i of order) {
+    if (points[i].opacity <= 0.6) continue;
     const p = occupied[i],
       w = labels[i].width / 2,
       h = labels[i].height / 2;
@@ -142,11 +141,14 @@ export function captions(
       let cost = j + (previous[i] === j ? -12 : 0);
       if (cost >= best) continue;
       for (let k = 0; k < occupied.length; k++) {
-        if (k === i) continue;
+        if (k === i || points[k]?.opacity === 0) continue;
         const other = occupied[k];
         const dx = w + other.w + 3 - Math.abs(x - other.x),
           dy = h + other.h + 2 - Math.abs(y - other.y);
-        if (dx > 0 && dy > 0) cost += 100 + dx * dy;
+        if (dx > 0 && dy > 0) {
+          cost = Infinity;
+          break;
+        }
       }
       if (cost < best) {
         best = cost;
@@ -154,7 +156,6 @@ export function captions(
       }
     }
     const pos = result[i];
-    if (best >= 100 && i !== active) pos.side = -1;
     if (pos.side !== -1)
       occupied.push({ x: p.x + pos.x, y: p.y + pos.y, w, h });
   }

@@ -196,15 +196,15 @@ export default function SolarCanvas({
       if (!reduced) sunSurface.rotation.y = elapsed * 0.000105;
       meshes.forEach((mesh, i) => {
         const point = points[i];
-        // The sun clears the field before the planets appear in their own lanes.
+        // The solar disc sits in front of the far side of the orbits.
         const reveal = Math.min(
           1,
           Math.max(0, (progress - 0.74 - i * 0.012) / 0.15),
         );
-        mesh.visible = reveal > 0;
+        mesh.visible = reveal > 0 && point.x + point.radius * 2.2 > 0;
         mesh.position.set(point.x - w / 2, h / 2 - point.y, 0);
         const destinationScale =
-          reveal * point.radius * (selected.current === i ? 1.1 : 1);
+          reveal * point.radius * (selected.current === i ? 1.06 : 1);
         mesh.scale.setScalar(
           reduced ||
             stopped.current ||

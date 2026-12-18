@@ -83,13 +83,17 @@ export function Solar({ locale }: { locale: Locale }) {
     points.forEach((point, index) => {
       const button = buttonRefs.current[index];
       if (button) {
+        button.style.opacity = String(point.opacity);
+        button.style.pointerEvents = point.opacity > 0.6 ? "" : "none";
+        button.tabIndex = point.opacity > 0.6 ? 0 : -1;
         button.style.setProperty("--diameter", point.radius * 2 + "px");
         const label = button.lastElementChild as HTMLElement;
         const pos = positions[index];
         if (pos && label) {
           label.style.transform = `translate(-50%, -50%) translate(${pos.x}px,${pos.y}px)`;
           label.style.opacity = pos.side === -1 ? "0" : "1";
-          label.style.pointerEvents = pos.side === -1 ? "none" : "auto";
+          label.style.pointerEvents =
+            pos.side === -1 || point.opacity <= 0.6 ? "none" : "auto";
         }
         button.style.transform = `translate3d(${point.x}px,${point.y}px,0) translate(-50%,-50%)`;
       }
@@ -309,8 +313,15 @@ export function Solar({ locale }: { locale: Locale }) {
                 const delta = ["ArrowRight", "ArrowDown"].includes(event.key)
                   ? 1
                   : -1;
-                const next = (i + delta + planets.length) % planets.length;
-                buttonRefs.current[next]?.focus();
+                for (let step = 1; step <= planets.length; step++) {
+                  const next =
+                    (i + step * delta + planets.length) % planets.length;
+                  const button = buttonRefs.current[next];
+                  if (button?.tabIndex === 0) {
+                    button.focus({ preventScroll: true });
+                    break;
+                  }
+                }
               }}
             >
               <Moons world={p.world} />
@@ -383,6 +394,34 @@ export function Solar({ locale }: { locale: Locale }) {
                 →
               </button>
             </div>
+          </div>
+          <div
+            className="planet-index-strip"
+            role="group"
+            dir="ltr"
+            aria-label={c.solarHint}
+          >
+            {planets.map((world, i) => (
+              <button
+                type="button"
+                key={world.id}
+                title={
+                  locale === "en"
+                    ? world.world + " · " + world.en
+                    : world.worldFa + " · " + world.fa
+                }
+                aria-label={
+                  locale === "en"
+                    ? "Show note for " + world.world + " · " + world.en
+                    : "نمایش یادداشت " + world.worldFa + " · " + world.fa
+                }
+                aria-controls="planet-card"
+                aria-pressed={i === active}
+                onClick={() => setActive(i)}
+              >
+                <span style={{ "--tint": world.color } as CSSProperties} />
+              </button>
+            ))}
           </div>
           <div className="planet-info-body">
             <h2 aria-live={paused ? "polite" : "off"}>
