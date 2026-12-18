@@ -17,6 +17,7 @@ import {
   makeChart,
   placeNote,
   leader,
+  mobileLeader,
   type Placement,
   captions,
   sunLayout,
@@ -78,6 +79,7 @@ export function Solar({ locale }: { locale: Locale }) {
     [focus, setFocus] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const noteRef = useRef<HTMLDivElement>(null);
+  const route = useRef<number | undefined>(undefined);
   const lineRef = useRef<SVGPathElement>(null);
   const paper = useRef({ width: 0, height: 0 });
   const compact = useRef<{ width: number; height: number } | undefined>(
@@ -104,6 +106,7 @@ export function Solar({ locale }: { locale: Locale }) {
       dimensions.current.height !== height;
     if (resized) {
       placement.current = undefined;
+      route.current = undefined;
       compact.current = undefined;
       dimensions.current = { width, height };
       const chart = makeChart(width, height);
@@ -118,11 +121,18 @@ export function Solar({ locale }: { locale: Locale }) {
       orbitsSvgRef.current?.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
       orbitRefs.current.forEach((path, index) =>
-        path?.setAttribute("d", chart.path(index)),
+        path?.setAttribute("transform", chart.path(index)),
       );
     }
     const card = noteRef.current;
-    if (card && paper.current.width) {
+    const mobile = width <= 900;
+    if (card && paper.current.width && mobile) {
+      card.style.removeProperty("transform");
+      card.classList.remove("is-compact");
+      card.parentElement?.classList.remove("docked");
+      placement.current = undefined;
+      compact.current = undefined;
+    } else if (card && paper.current.width) {
       const active = selection.current;
       if (placement.current?.index !== active) compact.current = undefined;
       const p = points[active];
@@ -166,6 +176,19 @@ export function Solar({ locale }: { locale: Locale }) {
       placement.current = undefined;
       lineRef.current?.removeAttribute("d");
     }
+    const arrow =
+      mobile && paper.current.width
+        ? mobileLeader(
+            frame,
+            selection.current,
+            paper.current.width,
+            route.current,
+          )
+        : undefined;
+    if (arrow) {
+      route.current = arrow.route;
+      lineRef.current?.setAttribute("d", arrow.path);
+    }
     const positions =
       sizes.current.length === points.length
         ? captions(
@@ -174,6 +197,7 @@ export function Solar({ locale }: { locale: Locale }) {
             selection.current,
             sides.current,
             placement.current,
+            arrow?.curve,
           )
         : [];
     sides.current = positions.map((item) => item.side);
@@ -281,6 +305,7 @@ export function Solar({ locale }: { locale: Locale }) {
   const paused = manualPause || focus || reduced;
   useLayoutEffect(() => {
     pauseRef.current = paused;
+    if (selection.current !== active) route.current = undefined;
     selection.current = active;
     const labels = buttonRefs.current.map((b) =>
       b!.querySelector<HTMLElement>(".planet-label")!,
@@ -330,6 +355,8 @@ export function Solar({ locale }: { locale: Locale }) {
           {planets.map((p, i) => (
             <path
               key={p.id}
+              d="M1 0 A1 1 0 1 0 -1 0 A1 1 0 1 0 1 0Z"
+              vectorEffect="non-scaling-stroke"
               ref={(node) => {
                 orbitRefs.current[i] = node;
               }}
@@ -338,6 +365,9 @@ export function Solar({ locale }: { locale: Locale }) {
           ))}
         </svg>
         {ready && <SkyDetails paused={paused} />}
+        <svg className="planet-connector" aria-hidden="true">
+          <path ref={lineRef} />
+        </svg>
         <div className="sun-study" aria-hidden="true">
           {fallback && <canvas width={240} height={240} />}
         </div>
@@ -358,9 +388,6 @@ export function Solar({ locale }: { locale: Locale }) {
               : "در حال آماده‌سازی منظومه…"}
           </span>
         )}
-        <svg className="planet-connector" aria-hidden="true">
-          <path ref={lineRef} />
-        </svg>
         <div className="planet-controls" role="group" aria-label={c.solarHint}>
           {planets.map((p, i) => (
             <button

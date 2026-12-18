@@ -10,17 +10,38 @@ export type SolarFrame = {
 };
 type Size = { width: number; height: number };
 const tau = Math.PI * 2;
-// Angles on the visible arcs, in solar order. Keep the Sun at the left
-// and the entire system in reach even when the page stays open.
-const bearings = [5, -52, 43, -7, 62, -57, 23, -23];
-const swings = [19, 11, 11, 14, 9, 10, 10, 12];
-const phases = [0, 0.35, -0.3, 0.5, 0.25, -0.4, 0.2, -0.6];
-const sizes = [19, 27, 32, 23, 42, 33, 29, 28];
-const axes = [0.263, 0.358, 0.458, 0.552, 0.656, 0.77, 0.867, 0.94];
-const eccentricity = 0.65;
-export const periods = [
-  72000, 83000, 95000, 109000, 124000, 139000, 155000, 172000,
+const rad = Math.PI / 180;
+// JPL Table 1, J2000: semimajor axis (au), eccentricity, inclination,
+// longitude of perihelion and longitude of ascending node (degrees).
+// https://ssd.jpl.nasa.gov/planets/approx_pos.html
+const elements = [
+  [0.38709927, 0.20563593, 7.00497902, 77.45779628, 48.33076593],
+  [0.72333566, 0.00677672, 3.39467605, 131.60246718, 76.67984255],
+  [1.00000261, 0.01671123, -0.00001531, 102.93768193, 0],
+  [1.52371034, 0.0933941, 1.84969142, -23.94362959, 49.55953891],
+  [5.202887, 0.04838624, 1.30439695, 14.72847983, 100.47390909],
+  [9.53667594, 0.05386179, 2.48599187, 92.59887831, 113.66242448],
+  [19.18916464, 0.04725744, 0.77263783, 170.9542763, 74.01692503],
+  [30.06992276, 0.00859048, 1.77004347, 44.96476227, 131.78422574],
 ];
+// The paths use a common view of the ecliptic. Space the tracks for the
+// artwork and compress the 684:1 period range into a readable tour.
+export const periods = elements.map(
+  ([a]) =>
+    Math.round((80000 + 22000 * Math.log(a / elements[0][0])) / 100) * 100,
+);
+const sizes = [19, 27, 32, 23, 42, 33, 29, 28];
+const axes = [0.263, 0.372, 0.458, 0.552, 0.656, 0.77, 0.867, 0.94];
+const bearings = [-6, 36, -38, 11, -43, 44, -19, 20];
+const swings = [19, 8, 10, 9, 7, 7, 8, 7];
+const phases = [0, 0.35, -0.3, 0.5, 0.25, -0.4, 0.2, -0.6];
+const view = -82;
+export function eccentricAnomaly(mean: number, e: number) {
+  let angle = mean;
+  for (let n = 0; n < 4; n++)
+    angle -= (angle - e * Math.sin(angle) - mean) / (1 - e * Math.cos(angle));
+  return angle;
+}
 
 export function sunLayout(width: number, height: number) {
   if (width < 570) {
@@ -34,34 +55,64 @@ export function makeChart(width: number, height: number) {
   const sun = sunLayout(width, height);
   const mobile = width < 570;
   const scale = Math.min(1.35, width / 894, height / 624);
-  const tilt = -Math.min(0.044, (0.032 * height) / width);
-  const cos = Math.cos(tilt),
-    sin = Math.sin(tilt);
   const outer = width * axes[7] - sun.x;
-  const tracks = axes.map((a, i) => {
-    const distance = width * a - sun.x;
-    const rx = distance / (1 + eccentricity);
-    const ry =
-      height * (mobile ? 0.358 : 0.386) * Math.pow(distance / outer, 0.39);
-    const phase = (bearings[i] * Math.PI) / 180;
-    return { rx, ry, phase, period: periods[i], size: sizes[i] * scale };
+  // Foreshorten the displayed sheet to the viewport after projecting from
+  // 15 degrees off the ecliptic pole, keeping the axes equal for every world.
+  const vertical = (height * (mobile ? 0.44 : 0.432)) / outer;
+  const tracks = elements.map(([, e, inclination, perihelion, node], i) => {
+    const omega = (perihelion - node) * rad,
+      incl = inclination * rad,
+      nodeAngle = (node - view) * rad;
+    // Rotate the perifocal basis into the ecliptic and project it onto the chart.
+    function vector(theta: number) {
+      const x = Math.cos(theta),
+        y = Math.sin(theta) * Math.cos(incl),
+        z = Math.sin(theta) * Math.sin(incl);
+      return {
+        x: x * Math.cos(nodeAngle) - y * Math.sin(nodeAngle),
+        y:
+          -(
+            x * Math.sin(nodeAngle) +
+            y * Math.cos(nodeAngle) +
+            z * Math.tan(15 * rad)
+          ) * vertical,
+      };
+    }
+    const u = vector(omega),
+      v = vector(omega + Math.PI / 2),
+      b = Math.sqrt(1 - e * e);
+    const a = (width * axes[i] - sun.x) / (Math.hypot(u.x, b * v.x) - e * u.x);
+    // Pick an opening longitude on the visible side, not a calendar date.
+    const f = (bearings[i] - perihelion + view) * rad;
+    const E = Math.atan2(b * Math.sin(f), e + Math.cos(f));
+    return {
+      e,
+      u,
+      v,
+      b,
+      a,
+      mean: E - e * Math.sin(E),
+      period: periods[i],
+      size: sizes[i] * scale,
+    };
   });
   function project(i: number, angle: number) {
-    const t = tracks[i];
-    const u = t.rx * (Math.cos(angle) + eccentricity),
-      v = t.ry * Math.sin(angle);
-    const x = sun.x + cos * u - sin * v,
-      y = sun.y + sin * u + cos * v;
-    return { x, y, radius: t.size };
+    const t = tracks[i],
+      x = t.a * (Math.cos(angle) - t.e),
+      y = t.a * t.b * Math.sin(angle);
+    return {
+      x: sun.x + x * t.u.x + y * t.v.x,
+      y: sun.y + x * t.u.y + y * t.v.y,
+      radius: t.size,
+    };
   }
   function points(time: number, reduced = false) {
     const bodies = tracks.map((t, i) => {
-      // Ease around each turning point, without wrapping behind the Sun.
+      // Only the viewing interval reverses. Solve Kepler's equation within
+      // that interval so positions and the drawn ellipse always agree.
       const cycle = reduced ? 0 : ((time % t.period) * tau) / t.period;
-      return project(
-        i,
-        t.phase - (Math.sin(cycle + phases[i]) * swings[i] * Math.PI) / 180,
-      );
+      const mean = t.mean + Math.sin(cycle + phases[i]) * swings[i] * rad;
+      return project(i, eccentricAnomaly(mean, t.e));
     });
     // At conjunctions foreshorten the symbols, never displace their centres.
     const factors = bodies.map(() => 1);
@@ -79,11 +130,9 @@ export function makeChart(width: number, height: number) {
     return bodies.map((p, i) => ({ ...p, radius: p.radius * factors[i] }));
   }
   function path(i: number) {
-    const t = tracks[i],
-      p = project(i, 0),
-      q = project(i, Math.PI);
-    const arc = `A${t.rx} ${t.ry} ${(Math.atan2(sin, cos) * 180) / Math.PI} 0 1`;
-    return `M${p.x} ${p.y}${arc} ${q.x} ${q.y}${arc} ${p.x} ${p.y}Z`;
+    // An affine image of the unit circle is the exact projected orbit.
+    const t = tracks[i];
+    return `matrix(${t.a * t.u.x} ${t.a * t.u.y} ${t.a * t.b * t.v.x} ${t.a * t.b * t.v.y} ${sun.x - t.a * t.e * t.u.x} ${sun.y - t.a * t.e * t.u.y})`;
   }
   return { path, points };
 }
@@ -179,6 +228,65 @@ export function placeNote(
   }
   return result;
 }
+// Run a pencil arrow from the top of the mobile note. Sample the curve
+// against the planet silhouettes, then reserve its trace for the labels.
+export function mobileLeader(
+  frame: SolarFrame,
+  index: number,
+  cardWidth: number,
+  previous?: number,
+) {
+  const { points, width, height } = frame;
+  const p = points[index];
+  const obstacles = points.map((q, i) => ({
+    x: q.x,
+    y: q.y,
+    w: q.radius * (i === 5 ? 2.12 : 1.26) + 4,
+    h: q.radius * 1.35 + 4,
+  }));
+
+  const edge = (width - cardWidth) / 2 + 18;
+  let best = Infinity,
+    route = 0,
+    path = "";
+  let curve: Box[] = [];
+  const offsets = [0, -52, 52, -104, 104, -160, 160];
+  for (let i = 0; i < offsets.length; i++) {
+    const offset = offsets[i],
+      x = clamp(p.x + offset, edge, width - edge),
+      y = height + 14;
+    const bend = offset === 0 ? (p.x > width / 2 ? -24 : 24) : offset * 0.82;
+    const mx = clamp(p.x + bend, 12, width - 12),
+      my = p.y + (y - p.y) * 0.46;
+    const theta = Math.atan2(my - p.y, mx - p.x);
+    const dx = Math.cos(theta),
+      dy = Math.sin(theta);
+    const r = p.radius * (index === 5 ? 1.56 : index === 6 ? 1.5 : 1.1) + 8;
+    const ex = p.x + dx * r,
+      ey = p.y + dy * r;
+    let score = Math.abs(offset) * 0.12 + (previous === i ? -16 : 0);
+    if (score >= best) continue;
+    const samples: Box[] = [];
+    for (let j = 1; j <= 28 && score < best; j++) {
+      const t = j / 28,
+        a = 1 - t;
+      const px = a * a * x + 2 * a * t * mx + t * t * ex,
+        py = a * a * y + 2 * a * t * my + t * t * ey;
+      samples.push({ x: px, y: py, w: 4, h: 6 });
+      for (let k = 0; k < obstacles.length; k++) {
+        if (k === index) continue;
+        const b = obstacles[k];
+        if (Math.abs(b.x - px) < b.w && Math.abs(b.y - py) < b.h) score += 150;
+      }
+    }
+    if (score >= best) continue;
+    best = score;
+    route = i;
+    curve = samples;
+    path = `M${x},${y} Q${mx},${my} ${ex},${ey} m${dx * 10 - dy * 4},${dy * 10 + dx * 4} L${ex},${ey} l${dx * 8 + dy * 5},${dy * 8 - dx * 5}`;
+  }
+  return { route, path, curve };
+}
 export function leader(p: SolarPoint, n: Placement) {
   const x = clamp(p.x, n.x - n.w + 12, n.x + n.w - 12),
     y = clamp(p.y, n.y - n.h + 12, n.y + n.h - 12);
@@ -221,6 +329,7 @@ export function captions(
   active: number,
   previous: number[],
   note?: Box,
+  arrow?: Box[],
 ) {
   const { width, height, points } = frame;
   const sun = sunLayout(width, height);
@@ -234,6 +343,7 @@ export function captions(
     { x: sun.x, y: sun.y, w: sun.radius * 1.14, h: sun.radius * 1.14 },
   ];
   if (note) occupied.push(note);
+  if (arrow) occupied.push(...arrow);
   const result = points.map(() => ({ x: 0, y: 0, side: -1 }));
   const order = [
     active,
@@ -255,7 +365,7 @@ export function captions(
       for (let k = 0; k < occupied.length; k++) {
         if (k === i) continue;
         const other = occupied[k];
-        const dx = w + other.w + 3 - Math.abs(x - other.x),
+        const dx = w + other.w + (width < 400 ? 3 : 6) - Math.abs(x - other.x),
           dy = h + other.h + 2 - Math.abs(y - other.y);
         if (dx > 0 && dy > 0) {
           cost = Infinity;

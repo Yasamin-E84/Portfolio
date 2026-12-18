@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   makeChart,
+  eccentricAnomaly,
+  mobileLeader,
   sunLayout,
   periods,
   placeNote,
@@ -34,13 +36,27 @@ test("eight worlds in solar order retain all studio filters", () => {
   for (const p of planets) assert.ok(p.en && p.fa && p.enText && p.faText);
 });
 
+test("Kepler solver handles Mercury's eccentricity and near-circular Venus", () => {
+  for (const e of [0.20563593, 0.00677672])
+    for (let m = -7; m <= 7; m += 0.13) {
+      const E = eccentricAnomaly(m, e);
+      assert.ok(Math.abs(E - e * Math.sin(E) - m) < 1e-10);
+    }
+});
 test("ordered orbits ease back inside the visible arc and respect reduced motion", () => {
   const chart = makeChart(1280, 640);
   const atRest = chart.points(0);
   assert.deepEqual(chart.points(86000, true), atRest);
   let previousAxis = 0;
   periods.forEach((period, i) => {
-    const axis = Number(chart.path(i).split("A")[1].split(" ")[0]);
+    // Invert the rendered SVG transform. Each centre must land on its unit circle.
+    const [a, b, c, d, tx, ty] = chart
+      .path(i)
+      .slice(7, -1)
+      .split(" ")
+      .map(Number);
+    const det = a * d - b * c;
+    const axis = tx + Math.hypot(a, c);
     assert.ok(axis > previousAxis && period > (periods[i - 1] ?? 0));
     previousAxis = axis;
     const start = atRest[i];
@@ -50,6 +66,12 @@ test("ordered orbits ease back inside the visible arc and respect reduced motion
       const p = chart.points(t)[i];
       const step = Math.hypot(p.x - last.x, p.y - last.y);
       assert.ok(step < 1, "no sudden movement");
+      const x = p.x - tx,
+        y = p.y - ty;
+      assert.ok(
+        Math.abs(Math.hypot((d * x - c * y) / det, (a * y - b * x) / det) - 1) <
+          1e-9,
+      );
       travel += step;
       last = p;
     }
@@ -60,6 +82,10 @@ test("ordered orbits ease back inside the visible arc and respect reduced motion
 });
 test("floating paper follows every planet while leaving all eight visible", () => {
   for (const [width, height] of [
+    [320, 385],
+    [375, 385],
+    [570, 395],
+    [900, 395],
     [320, 560],
     [390, 560],
     [569, 560],
@@ -88,33 +114,41 @@ test("floating paper follows every planet while leaving all eight visible", () =
       const points = chart.points(time);
       const active = Math.floor(time / 5000) % 8;
       const frame = { width, height, points };
+      const mobile = width <= 900;
       const size =
-        width <= 365
-          ? { width: 136, height: 100 }
-          : width <= 900
-            ? { width: 154, height: 104 }
-            : width <= 1150
-              ? { width: 210, height: 168 }
-              : {
-                  width: Math.min(264, Math.max(223, width * 0.19)),
-                  height: 178,
-                };
-      const note = placeNote(frame, active, size, prior);
+        width <= 1150
+          ? { width: 210, height: 168 }
+          : { width: Math.min(264, Math.max(223, width * 0.19)), height: 178 };
+      const note = mobile
+        ? undefined
+        : (placeNote(frame, active, size, prior) ??
+          placeNote(frame, active, { width: 158, height: 80 }, prior));
       prior = note;
-      assert.ok(note, "paper at " + width + " " + time);
-      assert.ok(
-        note.x >= note.w &&
-          note.x + note.w < width &&
-          note.y >= note.h &&
-          note.y + note.h < height,
-      );
-      assert.ok(!leader(points[active], note).includes("NaN"));
+      const arrow = mobile
+        ? mobileLeader(frame, active, Math.min(width - 36, 380))
+        : undefined;
+      if (arrow) {
+        assert.ok(arrow.curve.length === 28 && !arrow.path.includes("NaN"));
+        const tip = arrow.curve[27],
+          p = points[active];
+        assert.ok(Math.hypot(tip.x - p.x, tip.y - p.y) > p.radius);
+      } else {
+        assert.ok(note, "paper at " + width + " " + time);
+        assert.ok(
+          note.x >= note.w &&
+            note.x + note.w < width &&
+            note.y >= note.h &&
+            note.y + note.h < height,
+        );
+        assert.ok(!leader(points[active], note).includes("NaN"));
+      }
       const positions = captions(
-        { points, width, height },
+        frame,
         labels,
         active,
         previous,
         note,
+        arrow?.curve,
       );
       previous = positions.map((p) => p.side);
 
@@ -126,10 +160,11 @@ test("floating paper follows every planet while leaving all eight visible", () =
         const r = radii[i];
         const halfHeight =
           points[i].radius * (i === 5 || i === 6 ? 1.45 : 1.16);
-        assert.ok(
-          Math.abs(x - note.x) > note.w + points[i].radius ||
-            Math.abs(y - note.y) > note.h + points[i].radius,
-        );
+        if (note)
+          assert.ok(
+            Math.abs(x - note.x) > note.w + points[i].radius ||
+              Math.abs(y - note.y) > note.h + points[i].radius,
+          );
         assert.ok(
           r > 0 &&
             y >= halfHeight &&
@@ -144,10 +179,16 @@ test("floating paper follows every planet while leaving all eight visible", () =
           );
         const pos = positions[i];
         if (pos.side !== -1) {
-          assert.ok(
-            Math.abs(x + pos.x - note.x) >= note.w + labels[i].width / 2 ||
-              Math.abs(y + pos.y - note.y) >= note.h + labels[i].height / 2,
-          );
+          for (const sample of arrow?.curve ?? [])
+            assert.ok(
+              Math.abs(x + pos.x - sample.x) > labels[i].width / 2 ||
+                Math.abs(y + pos.y - sample.y) > labels[i].height / 2,
+            );
+          if (note)
+            assert.ok(
+              Math.abs(x + pos.x - note.x) >= note.w + labels[i].width / 2 ||
+                Math.abs(y + pos.y - note.y) >= note.h + labels[i].height / 2,
+            );
           for (const label of visibleLabels)
             assert.ok(
               Math.abs(x + pos.x - label.x) >= labels[i].width ||

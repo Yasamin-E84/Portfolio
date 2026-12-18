@@ -2407,17 +2407,6 @@ button {
   object-fit: contain;
   background: white;
 }
-.hero:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.35;
-  background-image:
-    radial-gradient(circle at 82% 12%, var(--accent) 1px, transparent 1.5px),
-    radial-gradient(circle at 72% 30%, var(--accent) 1px, transparent 1.5px),
-    radial-gradient(circle at 45% 5%, var(--accent) 1px, transparent 1.5px);
-}
 @media (max-width: 760px) {
   .social-video-pair {
     gap: 18px;
@@ -2966,28 +2955,9 @@ body:after {
   padding-top: 106px;
   padding-bottom: 49px;
   overflow: clip;
-  background: #050a16 url("/media/deep-space.webp") center / cover;
+  background: #111b2b url("/media/ink-sky.webp") center / cover;
   isolation: isolate;
   color: #e8dfcb;
-}
-.hero:before {
-  opacity: 0.75;
-  background-image:
-    radial-gradient(circle at 12% 25%, #fff 0 1px, transparent 2px),
-    radial-gradient(circle at 75% 16%, #c8dcff 0 1px, transparent 2px),
-    radial-gradient(circle at 43% 65%, #ffdfb0 0 0.7px, transparent 2px),
-    radial-gradient(circle at 87% 70%, #e8e9ff 0 1px, transparent 3px);
-  animation: stellar-breath 14s ease-in-out infinite alternate;
-}
-@keyframes stellar-breath {
-  from {
-    opacity: 0.3;
-    transform: translate3d(-1px, 0, 0);
-  }
-  to {
-    opacity: 0.8;
-    transform: translate3d(2px, -2px, 0);
-  }
 }
 .hero .solar {
   margin: 0;
@@ -3186,11 +3156,7 @@ body:after {
     display: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hero:before {
-    animation: none;
-  }
-}
+
 .lost-planet {
   border: 2px solid var(--ink);
   border-radius: 48% 52% 49% 51%;
@@ -4596,26 +4562,6 @@ body:before {
   .hero .chart-notes .planet-info {width:204px}
   .hero .planet-info .planet-index span {display:none}
 }
-@media(max-width:900px){
-  .hero .solar-stage {height:max(560px,calc(100svh - 199px))}
-  .hero .chart-notes .planet-info {width:154px}
-  .hero .planet-info .planet-info-header {justify-content:space-between;padding:0 5px 0 10px}
-  .hero .planet-info .planet-info-header p {display:none}
-  .hero .planet-info .planet-info-body {padding:3px 9px 7px;gap:1px}
-  .hero .planet-info .planet-info-body h2 {font-size:21px}
-  .hero .planet-info .planet-info-body > p {display:none}
-  .hero .planet-info .chart-actions button {min-height:34px;min-width:32px}
-  [data-locale="fa"] .hero .planet-info .planet-info-body h2 {font-size:17px}
-}
-
-@media(max-width:365px){
-  .hero .chart-notes .planet-info {width:136px}
-  .hero .planet-info .planet-info-header {padding-inline:6px 2px;gap:0}
-  .hero .planet-info .planet-info-body h2 {font-size:19px}
-  .hero .planet-info .planet-info-body .text-link {font-size:10px;gap:3px}
-  .hero .planet-info .planet-info-body {padding-inline:6px}
-}
-
 .hero .planet-info .short-link {display:none}
 .hero .chart-notes .planet-info.is-compact {width:158px}
 .hero .planet-info.is-compact .planet-info-header {justify-content:space-between;padding:0 4px 0 9px;gap:0}
@@ -4624,7 +4570,27 @@ body:before {
 .hero .planet-info.is-compact .planet-info-body .text-link {align-self:center;gap:4px;margin:0}
 .hero .planet-info.is-compact .short-link {display:inline;font:19px/1.1 Caveat,cursive}
 [data-locale="fa"] .hero .planet-info.is-compact .short-link {font:14px/1.4 Vazirmatn,sans-serif}
-@media(max-width:365px){
-  .hero .chart-notes .planet-info.is-compact {width:132px}
-  .hero .planet-info.is-compact .short-link {font-size:17px}
+
+@media(max-width:900px) {
+  .hero .solar-stage {height:clamp(395px,calc(100svh - 386px),650px)}
+  .hero .chart-notes {position:relative;inset:auto;width:min(380px,calc(100% - 36px));margin:12px auto 0;min-height:180px}
+  .hero .chart-notes .planet-info {position:relative;inset:auto;width:100%;margin:0;transform:rotate(-.6deg);will-change:auto}
+  .hero .planet-info .planet-info-header {padding:2px 6px 2px 14px;gap:6px;justify-content:space-between}
+  .hero .planet-info .planet-info-header p {display:block}
+  .hero .planet-info .planet-info-body {padding:6px 14px 10px;gap:3px}
+  .hero .planet-info .planet-info-body h2 {font-size:25px}
+  .hero .planet-info .planet-info-body > p {display:block;font-size:13px;min-height:2.9em}
+  .hero .planet-info .planet-info-body .text-link {min-height:27px}
+  .hero .planet-info .chart-actions button {min-height:40px;min-width:42px}
+  .hero .planet-connector {height:calc(100% + 15px);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5}
+  .hero .solar-stage {overflow:visible}
+  .hero .skill-orbits {overflow:hidden}
+  .hero .chart-notes #chart-privacy .cookie-note {width:100%;margin:0 auto}
+  .hero .planet-info .planet-index span {display:inline}
+}
+@media(max-width:569px){
+  .hero {background-position:76% center}
+  [data-locale="fa"] .hero .planet-button .planet-label {font-size:clamp(11px,3.2vw,14px);line-height:1.35}
+  .hero .planet-button .planet-label {font-size:clamp(12px,3.6vw,14px)}
+  .hero .solar-stage {height:clamp(385px,calc(100svh - 402px),595px)}
 }

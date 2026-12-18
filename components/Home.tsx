@@ -12,7 +12,7 @@ import { NotebookStudy } from "./NotebookStudy";
 import { ContactSection } from "./ContactSection";
 import { usePortfolioContent } from "./PortfolioContent";
 export function Home({ locale }: { locale: Locale }) {
-  preload(publicPath("/media/deep-space.webp"), {as:"image",fetchPriority:"high"});
+  preload(publicPath("/media/ink-sky.webp"), {as:"image",fetchPriority:"high"});
   const c = copy[locale];
   const managed = usePortfolioContent();
   const hero = useRef<HTMLElement>(null);
